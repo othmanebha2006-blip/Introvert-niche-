@@ -321,8 +321,10 @@ def beats(L, t, cars):
         c = car_of(cars, 'GR86')
         if c and t > ph('rear-wheel-drive'):
             _, st, info = c
-            rx, ry = info['rear']
-            ellipse_draw(L, rx, ry - 20, 70, 70, t - ph('rear-wheel-drive'), col=RED)
+            m = CAR_META['GR86']
+            f = st['sc'] / C.PX_MM_RENDER * 2
+            wx, wy = m['wheels'][0]
+            ellipse_draw(L, info['x0'] + wx * f, info['y0'] + wy * f, 78, 78, t - ph('rear-wheel-drive'), col=RED)
     # ---- GR Supra
     t0, t1 = ph('and the GR Supra') - 0.1, ph('then Hybrid') - 0.1
     if t0 <= t < t1:
