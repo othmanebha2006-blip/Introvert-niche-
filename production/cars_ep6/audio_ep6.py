@@ -58,6 +58,7 @@ def main():
     v_rms = np.sqrt(np.mean(vv[np.repeat(voiced, frame)[:n]] ** 2))
     m_rms = np.sqrt(np.mean(mus ** 2)) + 1e-9
     mus = mus / m_rms * v_rms * 10 ** (-12 / 20) * duck
+    mus = mus * 0.0   # rule (28 Nov 2026): no background music - voice + sound effects only
     s_peak = np.abs(sfx).max() + 1e-9
     sfx = sfx / s_peak * 0.12   # original effects, volume lowered (user, 27 Nov 2026)
     mix = vv + sfx + mus

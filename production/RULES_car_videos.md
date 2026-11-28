@@ -97,10 +97,10 @@ Reference clips: `production/reference_hooks/hook_audi_rsq8.mov`, `hook_mercedes
 - Text size 76 px (made a little smaller at the user's request), one line, centred above the character's head. The size shrinks automatically if the line is too wide.
 - (Earlier styles, the white/black Helvetica of v3 and its inverted version, are no longer used.)
 
-## 6. Sound (updated 27 Nov 2026)
-- **A bass-heavy music bed plays the whole video**, about **12 dB under the voice**, with light ducking (25%). It never goes silent.
-- **The same sound effects as before:**
+## 6. Sound (updated 28 Nov 2026)
+- **No background music** (user rule, 28 Nov 2026). The audio is the voice plus the sound effects only.
+- **The sound effects stay as before, at a low volume** (peak about 12% of the mix):
   - a whoosh when a car enters or leaves;
   - a pop when a badge or card appears;
   - a stamp, a ding, an engine rev and a tyre squeal at key moments.
-- **Effects volume is low** (peak at 12% of the mix, lowered at the user's request) so they never get in the way of the voice. The effects themselves stay the same; only their volume was turned down.
+- Final loudness -14 LUFS.
