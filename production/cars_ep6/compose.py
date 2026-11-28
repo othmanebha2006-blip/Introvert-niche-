@@ -804,23 +804,8 @@ SECTIONS = [('SALOONS', 0), ('SUVs', 'but the same'), ('G-CLASS', 'the G Class')
 
 
 def draw_header(fr, t):
-    d = ImageDraw.Draw(fr)
-    f = font(FONT_MONO, 30)
-    d.text((48, 128), 'CAR NAMES DECODED · #5', font=f, fill=(40, 42, 46), anchor='lm')
-    d.text((W - 48, 128), 'MERCEDES', font=f, fill=(40, 42, 46), anchor='rm')
-    # section progress
-    y = 168
-    x0, x1 = 48, W - 48
-    starts = [0 if s == 0 else at(s) for _, s in SECTIONS] + [END]
-    for i, (lab, _) in enumerate(SECTIONS):
-        a = x0 + (x1 - x0) * starts[i] / END
-        b = x0 + (x1 - x0) * starts[i + 1] / END
-        d.rounded_rectangle((a + 3, y, b - 3, y + 10), radius=5, fill=(205, 208, 213))
-        if t > starts[i]:
-            fill_to = min(b - 3, a + 3 + (b - a - 6) * min(1, (t - starts[i]) / (starts[i + 1] - starts[i])))
-            d.rounded_rectangle((a + 3, y, max(a + 13, fill_to), y + 10), radius=5, fill=RED if i < len(SECTIONS) - 1 else YEL)
-        if starts[i] <= t < starts[i + 1]:
-            d.text(((a + b) / 2, y + 34), lab, font=font(FONT_MONO, 24), fill=(60, 64, 70), anchor='mm')
+    """Rule (28 Nov 2026): no header - the title, brand, progress bar and section label are removed."""
+    return
 
 
 # ---------------------------------------------------------------- character
@@ -891,26 +876,24 @@ def blink_at(t):
 
 
 def draw_character(fr, t, fi):
-    # walk the source pose stream a bit slower than real time so gestures breathe
-    k = int((t * SRC_DUR / max(END, 1)) * CH['fps']) % SRC_N
+    """Rule (28 Nov 2026): the character plays EXACTLY as in the user's video - the source frame at the same moment
+    (the character video and the voiceover are the same recording), with its own mouth and blinks.
+    No bob, no re-centring, no extra motion: the sprite is placed at a fixed position."""
+    k = min(int(t * CH['fps']), SRC_N - 1)
+    info = CH['frames'][k]
     pid = CH['pose_of'][k]
     cx_src = CH['poses'][str(pid)]['cx']
     im = pose_img(pid).copy()
     oy = CH['crop'][1]
-    m = MOUTH[min(fi, len(MOUTH) - 1)]
     y0, y1, hw = CH['mouth_box']
-    mp = patch(f'mouth_{m}.png')
-    im.alpha_composite(mp, (int((cx_src - hw) * CH_SC), int((y0 - oy) * CH_SC)))
-    if blink_at(t):
+    im.alpha_composite(patch(f"mouth_{info['mouth'] if info['mouth'] != '?' else 'm1'}.png"), (int((cx_src - hw) * CH_SC), int((y0 - oy) * CH_SC)))
+    if info['blink']:
         y0, y1, hw = CH['eye_box']
         im.alpha_composite(patch('eyes_blink.png'), (int((cx_src - hw) * CH_SC), int((y0 - oy) * CH_SC)))
-    # full body: scale the sprite so hat-to-shoes fits under the caption
-    k = 0.78
-    im = im.resize((int(im.width * k), int(im.height * k)), Image.BILINEAR)
-    bob = math.sin(t * 2.2) * 3
-    x = int(W / 2 - (cx_src * CH_SC * k))
-    y = int(1062 + bob)
-    paste_clip(fr, im, x, y)
+    s = 0.78
+    im = im.resize((int(im.width * s), int(im.height * s)), Image.BILINEAR)
+    x = int(W / 2 - 540 * CH_SC * s)       # fixed: the source frame's own centre, so the character moves only as in the original
+    paste_clip(fr, im, x, 1062)
 
 
 # ---------------------------------------------------------------- frame
