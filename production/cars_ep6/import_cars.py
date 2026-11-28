@@ -157,8 +157,9 @@ def main(pairs):
         key, path = pair.split('=', 1)
         c = CARS[key]
         im = remove_bg(Image.open(path))
-        bbox = im.getchannel('A').getbbox()
+        bbox = im.getchannel('A').point(lambda v: 255 if v > 60 else 0).getbbox()   # ignore faint leftover pixels
         im = im.crop(bbox)
+        _a = np.asarray(im).copy(); _a[..., 3] = np.where(_a[..., 3] < 25, 0, _a[..., 3]); im = Image.fromarray(_a)
         L_px = c['L'] * PNG_PX_MM
         k = L_px / im.width
         im = im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS)

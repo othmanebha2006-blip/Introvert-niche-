@@ -2,7 +2,8 @@
 import json, re, wave, sys
 from pocketsphinx import Decoder
 
-REP = {'GL': 'g l', 'GLA': 'g l a', 'GLB': 'g l b', 'GLC': 'g l c', 'GLE': 'g l e', 'GLS': 'g l s', 'CL': 'c l', 'CLA': 'c l a', 'CLE': 'c l e', 'SL': 's l', 'AMG': 'a m g', 'GT': 'g t', 'B': 'b', 'C': 'c', 'E': 'e', 'G': 'g', "Mercedes'": 'mercedes', 'coupe-style': 'coupe style', 'four-door': 'four door', 'off-roader': 'off rotor', 'entry-level': 'entry level', "you're": "you're",
+REP = {'C-HR': 'c h r', 'RAV4': 'rab four', 'GR': 'g r', 'GR86': 'g r eighty six', "Toyota's": 'toyotas', 'bZ': 'b z', 'Gazoo': 'gas zoo', 'Hilux': 'high lux', 'Fortuner': 'for tuner', 'Yaris': 'yeah riss', 'Camry': 'camry', 'Supra': 'supra', 'Corolla': 'corolla', 'rear-wheel-drive': 'rear wheel drive', 'off-roader': 'off rotor', 'hatchbacks': 'hatch backs', 'crossovers': 'cross overs', 'powertrain': 'power train', "you're": "you're",
+       'GL': 'g l', 'GLA': 'g l a', 'GLB': 'g l b', 'GLC': 'g l c', 'GLE': 'g l e', 'GLS': 'g l s', 'CL': 'c l', 'CLA': 'c l a', 'CLE': 'c l e', 'SL': 's l', 'AMG': 'a m g', 'GT': 'g t', 'B': 'b', 'C': 'c', 'E': 'e', 'G': 'g', "Mercedes'": 'mercedes', 'coupe-style': 'coupe style', 'four-door': 'four door', 'off-roader': 'off rotor', 'entry-level': 'entry level', "you're": "you're",
        'A4': 'a four', 'Q5': 'q five', 'S3': 's three', 'RS3': 'r s three', 'SUV': 's u v', 'SUVs': 's u vs', 'what\'s': "what's", 'petrol-powered': 'petrol powered', 'e': 'e',
        'A3': 'a three', 'A6': 'a six', 'Q3': 'q three', 'Q7': 'q seven', 'Q8': 'q eight', 'TFSI': 't f s i', 'TDI': 't d i',
        'e-tron': 'e tron', 'e-hybrid': 'e hybrid', 'RS': 'r s', 'S5': 's five', 'A5': 'a five', '40': 'forty', '45': 'forty five',

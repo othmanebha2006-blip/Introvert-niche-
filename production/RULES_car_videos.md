@@ -31,6 +31,14 @@ These rules apply to every future video. They come from what worked in episode 2
   - wheel centre found from the rotational symmetry of the hub;
   - brake calipers stay still while the wheels turn.
 
+## 3b. Wheels must roll straight and smooth (rule, 28 Nov 2026)
+- After `import_cars.py`, always run `wheel_check.py --fix <cars>` then `wheel_check.py --rims <cars>`:
+  - `--fix` finds the true hub centre: the point around which the tyre and the rim lip are perfect circles;
+  - `--rims` sizes the spinning disc to the rim edge.
+- Then look at a spin strip (the wheel at 6 angles) for every car: the logo must stay centred and the rim edge must not move.
+- On black rims with black tyres, rim detection is unreliable; keep the previous size and check by eye.
+- **Brake calipers never spin:** before rotating, the caliper is replaced by the same rim from another symmetric sector, then the real caliper is put back on top.
+
 ## 4. Motion (from the reference analysis)
 - **A car is never parked:**
   - wheels turning, with speed lines, road dashes and dust behind;

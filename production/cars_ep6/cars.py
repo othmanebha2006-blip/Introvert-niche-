@@ -10,21 +10,21 @@ PX = 0.2  # px per mm in the SVG (rendered at 2x => 0.4 px/mm)
 
 # Real dimensions (mm) and shape points. d_* are distances from the FRONT bumper.
 CARS = {
- 'A35':  dict(L=4436, H=1412, WB=2729, fo=830, r=330, name='A-Class'),
- 'B':    dict(L=4419, H=1562, WB=2729, fo=880, r=335, name='B-Class', color_name='Mountain Grey'),
- 'C300': dict(L=4751, H=1438, WB=2865, fo=870, r=335, name='C-Class'),
- 'E':    dict(L=4949, H=1468, WB=2961, fo=900, r=345, name='E-Class', color_name='Obsidian Black'),
- 'S':    dict(L=5289, H=1503, WB=3216, fo=900, r=355, name='S-Class LWB', color_name='Hightech Silver'),
- 'GLA':  dict(L=4410, H=1611, WB=2729, fo=870, r=350, name='GLA', color_name='Patagonia Red'),
- 'GLB':  dict(L=4634, H=1658, WB=2829, fo=880, r=355, name='GLB', color_name='Digital White'),
- 'GLC63':dict(L=4750, H=1640, WB=2888, fo=900, r=365, name='GLC'),
- 'GLE53':dict(L=4949, H=1797, WB=2995, fo=950, r=380, name='GLE'),
- 'GLS':  dict(L=5209, H=1823, WB=3135, fo=960, r=390, name='GLS', color_name='Obsidian Black'),
- 'G63':  dict(L=4825, H=1966, WB=2890, fo=780, r=390, name='G-Class'),
- 'CLA':  dict(L=4688, H=1439, WB=2729, fo=920, r=335, name='CLA', color_name='Spectral Blue'),
- 'CLE':  dict(L=4850, H=1420, WB=2865, fo=910, r=345, name='CLE Coupe', color_name='Alpine Grey'),
- 'SL':   dict(L=4705, H=1359, WB=2700, fo=930, r=350, name='SL', color_name='Hyper Blue'),
- 'GT':   dict(L=4728, H=1354, WB=2700, fo=950, r=355, name='AMG GT'),
+ 'YARIS':        dict(L=3940, H=1500, WB=2560, fo=720, r=320, name='Yaris'),
+ 'COROLLA':      dict(L=4370, H=1435, WB=2640, fo=900, r=330, name='Corolla'),
+ 'CAMRY':        dict(L=4920, H=1445, WB=2825, fo=960, r=345, name='Camry'),
+ 'CHR':          dict(L=4362, H=1558, WB=2640, fo=880, r=355, name='C-HR'),
+ 'COROLLACROSS': dict(L=4460, H=1620, WB=2640, fo=930, r=350, name='Corolla Cross'),
+ 'RAV4':         dict(L=4600, H=1690, WB=2690, fo=950, r=360, name='RAV4'),
+ 'HIGHLANDER':   dict(L=4950, H=1730, WB=2850, fo=960, r=375, name='Highlander'),
+ 'LANDCRUISER':  dict(L=4925, H=1935, WB=2850, fo=900, r=395, name='Land Cruiser'),
+ 'HILUX':        dict(L=5325, H=1815, WB=3085, fo=900, r=380, name='Hilux'),
+ 'FORTUNER':     dict(L=4795, H=1835, WB=2745, fo=900, r=380, name='Fortuner'),
+ 'GRYARIS':      dict(L=3995, H=1455, WB=2560, fo=800, r=330, name='GR Yaris'),
+ 'GRCOROLLA':    dict(L=4410, H=1480, WB=2640, fo=920, r=335, name='GR Corolla'),
+ 'GR86':         dict(L=4265, H=1310, WB=2575, fo=850, r=320, name='GR86'),
+ 'GRSUPRA':      dict(L=4379, H=1292, WB=2470, fo=1000, r=340, name='GR Supra'),
+ 'BZ4X':         dict(L=4690, H=1650, WB=2850, fo=920, r=365, name='bZ4X'),
 }
 
 

@@ -699,14 +699,14 @@ def cheat_sheet(fr, tr):
     d.rounded_rectangle((4, 4, 944, 744), radius=36, fill=(255, 255, 255), outline=INK, width=6)
     d.rounded_rectangle((4, 4, 944, 104), radius=36, fill=(30, 30, 30))
     d.rectangle((4, 70, 944, 104), fill=(30, 30, 30))
-    d.text((474, 56), 'MERCEDES NAMES · CHEAT SHEET', font=font(FONT_MONO, 40), fill=YEL, anchor='mm')
+    d.text((474, 56), 'TOYOTA NAMES · CHEAT SHEET', font=font(FONT_MONO, 40), fill=YEL, anchor='mm')
     rows = [
-        (['A', 'B'], 'yellow', 'ENTRY'),
-        (['C', 'E', 'S'], 'yellow', 'SALOONS'),
-        (['GLA', 'GLC', 'GLS'], 'dark', 'SUVs'),
-        (['G'], 'dark', 'OFF-ROADER'),
-        (['CLA', 'CLE'], 'blue', 'COUPES'),
-        (['SL', 'GT'], 'red', 'ROADSTER · SPORTS'),
+        (['YARIS', 'COROLLA', 'CAMRY'], 'yellow', 'CARS'),
+        (['C-HR', 'RAV4', 'HIGHLANDER'], 'yellow', 'SUVs'),
+        (['LAND CRUISER'], 'dark', 'OFF-ROADER'),
+        (['HILUX'], 'dark', 'PICKUP'),
+        (['GR'], 'red', 'PERFORMANCE'),
+        (['HYBRID', 'bZ'], 'green', 'HYBRID · EV'),
     ]
     y = 160
     for keys, st, lab in rows:
@@ -799,8 +799,7 @@ def draw_caption_v2(fr, t):
 
 
 # ---------------------------------------------------------------- header / progress
-SECTIONS = [('SALOONS', 0), ('SUVs', 'but the same'), ('G-CLASS', 'the G Class'), ('COUPES', "then there's CL"),
-            ('SL · GT', 'the SL'), ('RECAP', 'so the letters')]
+SECTIONS = [('CARS', 0), ('SUVs', 'but when'), ('GR', 'but the names'), ('HYBRID · bZ', 'then Hybrid'), ('RECAP', 'so a RAV4')]
 
 
 def draw_header(fr, t):

@@ -91,6 +91,51 @@ def draw_puffs(L, x, y, t, t0, rate=0.06, life=0.7, drift=380, size=(10, 46), al
         paste_clip(L, Image.fromarray(arr), int(px - im.width / 2), int(py - im.height / 2))
 
 
+_CLEAN = {}
+
+
+def clean_wheel(key, pxq, wx, wy, patch):
+    k = (key, pxq, wx, wy)
+    if k in _CLEAN:
+        return _CLEAN[k]
+    pa = np.asarray(patch).astype(np.int16)
+    sat = pa[..., :3].max(2) - pa[..., :3].min(2)
+    cal = (sat > 90) & (((pa[..., 0] > 130) & (pa[..., 1] < 110)) | ((pa[..., 0] > 160) & (pa[..., 1] > 120) & (pa[..., 2] < 70)))
+    if cal.sum() < 30:
+        _CLEAN[k] = (patch, None)
+        return _CLEAN[k]
+    cm = Image.fromarray((cal * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7))
+    cmask = np.asarray(cm) > 0
+    g = np.asarray(patch.convert('L')).astype(np.float32)
+    R = g.shape[0] / 2
+    ang = np.linspace(0, 2 * np.pi, 360, endpoint=False)
+    rad = np.linspace(0.35 * R, 0.9 * R, 12)
+    xs = (R + rad[:, None] * np.cos(ang)).astype(int).clip(0, g.shape[1] - 1)
+    ys = (R + rad[:, None] * np.sin(ang)).astype(int).clip(0, g.shape[0] - 1)
+    good = ~cmask[ys, xs]
+    prof = np.where(good, g[ys, xs], np.nan)
+    prof = np.nanmean(prof, 0)
+    prof = np.where(np.isnan(prof), np.nanmean(prof), prof) - np.nanmean(prof)
+    best_n, best_c = 5, -1e9
+    for n in range(5, 15):
+        sh = int(round(360 / n))
+        c = float(np.dot(prof, np.roll(prof, sh)))
+        if c > best_c:
+            best_n, best_c = n, c
+    src = patch
+    for kk in range(1, best_n):
+        a_deg = kk * 360 / best_n
+        moved = np.asarray(cm.rotate(a_deg)) > 0
+        if (moved & cmask).sum() < 0.03 * cmask.sum():
+            rot = np.asarray(patch.rotate(a_deg, resample=Image.BICUBIC)).copy()
+            out = pa.astype(np.uint8).copy()
+            out[cmask] = rot[cmask]
+            src = Image.fromarray(out)
+            break
+    _CLEAN[k] = (src, cm)
+    return _CLEAN[k]
+
+
 def draw_car(L, key, cx, gy, pxmm, travel=0.0, angle=0.0, alpha=1.0, shine=None, ghost=False, flames=0.0, t=0.0):
     im = car_base(key, pxmm)
     m = CAR_META[key]
@@ -109,14 +154,12 @@ def draw_car(L, key, cx, gy, pxmm, travel=0.0, angle=0.0, alpha=1.0, shine=None,
             patch = im.crop(box)
             mask = Image.new('L', patch.size, 0)
             ImageDraw.Draw(mask).ellipse((1, 1, 2 * r - 2, 2 * r - 2), fill=255)
-            rp = patch.rotate(-math.degrees(travel / max(rr, 1)), resample=Image.BICUBIC)
+            # brake calipers don't spin: replace them with the same rim from another (symmetric) sector before rotating,
+            # then put the real caliper back on top
+            src, cm = clean_wheel(key, int(round(pxmm * 1000)), int(wx), int(wy), patch)
+            rp = src.rotate(-math.degrees(travel / max(rr, 1)), resample=Image.BICUBIC)
             body.paste(rp, box[:2], mask)
-            # brake calipers don't spin: put the strongly coloured (red / yellow) caliper pixels back
-            pa = np.asarray(patch).astype(np.int16)
-            sat = pa[..., :3].max(2) - pa[..., :3].min(2)
-            cal = (sat > 110) & (((pa[..., 0] > 140) & (pa[..., 1] < 100)) | ((pa[..., 0] > 160) & (pa[..., 1] > 120) & (pa[..., 2] < 70)))
-            if cal.any():
-                cm = Image.fromarray((cal * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3))
+            if cm is not None:
                 body.paste(patch, box[:2], ImageChops.multiply(cm, mask))
     if shine is not None and 0 < shine < 1 and not ghost:
         a = np.asarray(body).astype(np.float32)
