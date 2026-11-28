@@ -96,3 +96,12 @@ Side-profile illustration of a 2024 Mercedes-AMG A 35 hatchback in Sun Yellow, e
 - **If ChatGPT draws the car facing left,** say: "Flip it, the front must face right." Claude can also mirror it automatically, but the badges and text would come out reversed.
 - **For a fully photo-realistic look** instead of the illustrated reference style, replace the "Style:" part with:
   `Style: photorealistic studio render, soft even studio lighting, realistic paint reflections.`
+
+
+---
+
+## Rear view for the hook (one per episode)
+Save it as **HOOK_REAR.png**. Replace [MODEL] and [COLOUR].
+```
+Rear view illustration of a [MODEL] in [COLOUR], camera exactly behind the car at 0 degrees, level with the car, whole car in frame, exact real proportions and design details (real tail light shape, rear bumper, exhaust tips, roof spoiler), brand logo on the boot lid but NO model badges or lettering on the boot, blank white number plate. Style: realistic automotive illustration, clean thin black ink outlines, coloured-pencil and marker shading with soft hatching, white paper highlights on the body, tinted rear window with the seats faintly visible. Transparent background, no ground shadow, no text, high detail, 2048 px wide.
+```

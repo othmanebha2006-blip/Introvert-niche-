@@ -40,6 +40,24 @@ These rules apply to every future video. They come from what worked in episode 2
   - a "part = meaning" card under it.
 - **Ending:** a cheat sheet that sums up the whole system, then "FOLLOW @Mecmation". The last frame matches the first, so the video loops.
 
+## 4a. The hook for every "model names explained" video (fixed rule, 28 Nov 2026)
+Reference clips: `production/reference_hooks/hook_audi_rsq8.mov`, `hook_mercedes_gle.mov`.
+1. **First frame:** a **rear view** of one real car from the brand, sitting still in the middle of the top area.
+   - The car carries a full, real name (e.g. Audi RS Q8 TFSI quattro, Mercedes GLE 450 d 4MATIC).
+   - The tail lights glow red.
+2. **The badges fly off the car:** when the brand's name is spoken, each part of the name pops out of its **real place on the boot lid** with a small burst of coloured lines.
+   - It then flies up and lands in a row above the roof, one part every ~0.15–0.3 s, left to right.
+   - Example: RS → Q → 8 → TFSI → quattro.
+3. **Badge style:**
+   - rounded keycaps with a thick black outline;
+   - chrome/silver 3D letters;
+   - **each part in its own colour** (red, orange, yellow, green, blue);
+   - the brand's real badge look where it exists (Audi RS with the red rhombus, Mercedes 4MATIC lettering).
+4. **The full name stays above the car** while "explained in one minute" is spoken. Nothing else is on screen: no grid of cars, no stopwatch, no logo.
+5. **Hand-off to the first idea:** the car slides out to the left, and the badge row dissolves into the first concept's title (e.g. LETTER = SIZE).
+   - A grey silhouette of a car (side view) comes in for the first explanation.
+6. **Needed per episode:** one **rear-view image** of the hook car, generated with the rear-view prompt in `CAR_IMAGE_PROMPTS.md`. The badges are drawn by the pipeline, so the image should have **no badges** on the boot.
+
 ## 4b. Explain once, no text cards (rule, 27 Nov 2026, from the user's notes on the Audi video)
 - **Every idea gets one explanation only:** the voice says it, and the picture shows it with a car, a key, an icon or an animation. That's all.
 - **No sentence cards** that repeat the idea in words. Examples of what is now banned:
