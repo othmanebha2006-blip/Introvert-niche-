@@ -67,6 +67,9 @@ Reference clips: `production/reference_hooks/hook_audi_rsq8.mov`, `hook_mercedes
    - chrome/silver 3D letters;
    - **each part in its own colour** (red, orange, yellow, green, blue);
    - the brand's real badge look where it exists (Audi RS with the red rhombus, Mercedes 4MATIC lettering).
+3b. **Slow push-in (rule, 28 Nov 2026):** from the first frame the camera zooms in on the car slowly and smoothly, about 1.45× over the whole hook (~2.5 s), never fast.
+   - The zoom grows upward from the car's bottom, so the car never reaches the caption.
+   - The badge row stays a fixed size, so it's always fully on screen.
 4. **The full name stays above the car** while "explained in one minute" is spoken. Nothing else is on screen: no grid of cars, no stopwatch, no logo.
 5. **Hand-off to the first idea:** the car slides out to the left, and the badge row dissolves into the first concept's title (e.g. LETTER = SIZE).
    - A grey silhouette of a car (side view) comes in for the first explanation.

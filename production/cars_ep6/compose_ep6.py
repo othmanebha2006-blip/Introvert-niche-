@@ -41,6 +41,8 @@ def rear_aligned(key, t0, y, sc, rear=150):
 # ======================================================================= HOOK (rules 4a)
 HOOK_W = 680                         # displayed width of the rear-view car
 HOOK_TOP = 375
+HOOK_ZOOM = 0.45                     # rule: slow push-in on the hook car (reference: ~1.45x over ~2.5 s)
+HOOK_ZOOM_ANCHOR = (540, 940)        # zoom grows upward from the car's bottom
 HOOK_BADGES = [  # label, keycap colour (top, bottom), origin on the tailgate in source px of HOOK_REAR.png
     ('RAV4', ((240, 64, 56), (176, 18, 22)), (470, 565)),
     ('HYBRID', ((60, 140, 255), (24, 86, 200)), (1030, 565)),
@@ -114,17 +116,29 @@ def glow(L, x, y, r, a):
     paste_clip(L, over, int(x - r), int(y - r))
 
 
+def hook_zoom(t):
+    p = clamp01(t / (ph('the name') - 0.1))
+    return 1 + HOOK_ZOOM * (p * p * (3 - 2 * p) * 0.35 + p * 0.65)     # slow, almost linear, eased at both ends
+
+
 def hook(L, t):
     t_brand = ph('Toyota', 1)
     t_out = ph('the name') - 0.1
     im, bb, k = hook_car()
+    z = hook_zoom(min(t, t_out))
+    ax, ay = HOOK_ZOOM_ANCHOR
+    zim = im.resize((int(im.width * z), int(im.height * z)), Image.BICUBIC) if z > 1.001 else im
     slide = ease_in(clamp01((t - t_out) / 0.4))
-    x0 = W / 2 - im.width / 2 - slide * (W + 200)
-    paste_clip(L, im, int(x0), HOOK_TOP)
+    bx0 = W / 2 - im.width / 2                       # unzoomed car origin
+    X = lambda x: ax + (x - ax) * z - slide * (W + 400)
+    Y = lambda y: ay + (y - ay) * z
+    paste_clip(L, zim, int(X(bx0)), int(Y(HOOK_TOP)))
+    def scr(p):                                      # tailgate point (source px) -> screen, with zoom
+        x, y = src_to_screen(p, bx0)
+        return X(x), Y(y)
     for p in TAIL_LIGHTS:
-        x, y = src_to_screen(p, x0)
-        glow(L, x, y, 46, 0.75 + 0.25 * math.sin(t * 5))
-    # badge row positions
+        x, y = scr(p)
+        glow(L, x, y, 46 * z, 0.75 + 0.25 * math.sin(t * 5))
     keys = [hook_key(lbl, tp, bt) for lbl, (tp, bt), _ in HOOK_BADGES]
     gap = 14
     total = sum(kk.width for kk in keys) + gap * (len(keys) - 1)
@@ -136,11 +150,11 @@ def hook(L, t):
         ta = t_brand + 0.15 + i * 0.28
         if t < ta:
             continue
-        ox, oy = src_to_screen(org, W / 2 - im.width / 2)
+        ox, oy = scr(org)
         burst(L, ox, oy, t - ta, tp)
         p = ease_back(clamp01((t - ta) / 0.45))
         sc = lerp(0.25, 1.0, p)
-        cx, cy = lerp(ox, xs[i], ease_out(clamp01((t - ta) / 0.45))), lerp(oy, BAR_Y, p)
+        cx, cy = lerp(ox, xs[i], ease_out(clamp01((t - ta) / 0.45))), lerp(oy, BAR_Y - 60, p)
         kim = kk if abs(sc - 1) < 0.01 else kk.resize((max(1, int(kk.width * sc)), max(1, int(kk.height * sc))), Image.BILINEAR)
         if fade < 1:
             a = np.asarray(kim).copy(); a[..., 3] = (a[..., 3] * fade).astype(np.uint8); kim = Image.fromarray(a)
