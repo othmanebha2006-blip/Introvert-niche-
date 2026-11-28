@@ -10,7 +10,8 @@ These rules apply to every future video. They come from what worked in episode 2
 
 ## 1. Format
 - 1080×1920, 30 fps, about 60–75 s, final loudness -14 LUFS (true peak -1 dB).
-- Pale grey background with a grid (graph paper). Monospace header at the top: `CAR NAMES DECODED · #N` with the brand on the right, plus a section progress bar under it.
+- **Background (rule, 28 Nov 2026):** one plain flat colour, **#E6E6E3** (light warm grey), measured from the user's reference video. The same colour everywhere: no grid, no vignette, no gradient, only a very faint grain. This replaces the old graph-paper grid.
+- Monospace header at the top: `CAR NAMES DECODED · #N` with the brand on the right, plus a section progress bar under it.
 
 ## 2. Character
 - The @Mecmation character is **always shown full body**, from hat to shoes, below the caption.
