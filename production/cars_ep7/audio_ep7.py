@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def main():
-    A.build()
+    pass  # ep7 has no car segments
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(HERE, 'voiceover.mp3'), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout
     voice = np.frombuffer(raw, np.float32).astype(np.float64)
     dur = C.END + 0.3; n = int(dur * SR)
