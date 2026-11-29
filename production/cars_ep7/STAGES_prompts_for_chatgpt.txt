@@ -1,0 +1,64 @@
+INSTRUCTIONS FOR CHATGPT - READ FIRST
+=====================================
+You will generate 15 images for a video, ONE image per reply, in the exact order below.
+1. Start now with IMAGE 1 only. Do not ask questions, do not generate two images at once.
+2. Each time I write "next", generate the next image in the list. Never skip or repeat a number.
+3. Use the prompt of that image EXACTLY as written. Do not change the model, the colour, the view or the style.
+4. All images must look like ONE matching set: the same drawing style and the same lighting.
+5. Cars in side view must face RIGHT (front of the car on the right side of the image).
+6. Draw ONLY the badges written in the prompt. Never copy a badge from a previous image. No text, labels or arrows anywhere.
+7. Background must be transparent (if transparency is not possible: plain pure white). No ground, no shadow, no scenery.
+8. Under each image, write only: "IMAGE X of 15 - FILENAME.png" so I can save it with the right name.
+9. After the last image, write "ALL 15 IMAGES DONE".
+
+SHARED STYLE (applies to every image):
+Style: realistic automotive illustration, clean thin black ink outlines, coloured-pencil and marker shading with soft hatching, white paper highlights, glossy realistic metal and paint. Transparent background (if not possible: plain pure white), no ground shadow, no text, no labels, no arrows, high detail, 2048 px wide.
+
+=====================================
+
+IMAGE 1 of 15 - GOLFGTI.png
+Side-profile illustration of a 2024 Volkswagen Golf GTI (Mk8.5) 5-door hatchback in Kings Red, red stripe on the front grille, GTI badge on the front grille only, standard GTI wheels with red brake calipers. Exact real proportions and design details. pure side view at 0 degrees, front of the car facing RIGHT, camera level with the car, whole car in frame with both wheels fully visible, tinted grey windows with the interior faintly visible, blank white number plate. Style: realistic automotive illustration, clean thin black ink outlines, coloured-pencil and marker shading with soft hatching, white paper highlights, glossy realistic metal and paint. Transparent background (if not possible: plain pure white), no ground shadow, no text, no labels, no arrows, high detail, 2048 px wide.
+
+IMAGE 2 of 15 - GOLFR.png
+Side-profile illustration of a 2024 Volkswagen Golf R (Mk8.5) 5-door hatchback in Lapiz Blue, R badge on the front grille only, matte chrome mirror caps, quad exhaust tips, blue brake calipers. Exact real proportions and design details. pure side view at 0 degrees, front of the car facing RIGHT, camera level with the car, whole car in frame with both wheels fully visible, tinted grey windows with the interior faintly visible, blank white number plate. Style: realistic automotive illustration, clean thin black ink outlines, coloured-pencil and marker shading with soft hatching, white paper highlights, glossy realistic metal and paint. Transparent background (if not possible: plain pure white), no ground shadow, no text, no labels, no arrows, high detail, 2048 px wide.
+
+IMAGE 3 of 15 - ECU.png
+Illustration of a car engine control unit (ECU): a flat silver aluminium box with cooling ribs and a large black multi-pin connector with a wiring harness plug, isolated single object, centred, whole object in frame, three-quarter view from slightly above, nothing else in the image. Style: realistic automotive illustration, clean thin black ink outlines, coloured-pencil and marker shading with soft hatching, white paper highlights, glossy realistic metal and paint. Transparent background (if not possible: plain pure white), no ground shadow, no text, no labels, no arrows, high detail, 2048 px wide.
+
+IMAGE 4 of 15 - LAPTOP.png
+Illustration of an open laptop used for car tuning, the screen shows a colourful 3D engine map graph (a coloured surface chart), a black OBD diagnostic cable plugged into the laptop and hanging down, isolated single object, centred, whole object in frame, three-quarter view from slightly above, nothing else in the image. Style: realistic automotive illustration, clean thin black ink outlines, coloured-pencil and marker shading with soft hatching, white paper highlights, glossy realistic metal and paint. Transparent background (if not possible: plain pure white), no ground shadow, no text, no labels, no arrows, high detail, 2048 px wide.
+
+IMAGE 5 of 15 - CYLINDER.png
+Cutaway illustration of ONE car engine cylinder seen from the side: the piston inside the cylinder, connecting rod below, two valves and a spark plug at the top, the combustion chamber clearly visible and empty, metal cut surfaces shaded, isolated single object, centred, whole object in frame, nothing else in the image. Style: realistic automotive illustration, clean thin black ink outlines, coloured-pencil and marker shading with soft hatching, white paper highlights, glossy realistic metal and paint. Transparent background (if not possible: plain pure white), no ground shadow, no text, no labels, no arrows, high detail, 2048 px wide.
+
+IMAGE 6 of 15 - TURBO.png
+Illustration of a standard small car turbocharger: snail-shaped compressor housing in silver aluminium and turbine housing in dark cast iron, joined by a centre section, isolated single object, centred, whole object in frame, three-quarter view from slightly above, nothing else in the image. Style: realistic automotive illustration, clean thin black ink outlines, coloured-pencil and marker shading with soft hatching, white paper highlights, glossy realistic metal and paint. Transparent background (if not possible: plain pure white), no ground shadow, no text, no labels, no arrows, high detail, 2048 px wide.
+
+IMAGE 7 of 15 - TURBO_BIG.png
+Illustration of a large upgraded performance turbocharger, clearly bigger than a standard one: big silver compressor housing with a large inlet, dark turbine housing, braided oil lines, isolated single object, centred, whole object in frame, three-quarter view from slightly above, nothing else in the image. Style: realistic automotive illustration, clean thin black ink outlines, coloured-pencil and marker shading with soft hatching, white paper highlights, glossy realistic metal and paint. Transparent background (if not possible: plain pure white), no ground shadow, no text, no labels, no arrows, high detail, 2048 px wide.
+
+IMAGE 8 of 15 - INTERCOOLER.png
+Illustration of a small standard car intercooler: a thin rectangular aluminium radiator core with two small end tanks and pipe outlets, isolated single object, centred, whole object in frame, three-quarter view from slightly above, nothing else in the image. Style: realistic automotive illustration, clean thin black ink outlines, coloured-pencil and marker shading with soft hatching, white paper highlights, glossy realistic metal and paint. Transparent background (if not possible: plain pure white), no ground shadow, no text, no labels, no arrows, high detail, 2048 px wide.
+
+IMAGE 9 of 15 - INTERCOOLER_BIG.png
+Illustration of a large upgraded front-mount performance intercooler: a big thick aluminium radiator core with large cast end tanks and big pipe outlets, clearly much larger than a standard intercooler, isolated single object, centred, whole object in frame, three-quarter view from slightly above, nothing else in the image. Style: realistic automotive illustration, clean thin black ink outlines, coloured-pencil and marker shading with soft hatching, white paper highlights, glossy realistic metal and paint. Transparent background (if not possible: plain pure white), no ground shadow, no text, no labels, no arrows, high detail, 2048 px wide.
+
+IMAGE 10 of 15 - EXHAUST.png
+Illustration of a performance car exhaust system: polished stainless-steel downpipe, pipes, one silencer and two round exhaust tips, laid out horizontally, isolated single object, centred, whole object in frame, three-quarter view from slightly above, nothing else in the image. Style: realistic automotive illustration, clean thin black ink outlines, coloured-pencil and marker shading with soft hatching, white paper highlights, glossy realistic metal and paint. Transparent background (if not possible: plain pure white), no ground shadow, no text, no labels, no arrows, high detail, 2048 px wide.
+
+IMAGE 11 of 15 - INJECTOR.png
+Illustration of one car fuel injector: a slim metal and black plastic fuel injector with electrical connector on top and a thin nozzle at the bottom, standing upright, isolated single object, centred, whole object in frame, three-quarter view from slightly above, nothing else in the image. Style: realistic automotive illustration, clean thin black ink outlines, coloured-pencil and marker shading with soft hatching, white paper highlights, glossy realistic metal and paint. Transparent background (if not possible: plain pure white), no ground shadow, no text, no labels, no arrows, high detail, 2048 px wide.
+
+IMAGE 12 of 15 - INTERNALS.png
+Illustration of upgraded engine internal parts: one forged aluminium piston with piston rings attached to one forged steel H-beam connecting rod, isolated single object, centred, whole object in frame, three-quarter view from slightly above, nothing else in the image. Style: realistic automotive illustration, clean thin black ink outlines, coloured-pencil and marker shading with soft hatching, white paper highlights, glossy realistic metal and paint. Transparent background (if not possible: plain pure white), no ground shadow, no text, no labels, no arrows, high detail, 2048 px wide.
+
+IMAGE 13 of 15 - CLUTCH.png
+Illustration of a car clutch kit: the round clutch disc with springs in front of the round pressure plate, isolated single object, centred, whole object in frame, three-quarter view from slightly above, nothing else in the image. Style: realistic automotive illustration, clean thin black ink outlines, coloured-pencil and marker shading with soft hatching, white paper highlights, glossy realistic metal and paint. Transparent background (if not possible: plain pure white), no ground shadow, no text, no labels, no arrows, high detail, 2048 px wide.
+
+IMAGE 14 of 15 - GEARBOX.png
+Illustration of a car manual gearbox (transmission): the aluminium gearbox casing with bell housing, side view, isolated single object, centred, whole object in frame, three-quarter view from slightly above, nothing else in the image. Style: realistic automotive illustration, clean thin black ink outlines, coloured-pencil and marker shading with soft hatching, white paper highlights, glossy realistic metal and paint. Transparent background (if not possible: plain pure white), no ground shadow, no text, no labels, no arrows, high detail, 2048 px wide.
+
+IMAGE 15 of 15 - HOOK_REAR.png
+Rear view illustration of a 2024 Volkswagen Golf GTI (Mk8.5) in Kings Red (the same car as image 1), camera exactly behind the car at 0 degrees, level with the car, whole car in frame. Exact real proportions and design details: real tail light shape, roof spoiler, two exhaust tips (one on each side). Badges: VW logo on the tailgate ONLY - NO 'GTI' badge and NO lettering on the tailgate. Tinted rear window with the seats faintly visible, blank white number plate. Style: realistic automotive illustration, clean thin black ink outlines, coloured-pencil and marker shading with soft hatching, white paper highlights, glossy realistic metal and paint. Transparent background (if not possible: plain pure white), no ground shadow, no text, no labels, no arrows, high detail, 2048 px wide.
+
+END OF LIST
