@@ -8,6 +8,11 @@ These rules apply to every future video. They come from what worked in episode 2
 - Names and numbers are spelled out the way they're spoken ("A6" = "a six", "TFSI" = "t f s i"), using the `REP` table in `force_align.py`.
 - After aligning, compare against the voice before rendering.
 
+## 0b. Nothing outside the script (rule, 29 Nov 2026)
+- **Every visual shows only what the voiceover says.** No extra facts, figures, specs, models or ideas that aren't in the user's script.
+  - Examples: no power figures the script doesn't give, no extra cars, no images used just to fill space.
+- If something would help but isn't in the script, suggest it to the user. Never add it on my own.
+
 ## 1. Format
 - 1080×1920, 30 fps, about 60–75 s, final loudness -14 LUFS (true peak -1 dB).
 - **Background (rule, 28 Nov 2026):** one plain flat colour, **#E6E6E3** (light warm grey), measured from the user's reference video. The same colour everywhere: no grid, no vignette, no gradient, only a very faint grain. This replaces the old graph-paper grid.
