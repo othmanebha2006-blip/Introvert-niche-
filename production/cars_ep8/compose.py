@@ -875,11 +875,26 @@ def blink_at(t):
     return False
 
 
+_TMAP = None
+
+
+def src_time(t):
+    """Time in the original recording for output time t (pauses removed by tighten.py)."""
+    global _TMAP
+    if _TMAP is None:
+        p = os.path.join(B, 'timemap.json')
+        _TMAP = json.load(open(p))['segments'] if os.path.exists(p) else []
+    for s, e, ns in _TMAP:
+        if t < ns + (e - s):
+            return s + max(0.0, t - ns)
+    return t if not _TMAP else _TMAP[-1][1]
+
+
 def draw_character(fr, t, fi):
     """Rule (28 Nov 2026): the character plays EXACTLY as in the user's video - the source frame at the same moment
     (the character video and the voiceover are the same recording), with its own mouth and blinks.
     No bob, no re-centring, no extra motion: the sprite is placed at a fixed position."""
-    k = min(int(t * CH['fps']), SRC_N - 1)
+    k = min(int(src_time(t) * CH['fps']), SRC_N - 1)
     info = CH['frames'][k]
     pid = CH['pose_of'][k]
     cx_src = CH['poses'][str(pid)]['cx']

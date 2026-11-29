@@ -13,6 +13,11 @@ These rules apply to every future video. They come from what worked in episode 2
   - Examples: no power figures the script doesn't give, no extra cars, no images used just to fill space.
 - If something would help but isn't in the script, suggest it to the user. Never add it on my own.
 
+## 0c. No pauses in the voice (rule, 29 Nov 2026)
+- Before building, run `tighten.py`: every silence of 0.12 s or more in the voiceover is cut down to 0.04 s.
+- The words are remapped to the new timing, and the character follows through `build/timemap.json`, so the mouth stays in sync.
+- The originals are kept as `voiceover_orig.mp3` and `words_orig.json`.
+
 ## 1. Format
 - 1080×1920, 30 fps, about 60–75 s, final loudness -14 LUFS (true peak -1 dB).
 - **Background (rule, 28 Nov 2026):** one plain flat colour, **#E6E6E3** (light warm grey), measured from the user's reference video. The same colour everywhere: no grid, no vignette, no gradient, only a very faint grain. This replaces the old graph-paper grid.
