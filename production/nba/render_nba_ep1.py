@@ -390,7 +390,7 @@ def beat_signed(c, t, tb):
     if t >= tk:
         f = (t - tk) * FPS
         # drop in from above with a bounce
-        y = 1620 if f >= 7 else 1620 - (1 - f / 7) ** 2 * 900
+        y = 1620 if f >= 7 else 1620 - (1 - f / 7) ** 2 * 380
         sq = 1.0 if f < 7 else (1.06 if f < 9 else 1.0)
         put(c, A['kd'], 900, y, sq, 'b')
         put(c, tag('KD', (29, 66, 138), size=50), 860, 1620 - A['kd'].height - 40, pop(t - tk - 0.25))
