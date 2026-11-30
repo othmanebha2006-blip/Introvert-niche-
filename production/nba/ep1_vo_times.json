@@ -1,0 +1,110 @@
+[
+ {
+  "id": "intro",
+  "start": 0.15,
+  "end": 2.109,
+  "say": "Every scariest team in NBA history."
+ },
+ {
+  "id": "bulls",
+  "start": 2.229,
+  "end": 3.336,
+  "say": "The ninety-six Bulls"
+ },
+ {
+  "id": "won72",
+  "start": 3.376,
+  "end": 4.566,
+  "say": "went seventy-two and ten."
+ },
+ {
+  "id": "lakers",
+  "start": 4.666,
+  "end": 6.073,
+  "say": "The two thousand one Lakers."
+ },
+ {
+  "id": "shaqkobe",
+  "start": 6.133,
+  "end": 6.919,
+  "say": "Shaq and Kobe"
+ },
+ {
+  "id": "fifteen",
+  "start": 6.979,
+  "end": 7.95,
+  "say": "went fifteen and one"
+ },
+ {
+  "id": "playoffs",
+  "start": 8.01,
+  "end": 8.816,
+  "say": "in the playoffs."
+ },
+ {
+  "id": "celtics",
+  "start": 8.916,
+  "end": 9.959,
+  "say": "The eighty-six Celtics"
+ },
+ {
+  "id": "onehome",
+  "start": 10.019,
+  "end": 11.023,
+  "say": "lost one home game."
+ },
+ {
+  "id": "allseason",
+  "start": 11.083,
+  "end": 11.78,
+  "say": "All season."
+ },
+ {
+  "id": "mad",
+  "start": 11.88,
+  "end": 13.091,
+  "say": "And here's where it gets mad."
+ },
+ {
+  "id": "warriors",
+  "start": 13.191,
+  "end": 14.939,
+  "say": "The Warriors won seventy-three games,"
+ },
+ {
+  "id": "signed",
+  "start": 14.999,
+  "end": 15.646,
+  "say": "then signed"
+ },
+ {
+  "id": "kd",
+  "start": 15.706,
+  "end": 16.527,
+  "say": "Kevin Durant."
+ },
+ {
+  "id": "sixteen",
+  "start": 16.587,
+  "end": 17.529,
+  "say": "Sixteen and one."
+ },
+ {
+  "id": "honest",
+  "start": 17.649,
+  "end": 18.402,
+  "say": "So be honest,"
+ },
+ {
+  "id": "who",
+  "start": 18.462,
+  "end": 19.47,
+  "say": "who was the scariest?"
+ },
+ {
+  "id": "follow",
+  "start": 19.59,
+  "end": 20.355,
+  "say": "Follow for more."
+ }
+]

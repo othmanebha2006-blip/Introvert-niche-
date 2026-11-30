@@ -1,0 +1,82 @@
+[
+ {
+  "id": "intro",
+  "say": "Every scariest team in NBA history.",
+  "gap": 0.12
+ },
+ {
+  "id": "bulls",
+  "say": "The ninety-six Bulls",
+  "gap": 0.04
+ },
+ {
+  "id": "won72",
+  "say": "went seventy-two and ten.",
+  "gap": 0.1
+ },
+ {
+  "id": "lakers",
+  "say": "The two thousand one Lakers."
+ },
+ {
+  "id": "shaqkobe",
+  "say": "Shaq and Kobe"
+ },
+ {
+  "id": "fifteen",
+  "say": "went fifteen and one"
+ },
+ {
+  "id": "playoffs",
+  "say": "in the playoffs.",
+  "gap": 0.1
+ },
+ {
+  "id": "celtics",
+  "say": "The eighty-six Celtics"
+ },
+ {
+  "id": "onehome",
+  "say": "lost one home game."
+ },
+ {
+  "id": "allseason",
+  "say": "All season.",
+  "gap": 0.1
+ },
+ {
+  "id": "mad",
+  "say": "And here's where it gets mad.",
+  "gap": 0.1
+ },
+ {
+  "id": "warriors",
+  "say": "The Warriors won seventy-three games,"
+ },
+ {
+  "id": "signed",
+  "say": "then signed"
+ },
+ {
+  "id": "kd",
+  "say": "Kevin Durant."
+ },
+ {
+  "id": "sixteen",
+  "say": "Sixteen and one.",
+  "gap": 0.12
+ },
+ {
+  "id": "honest",
+  "say": "So be honest,"
+ },
+ {
+  "id": "who",
+  "say": "who was the scariest?",
+  "gap": 0.12
+ },
+ {
+  "id": "follow",
+  "say": "Follow for more."
+ }
+]
