@@ -18,6 +18,17 @@ These rules apply to every future video. They come from what worked in episode 2
 - The words are remapped to the new timing, and the character follows through `build/timemap.json`, so the mouth stays in sync.
 - The originals are kept as `voiceover_orig.mp3` and `words_orig.json`.
 
+## 0d. Perfect sync and a clear voice (rule, 30 Nov 2026)
+- **Visuals start exactly when their word starts:** never before and never after. No lead offsets.
+  - After forced alignment, run `refine_onsets.py`: it moves each word's start to where its sound actually begins, because the aligner sometimes gives the pause to the next word.
+- **The hook's badges fly at the first spoken word of the name** (e.g. "911"), not before it.
+- **Voice clarity (after `tighten.py`):**
+  - high-pass at 80 Hz, -2 dB at 250 Hz, +2.5 dB at 2.5 kHz;
+  - de-esser, gentle 2:1 compression, limiter.
+  - Check the spectrum before and after.
+- **The phrase matcher strips all punctuation** (`.,:?!;`), and captions break after `:` and `?` too.
+- **Race tracks show no landmarks** unless the script names them.
+
 ## 1. Format
 - 1080×1920, 30 fps, about 60–75 s, final loudness -14 LUFS (true peak -1 dB).
 - **Background (rule, 28 Nov 2026):** one plain flat colour, **#E6E6E3** (light warm grey), measured from the user's reference video. The same colour everywhere: no grid, no vignette, no gradient, only a very faint grain. This replaces the old graph-paper grid.
