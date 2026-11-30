@@ -326,7 +326,7 @@ def build():
     seg('GT3', a('Want one'), a("That's the GT3"), cruise=False)
     seg('GT3TOURING', a("That's the GT3"), a('And the Dakar'))
     seg('DAKAR', a('And the Dakar'), a('So a 911'))
-    seg('TARGA', a('So a 911'), END)
+    seg('TARGA', a('So a 911'), a('and if you'))
 
 
 # ======================================================================= scenes
@@ -336,7 +336,7 @@ def scene_layer(t):
     if t < a('Carrera', 1) + 0.45:
         hook(L, t)
     # backdrops
-    if between(t, a("It's named"), a('Add an S')) or between(t, a("It's named", 2), a('Now the')) or between(t, a('So a 911'), END):
+    if between(t, a("It's named"), a('Add an S')) or between(t, a("It's named", 2), a('Now the')) or between(t, a('So a 911'), a('and if you')):
         mountains_road(L, t, GY)
     if between(t, a("Then there's"), a('GT3 RS')) or between(t, a('GT3 RS'), a('Want one')):
         track(L, t, GY)
@@ -346,7 +346,7 @@ def scene_layer(t):
         between(t, a('No turbos'), a('GT3 RS'))
     still = between(t, a('Want one'), a("That's the GT3"))
     roads = between(t, a("It's named"), a('Add an S')) or between(t, a("It's named", 2), a('Now the')) or \
-        between(t, a("Then there's"), a('Want one')) or between(t, a('And the Dakar'), END)
+        between(t, a("Then there's"), a('Want one')) or between(t, a('And the Dakar'), a('and if you'))
     active = [s for s in SEGS if seg_state(s, t)]
     if active and not still and not hidden and t >= a('Carrera', 1):
         k = max(seg_state(s, t)['lines'] for s in active)
@@ -567,7 +567,7 @@ def beats(L, t, cars):
             r = CAR_META['DAKAR']['wheel_r'] * st['sc'] / C.PX_MM_RENDER * 2
             ellipse_draw(L, fx_, fy_, r + 14, r + 14, t - a('off-road'))
     # ---- recap: 911 Targa 4 GTS
-    if between(t, a('So a 911'), END):
+    if between(t, a('So a 911'), a('and if you')):
         items = [('911', 'red', a('911', 7)), ('TARGA', 'blue', a('Targa', 3)), ('4', 'green', a('4', 2)), ('GTS', 'orange', a('GTS', 2))]
         boxes = keys_row(L, t, items, a('So a 911') - 0.4, size=62, gap=12)
         cues = [(a('hybrid', 2), 3), (a('open roof', 2), 1), (a('four-wheel', 2), 2), (a('more power', 2), 3)]
@@ -584,6 +584,9 @@ def beats(L, t, cars):
         if t >= a('more power', 2):
             v = clamp01((t - a('more power', 2)) / 0.5)
             gauge(L, 910, 470, 86, 0.3 + 0.6 * ease_out(v) + 0.02 * math.sin(t * 40))
+    # ---- end card (on 'and if you want to learn more about cars, follow me')
+    if a('and if you') <= t < END - 0.25:
+        C.cheat_sheet(L, t - a('and if you'))
 
 
 def open_roof(L, t, cars, t0):

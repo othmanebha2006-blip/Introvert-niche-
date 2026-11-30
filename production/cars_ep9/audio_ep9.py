@@ -43,6 +43,7 @@ def main():
     add(rev(1.2, 60, 380), ph('nine thousand') - 0.2, 0.65); add(screech(), ph('GT3 RS'), 0.45)
     add(thud(), ph('engine', 1), 0.55); add(thud(), ph('turbos', 2), 0.55); add(thud(), ph('the wing', 1), 0.45)
     add(rev(0.8, 60, 280), ph('more power', 2), 0.45)
+    add(ding(), ph('and if you'), 0.4)
     # ---- house sound rule (Nov 2026): continuous bass-heavy bed ~12 dB under the voice, light ducking,
     #      sound effects soft and short so the voice always leads
     mus = music(dur)

@@ -700,14 +700,14 @@ def cheat_sheet(fr, tr):
     d.rounded_rectangle((4, 4, 944, 744), radius=36, fill=(255, 255, 255), outline=INK, width=6)
     d.rounded_rectangle((4, 4, 944, 104), radius=36, fill=(30, 30, 30))
     d.rectangle((4, 70, 944, 104), fill=(30, 30, 30))
-    d.text((474, 56), 'VOLKSWAGEN NAMES · CHEAT SHEET', font=font(FONT_MONO, 40), fill=YEL, anchor='mm')
+    d.text((474, 56), 'PORSCHE 911 NAMES · CHEAT SHEET', font=font(FONT_MONO, 40), fill=YEL, anchor='mm')
     rows = [
-        (['POLO', 'GOLF', 'PASSAT'], 'yellow', 'CARS'),
-        (['T-CROSS', 'T-ROC', 'TIGUAN'], 'yellow', 'T = SUV'),
-        (['GTI', 'GTD', 'GTE'], 'red', 'PETROL · DIESEL · PHEV'),
-        (['R', 'R-LINE'], 'blue', 'PERFORMANCE · DESIGN'),
-        (['ID'], 'green', 'ELECTRIC'),
-        (['TSI', 'TDI', 'DSG'], 'dark', 'PETROL · DIESEL · GEARBOX'),
+        (['CARRERA'], 'yellow', 'THE BASE 911'),
+        (['S', '4'], 'red', 'POWER · 4-WHEEL DRIVE'),
+        (['T', 'GTS'], 'blue', 'TOURING · HYBRID'),
+        (['CABRIOLET', 'TARGA'], 'blue', 'SOFT TOP · ROLL BAR'),
+        (['TURBO'], 'red', 'FASTEST ROAD 911'),
+        (['GT3', 'RS'], 'yellow', 'TRACK · RENNSPORT'),
     ]
     y = 160
     for keys, st, lab in rows:
@@ -721,8 +721,7 @@ def cheat_sheet(fr, tr):
     if p < 0.999:
         card = card.resize((max(1, int(card.width * (0.4 + 0.6 * p))), max(1, int(card.height * (0.4 + 0.6 * p)))), Image.BILINEAR)
     paste_clip(fr, card, int(W / 2 - card.width / 2), int(590 - card.height / 2))
-    if tr > 0.5:
-        pop(fr, tag('SAVE THIS + FOLLOW @Mecmation', bg=RED, size=36), W / 2, 1010, tr - 0.5)
+    # (no 'follow' label: the caption already says it - explain once)
 
 
 # ---------------------------------------------------------------- captions
@@ -890,21 +889,56 @@ def src_time(t):
     return t if not _TMAP else _TMAP[-1][1]
 
 
+_AP = False
+
+
+def _append():
+    global _AP
+    if _AP is False:
+        p = os.path.join(B, 'append.json')
+        _AP = json.load(open(p)) if os.path.exists(p) else None
+        if _AP:
+            _AP['char_dir'] = os.path.normpath(os.path.join(HERE, _AP['char_dir']))
+    return _AP
+
+
+@functools.lru_cache(None)
+def _ch2(d):
+    return json.load(open(os.path.join(d, 'character.json')))
+
+
+@functools.lru_cache(None)
+def _pose(d, pid):
+    return Image.open(os.path.join(d, f'pose_{pid:03d}.png')).convert('RGBA')
+
+
+@functools.lru_cache(None)
+def _patch(d, name):
+    im = Image.open(os.path.join(d, name)).convert('RGBA')
+    return im.resize((max(1, int(im.width * CH_SC)), max(1, int(im.height * CH_SC))), Image.LANCZOS)
+
+
 def draw_character(fr, t, fi):
     """Rule (28 Nov 2026): the character plays EXACTLY as in the user's video - the source frame at the same moment
     (the character video and the voiceover are the same recording), with its own mouth and blinks.
     No bob, no re-centring, no extra motion: the sprite is placed at a fixed position."""
-    k = min(int(src_time(t) * CH['fps']), SRC_N - 1)
-    info = CH['frames'][k]
-    pid = CH['pose_of'][k]
-    cx_src = CH['poses'][str(pid)]['cx']
-    im = pose_img(pid).copy()
+    st = src_time(t)
+    ch, cdir = CH, os.path.join(B, 'char')
+    ap = _append()
+    if ap and st >= ap['app_at']:                    # appended line: same character, frames from the episode it came from
+        ch, cdir = _ch2(ap['char_dir']), ap['char_dir']
+        st = st - ap['app_at'] + ap['src_start']
+    k = min(int(st * ch['fps']), len(ch['pose_of']) - 1)
+    info = ch['frames'][k]
+    pid = ch['pose_of'][k]
+    cx_src = ch['poses'][str(pid)]['cx']
+    im = _pose(cdir, pid).copy()
     oy = CH['crop'][1]
     y0, y1, hw = CH['mouth_box']
-    im.alpha_composite(patch(f"mouth_{info['mouth'] if info['mouth'] != '?' else 'm1'}.png"), (int((cx_src - hw) * CH_SC), int((y0 - oy) * CH_SC)))
+    im.alpha_composite(_patch(cdir, f"mouth_{info['mouth'] if info['mouth'] != '?' else 'm1'}.png"), (int((cx_src - hw) * CH_SC), int((y0 - oy) * CH_SC)))
     if info['blink']:
         y0, y1, hw = CH['eye_box']
-        im.alpha_composite(patch('eyes_blink.png'), (int((cx_src - hw) * CH_SC), int((y0 - oy) * CH_SC)))
+        im.alpha_composite(_patch(cdir, 'eyes_blink.png'), (int((cx_src - hw) * CH_SC), int((y0 - oy) * CH_SC)))
     s = 0.78
     im = im.resize((int(im.width * s), int(im.height * s)), Image.BILINEAR)
     x = int(W / 2 - 540 * CH_SC * s)       # fixed: the source frame's own centre, so the character moves only as in the original

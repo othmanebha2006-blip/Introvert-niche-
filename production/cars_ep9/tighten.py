@@ -10,11 +10,13 @@ MIN_PAUSE = 0.12
 TH_DB = -40
 
 
-def main():
+def main(end_keep=None):
     if not os.path.exists('voiceover_orig.mp3'):
         shutil.copy('voiceover.mp3', 'voiceover_orig.mp3')
     if not os.path.exists('words_orig.json'):
         shutil.copy('words.json', 'words_orig.json')
+    global WORDS_ORIG
+    WORDS_ORIG = json.load(open('words_orig.json'))['words']
     a = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', 'voiceover_orig.mp3', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'],
                                      capture_output=True).stdout, np.float32).astype(np.float64)
     hop = SR // 100
@@ -29,8 +31,11 @@ def main():
                 j += 1
             dur = (j - i) / 100
             if dur >= MIN_PAUSE:
-                s0 = i / 100 + KEEP / 2
-                e0 = j / 100 - KEEP / 2
+                keep = KEEP
+                if end_keep is not None and any(x['w'][-1] in '.?:!' and abs(x['e'] - i / 100) < 0.3 for x in WORDS_ORIG):
+                    keep = end_keep            # a short breath at the end of a sentence
+                s0 = i / 100 + keep / 2
+                e0 = j / 100 - keep / 2
                 if j >= n:                           # trailing silence: keep 0.3 s
                     e0 = len(a) / SR
                     s0 = i / 100 + 0.3
@@ -78,4 +83,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    main(float(sys.argv[1]) if len(sys.argv) > 1 else None)
