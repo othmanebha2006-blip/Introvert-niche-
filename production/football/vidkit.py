@@ -8,7 +8,7 @@ W, H, FPS = 1080, 1920, 30
 SS = 2
 INK = (18, 18, 18)
 GOLD = (235, 195, 75)
-RED = (225, 5, 25)
+RED = (212, 28, 46)   # reference text red (was 225,5,25: too saturated)
 WHITE = (255, 255, 255)
 ANTON = None
 INTER = '/usr/share/fonts/opentype/inter/Inter-Bold.otf'
@@ -47,9 +47,10 @@ def rrect(w, h, r, fill, outline=None, ow=0):
 def darker(c, k=0.7): return tuple(int(v * k) for v in c[:3])
 
 def pill(txt, bg, size=46, fg=WHITE, maxw=1000):
-    t = fit_text(txt, ANTON, maxw - 44, size, 26, fill=fg)
-    w, h = t.width + 44, t.height + 26
-    p = rrect(w, h, 16, bg, darker(bg), 4)
+    # reference pills: heavy sans (not condensed), 9 px near-black outline, corner radius ~0.24 h
+    t = fit_text(txt, INTER_X, maxw - 60, int(size * 0.92), 22, fill=fg)
+    w, h = t.width + 60, t.height + 34
+    p = rrect(w, h, int(h * 0.24), bg, INK, max(5, int(h * 0.09)))
     p.alpha_composite(t, ((w - t.width) // 2, (h - t.height) // 2))
     return p
 
@@ -64,10 +65,13 @@ def stamp(txt, size=110, col=RED, angle=8):
     return im.rotate(angle, expand=True, resample=Image.BICUBIC)
 
 def tag(txt, bg=INK, size=42, angle=-6, fg=WHITE):
-    t = text_sprite('· ' + txt, ANTON, size, fg)
-    w, h = t.width + 30, t.height + 18
-    im = rrect(w, h, 10, bg)
-    im.alpha_composite(t, (15, (h - t.height) // 2))
+    # reference luggage tag: outlined body, punched hole on the left, heavy sans, tilted
+    t = text_sprite(txt, INTER_X, int(size * 0.82), fg)
+    h = t.height + 26; hole = int(h * 0.36); w = t.width + 44 + hole
+    im = rrect(w, h, int(h * 0.22), bg, INK, max(4, int(h * 0.08)))
+    g = ImageDraw.Draw(im); cx, cy = 14 + hole // 2, h // 2
+    g.ellipse((cx - hole / 2, cy - hole / 2, cx + hole / 2, cy + hole / 2), fill=WHITE, outline=INK, width=max(3, int(h * 0.06)))
+    im.alpha_composite(t, (hole + 26, (h - t.height) // 2))
     return im.rotate(angle, expand=True, resample=Image.BICUBIC)
 
 def strike(spr, col=RED):
@@ -134,7 +138,7 @@ def flag(cols, w=420, h=280, horizontal=True):
 
 def scoreboard(t1, s1, t2, s2, c1, c2, sub=None, w=680):
     h = 110; im = Image.new('RGBA', (w, h + 60), (0, 0, 0, 0))
-    bar = rrect(w, h, 16, INK); im.alpha_composite(bar, (0, 0))
+    bar = rrect(w, h, 16, INK, INK, 9); im.alpha_composite(bar, (0, 0))
     for (txt, col, x0) in ((t1, c1, 10), (t2, c2, w - 230)):
         b = rrect(220, h - 20, 10, col); tt = fit_text(txt, ANTON, 200, 60, fill=WHITE)
         b.alpha_composite(tt, ((220 - tt.width) // 2, (h - 20 - tt.height) // 2)); im.alpha_composite(b, (x0, 10))

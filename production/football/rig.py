@@ -285,7 +285,8 @@ def figure(p, look, scale=1.0, facing=1):
     hx = hip[0] / SS if facing == 1 else out.width - hip[0] / SS
     return out, ground, (hc[0] / SS if facing == 1 else out.width - hc[0] / SS, hc[1] / SS), (hx, hip[1] / SS)
 
-def shadow(w, h=26):
-    im = Image.new('RGBA', (w + 40, h + 40), (0, 0, 0, 0))
-    ImageDraw.Draw(im).ellipse((20, 20, 20 + w, 20 + h), fill=(0, 0, 0, 40))
-    return im.filter(ImageFilter.GaussianBlur(6))
+def shadow(w=240, h=28):
+    # reference: flat, sharp ellipse = black at ~17 % opacity (#D2D2D2 on white), no blur
+    S2 = 4; im = Image.new('RGBA', ((w + 8) * S2, (h + 8) * S2), (0, 0, 0, 0))
+    ImageDraw.Draw(im).ellipse((4 * S2, 4 * S2, (4 + w) * S2, (4 + h) * S2), fill=(0, 0, 0, 43))
+    return im.resize((w + 8, h + 8), Image.LANCZOS)
