@@ -4,6 +4,11 @@
 > The v6/v7 "premium finish" experiments (sections 10 and 11 below) were **rejected** by the user ("not good at all; v4 is much better").
 > Do not apply sections 10 and 11. Their code is parked in `production/football/*_v7_rejected.py`, `render_bulls1996_v6.py` and `finish.py`
 > for reference only. Build every new episode with `render_bulls1996_v3.py` + `rig.py` + `vidkit.py` as restored at commit d9f2bbd.
+>
+> **2026-12-01 (Part 2, Warriors 2017), user rules:**
+> 1. Cut **only the pauses** in the narration, so the voice is smooth (`tighten_pauses.py`). Never cut or alter words.
+> 2. **Export at 60 fps.** Animation curves stay defined in 30 fps units; only the output frame rate changes (`OFPS = 60`).
+>    Template for new episodes: `production/football/render_warriors2017.py`, which uses the same v4 code with new scenes.
 
 Approved by the user on 2026-12-01 after `videos/nba_ep1_bulls_1996_v4.mp4`.
 **These rules apply to every future NBA video. Change them only when the user explicitly asks.**
