@@ -21,6 +21,11 @@ Background analysis: `STYLE_BIBLE_football_scariest_series.md`, `ANALYSIS_ep3_re
    - Mix it **9.4 LU below the voice**, the reference's balance (music gain ≈ −4.5 dB when the voice track is about −21.8 LUFS).
    - Fade it out over the last 0.8 s.
 3. Master the final mix to **about −14 LUFS**, true peak −1 dB. Verify the narration still transcribes cleanly over the music.
+4. If the video runs longer than the music, extend the music seamlessly (`production/nba/extend_music.py`).
+   It jumps back to the most similar-sounding earlier point, with a 0.25 s crossfade. Never let the music stop before the video ends.
+5. If the user sends a **new recording of the same script**, keep every visual. Re-time it with word anchors
+   between the old and new takes (`WARP=anchors.json`; `production/nba/bulls1996/warp_newvoice.json` is an example).
+   Then re-run the 30 fps keyword sync check.
 
 ## 3. Opening and ending
 - **0 s → team name:** the user's grid image is shown **static**, with only a smooth slow linear zoom-in (+3.5 %/s).

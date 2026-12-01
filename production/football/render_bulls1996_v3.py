@@ -619,8 +619,20 @@ def _zoom(c, z):
     return c.crop((ox, oy, ox + W, oy + H))
 
 TRANS = 5  # frames of dissolve between different locations
+# optional time map for a re-recorded narration of the same script: WARP=anchors.json [(old_t, new_t), ...]
+WARP = None
+if os.environ.get('WARP'):
+    import json as _json, bisect as _bis
+    WARP = _json.load(open(os.environ['WARP']))
+    _N = [p_[1] for p_ in WARP]; _O = [p_[0] for p_ in WARP]
+    def warp_new_to_old(tn):
+        if tn <= _N[0]: return _O[0] + (tn - _N[0])
+        if tn >= _N[-1]: return _O[-1] + (tn - _N[-1])
+        i = _bis.bisect_right(_N, tn) - 1; return _O[i] + (tn - _N[i]) * (_O[i + 1] - _O[i]) / (_N[i + 1] - _N[i])
+    NF = int((END - _O[-1] + _N[-1]) * FPS)
 def render(n):
     t = max(0.0, n / FPS - SYNC)
+    if WARP: t = max(0.0, warp_new_to_old(t))
     si = max(i for i, s in enumerate(SHOTS) if s[0] <= t + 1e-6); ts, grp, _ = SHOTS[si]
     cur = frame_at(si, t)
     f = (t - ts) * FPS
