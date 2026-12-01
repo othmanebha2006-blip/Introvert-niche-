@@ -16,7 +16,7 @@ END = 60.75
 NF = int(END * FPS)
 BULLS = (212, 36, 58); BLK = (20, 20, 20); MAGIC = (30, 100, 190); SONICS = (0, 101, 58); SONY = (255, 194, 0)
 WARR = (29, 66, 138); WGOLD = (255, 199, 44); GREY = (140, 146, 158); GREEN = (60, 170, 80)
-DARK = (122, 82, 56); MID = (176, 120, 82)
+DARK = (105, 86, 70); MID = (201, 167, 135)   # reference ear tones (dark: Rio/Anelka, tan: Ronaldo/Neymar)
 GROUND = 1500   # feet stand on the floor line (1480) like the reference, not 80 px below it
 
 def bb(kit, trim, num, style, ear=DARK, numcol=WHITE, shorts=None):
@@ -26,7 +26,7 @@ LOOK = {
     'pippen': bb(BULLS, BLK, 33, 'pippen'), 'rodman': bb(BULLS, BLK, 91, 'rodman'),
     'anderson': bb(MAGIC, BLK, 25, 'anderson'), 'magic2': bb(MAGIC, BLK, 32, 'pippen'), 'magic3': bb(MAGIC, BLK, 1, 'anderson'),
     'payton': bb(SONICS, SONY, 20, 'payton', numcol=SONY), 'kemp': bb(SONICS, SONY, 40, 'pippen', numcol=SONY),
-    'kid': bb(GREY, WHITE, 4, 'kid', ear=rig.SKIN), 'curry': bb(WARR, WGOLD, 30, 'curry', ear=MID, numcol=WGOLD),
+    'kid': bb((48, 111, 216), WHITE, 4, 'kid', ear=rig.SKIN), 'curry': bb(WARR, WGOLD, 30, 'curry', ear=MID, numcol=WGOLD),
 }
 def L(name, **f): d = dict(LOOK[name]); d.update(f); return d
 
@@ -274,7 +274,7 @@ def s_baseball(c, t, ts):
     walking = dt < 0.9
     p = rig.run_pose(t * 12, 0.45) if walking else rig.pose('stand')
     ch(c, 'jordan45', p, x, GROUND, 1.1, t=t, idle=not walking, face=dict(eyes='open', mouth='smile', gx=1))
-    if t >= 7.84: put(c, K.tag('JORDAN', BULLS, 46), x + 10, GROUND - 860, pop(t - 7.84))
+    if t >= 7.84: put(c, K.tag('JORDAN', RED, 46), x + 10, GROUND - 860, pop(t - 7.84))
     if t < 8.80: put(c, A['bat'], x + 120, GROUND - 330, 1.0, rot=60)
     else:
         f = min(1, (t - 8.80) / 0.5); put(c, A['bat'], x + 120 + 500 * f, GROUND - 330 - 300 * math.sin(f * math.pi * 0.8), 1.0, rot=60 - 700 * f)
@@ -298,7 +298,7 @@ def s_steal(c, t, ts):
        face=dict(eyes='wide' if stolen else 'open', mouth='o' if stolen else 'line', brows='raised' if stolen else 'neutral', gx=1))
     ax = 900 - 330 * ease_out(min(1, dt / 0.75)) if not stolen else 570 + 260 * ease_out((t - ts_) / 0.6)
     ch(c, 'anderson', rig.run_pose(t * 21, 0.8) if t < ts_ + 0.6 else rig.pose('hips'), ax, GROUND, 1.0, t=t, idle=t >= ts_ + 0.6,
-       facing=-1 if not stolen else 1, face=dict(eyes='half', mouth='smirk', gx=-1 if not stolen else 1), tagtxt='ANDERSON', tag_t=12.16, tagcol=MAGIC)
+       facing=-1 if not stolen else 1, face=dict(eyes='half', mouth='smirk', gx=-1 if not stolen else 1), tagtxt='ANDERSON', tag_t=12.16)
     bx = (jx + 110) if not stolen else (ax + 110)
     ball_at(c, bx, GROUND - 60 - 120 * abs(math.sin(t * 9)), sc=0.85)
 def s_said(c, t, ts):
@@ -405,7 +405,7 @@ def s_orl_again(c, t, ts):
         h = ch(c, 'anderson', rig.pose('chest'), 540, GROUND + 60, 1.25, t=t, face=dict(eyes='wide', mouth='line', brows='worried', gx=-0.6))
         sweat(c, t, h, 1.25, 1)
         if t >= 39.44: sweat(c, t + 0.4, h, 1.25, -1)
-        put(c, K.tag('ANDERSON', MAGIC, 48), h[0] + 10, h[1] - 175, pop(t - 38.88))
+        put(c, K.tag('ANDERSON', RED, 48), h[0] + 10, h[1] - 175, pop(t - 38.88))
 def s_swept(c, t, ts):
     names = ('magic2', 'anderson', 'magic3', 'magic2')
     if t >= 40.24:
@@ -443,7 +443,7 @@ def s_finals(c, t, ts):
     ch(c, 'jordan', rig.pose('hips'), 260, GROUND, 1.0, t=t, t_in=45.12, face=dict(eyes='half', mouth='smirk', gx=1))
     if t >= 45.88:
         put(c, A['vs'], 540, 1180, pop(t - 45.88))
-        ch(c, 'payton', rig.pose('chest'), 800, GROUND, 1.0, t=t, t_in=45.88, face=dict(brows='angry', gx=-1), tagtxt='SEATTLE', tagcol=SONICS)
+        ch(c, 'payton', rig.pose('chest'), 800, GROUND, 1.0, t=t, t_in=45.88, face=dict(brows='angry', gx=-1), tagtxt='SEATTLE')
 def s_series(c, t, ts):
     res = [('G1', GREEN, 47.00), ('G2', GREEN, 47.20), ('G3', GREEN, 47.60), ('G4', RED, 47.84), ('G5', RED, 48.04), ('G6', GREEN, 48.84)]
     for k, (lab, col, tf) in enumerate(res):

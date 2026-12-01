@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 INK = (18, 18, 18)
 WHITE = (255, 255, 255)
-SKIN = (238, 184, 148)
+SKIN = (231, 211, 198)   # reference light ear (Messi, Rooney, 'you')
 SS = 2
 NUMFONT = '/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf'
 _f = {}
@@ -37,12 +37,12 @@ HAIR = {
     'fergie':  dict(col=(196, 196, 202), kind='thin', a=(212, 328), r=3),
     'james':   dict(col=(22, 22, 26), kind='cap', a=(206, 334), r=4),
     'scholes': dict(col=(214, 112, 48), kind='cap', a=(206, 334), r=4),
-    'jordan':  dict(col=(60, 60, 60), kind='bald', a=(0, 0), r=0),
+    'jordan':  dict(col=(22, 22, 26), kind='tufts', a=(0, 0), r=0),   # reference bald + side tufts (Anelka template)
     'pippen':  dict(col=(22, 22, 26), kind='cap', a=(210, 330), r=3),
-    'rodman':  dict(col=(70, 200, 90), kind='spiky', a=(205, 335), r=3),
+    'rodman':  dict(col=(205, 170, 100), kind='spiky', a=(195, 345), r=6),   # reference blond spiky (Modric/Kroos)
     'anderson': dict(col=(22, 22, 26), kind='cap', a=(208, 332), r=4),
     'payton':  dict(col=(22, 22, 26), kind='cap', a=(208, 332), r=3),
-    'curry':   dict(col=(40, 30, 25), kind='spiky', a=(200, 340), r=5),
+    'curry':   dict(col=(70, 48, 32), kind='cap', a=(200, 340), r=6),
     'kid':     dict(col=(90, 60, 40), kind='spiky', a=(195, 345), r=6),
 }
 
@@ -245,7 +245,6 @@ def figure(p, look, scale=1.0, facing=1):
     if bball:
         sh_poly = [body_pt(-SHIRT_W * 0.6, 0), body_pt(SHIRT_W * 0.6, 0), body_pt(SHIRT_W * 0.66, 66), body_pt(4, 66), body_pt(0, 48), body_pt(-4, 66), body_pt(-SHIRT_W * 0.66, 66)]
         g.polygon(sh_poly, fill=look.get('shorts', kit), outline=INK, width=int(4 * s))
-        for sx in (-1, 1): g.line((body_pt(sx * SHIRT_W * 0.58, 4), body_pt(sx * SHIRT_W * 0.63, 62)), fill=trim, width=int(8 * s))
     elif not suit:
         sh_poly = [body_pt(-SHIRT_W * 0.5, 4), body_pt(SHIRT_W * 0.5, 4), body_pt(SHIRT_W * 0.5, 34), body_pt(-SHIRT_W * 0.5, 34)]
         g.polygon(sh_poly, fill=look.get('shorts', WHITE), outline=INK, width=int(6.6 * s))
@@ -266,9 +265,7 @@ def figure(p, look, scale=1.0, facing=1):
         band = [p for p in rrect(SHIRT_W * 0.25, -TORSO + 2, SHIRT_W / 2, 10, 9)]
         g.polygon([body_pt(SHIRT_W * 0.25, -TORSO + 3), body_pt(SHIRT_W / 2 - 3, -TORSO + 3), body_pt(SHIRT_W / 2 - 3, 8), body_pt(SHIRT_W * 0.25, 8)], fill=shade)
         g.polygon(poly, outline=INK, width=int(6.6 * s))
-        if bball:  # tank top: neck + armhole trim, no sleeves
-            g.line((body_pt(-24, -TORSO + 7), body_pt(0, -TORSO + 26), body_pt(24, -TORSO + 7)), fill=trim, width=int(7 * s), joint='curve')
-            for sx in (-1, 1): g.line((body_pt(sx * SHIRT_W * 0.5, -TORSO + 8), body_pt(sx * SHIRT_W * 0.47, -TORSO + 52)), fill=trim, width=int(7 * s))
+        # basketball tank top = reference torso without sleeve flaps; no trim (reference kits never have trim)
         # sleeves follow the upper arms
         for i, sh in (() if bball else ((0, sh_l), (1, sh_r))):
             a = ua[i] + math.degrees(lean) * 0.5
@@ -376,7 +373,12 @@ def head2(style, eyes='open', mouth='line', brows='neutral', gx=0.0, gy=0.0, sca
     im.alpha_composite(bl.filter(ImageFilter.GaussianBlur(2.2 * s))); g = ImageDraw.Draw(im)
     g.ellipse((cx - r, cy - r, cx + r, cy + r), outline=INK, width=int(lw))
     k = hs['kind']
-    if k != 'bald':
+    if k == 'tufts':  # bald with two small hair crescents above the ears
+        g.ellipse((cx - r, cy - r, cx + r, cy + r), outline=INK, width=int(HEAD_LW * s))
+        for side in (-1, 1):  # reference: dark oval patches over the head edge, ear level up to the temple
+            tx, ty = cx + side * r * 0.9, cy - r * 0.2
+            g.ellipse((tx - 17 * s, ty - 38 * s, tx + 17 * s, ty + 38 * s), fill=hcol, outline=INK, width=int(4 * s))
+    elif k != 'bald':
         rr = r + hs['r'] * s; a0, a1 = hs['a']
         g.chord((cx - rr, cy - rr, cx + rr, cy + rr), a0, a1, fill=hcol, outline=INK, width=int(HEAD_LW * s))
         if k == 'spiky':
