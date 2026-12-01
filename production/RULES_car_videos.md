@@ -17,6 +17,7 @@ These rules apply to every future video. They come from what worked in episode 2
 - Before building, run `tighten.py`: every silence of 0.12 s or more in the voiceover is cut down to 0.04 s.
 - The words are remapped to the new timing, and the character follows through `build/timemap.json`, so the mouth stays in sync.
 - The originals are kept as `voiceover_orig.mp3` and `words_orig.json`.
+- **Short gaps (1 Dec 2026):** gaps of 0.08–0.12 s are also cut, but only when they fall between two words (never inside a word, where they are stop consonants).
 
 ## 0d. Perfect sync and a clear voice (rule, 30 Nov 2026)
 - **Visuals start exactly when their word starts:** never before and never after. No lead offsets.
@@ -30,7 +31,7 @@ These rules apply to every future video. They come from what worked in episode 2
 - **Race tracks show no landmarks** unless the script names them.
 
 ## 1. Format
-- 1080×1920, 30 fps, about 60–75 s, final loudness -14 LUFS (true peak -1 dB).
+- 1080×1920, **60 fps** (user rule, 1 Dec 2026; the character is extracted at 30 fps and each frame is held for 2 output frames, so it plays exactly as given), about 60–75 s, final loudness -14 LUFS (true peak -1 dB).
 - **Background (rule, 28 Nov 2026):** one plain flat colour, **#E6E6E3** (light warm grey), measured from the user's reference video. The same colour everywhere: no grid, no vignette, no gradient, only a very faint grain. This replaces the old graph-paper grid.
 - **No header (rule, 28 Nov 2026):** no title, no brand name, no progress bar and no section label at the top. The top of the screen is free for the scene.
 
