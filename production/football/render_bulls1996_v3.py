@@ -11,7 +11,8 @@ from vidkit import W, H, FPS, INK, GOLD, RED, WHITE, put, pop, POP8, stamp_pop, 
 
 K.set_font(sys.argv[1]); TITLE_IMG, NAME_IMG, OUT = sys.argv[2], sys.argv[3], sys.argv[4]
 END = 60.75
-NF = int(END * FPS)
+OFPS = int(os.environ.get('OFPS', FPS))   # output frame rate; animation curves stay in 30 fps units
+NF = int(END * OFPS)
 BULLS = (206, 17, 65); BLK = (28, 28, 28); MAGIC = (0, 112, 192); SONICS = (0, 101, 58); SONY = (255, 194, 0)
 WARR = (29, 66, 138); WGOLD = (255, 199, 44); GREY = (140, 146, 158); GREEN = (60, 170, 80)
 DARK = (122, 82, 56); MID = (176, 120, 82)
@@ -629,9 +630,9 @@ if os.environ.get('WARP'):
         if tn <= _N[0]: return _O[0] + (tn - _N[0])
         if tn >= _N[-1]: return _O[-1] + (tn - _N[-1])
         i = _bis.bisect_right(_N, tn) - 1; return _O[i] + (tn - _N[i]) * (_O[i + 1] - _O[i]) / (_N[i + 1] - _N[i])
-    NF = int((END - _O[-1] + _N[-1]) * FPS)
+    NF = int((END - _O[-1] + _N[-1]) * OFPS)
 def render(n):
-    t = max(0.0, n / FPS - SYNC)
+    t = max(0.0, n / OFPS - SYNC)
     if WARP: t = max(0.0, warp_new_to_old(t))
     si = max(i for i, s in enumerate(SHOTS) if s[0] <= t + 1e-6); ts, grp, _ = SHOTS[si]
     cur = frame_at(si, t)
@@ -648,10 +649,10 @@ if __name__ == '__main__':
         times = [float(x) for x in sys.argv[5].split(',')]; w, h, cols = 216, 384, 8
         sheet = Image.new('RGB', (cols * w, ((len(times) + cols - 1) // cols) * (h + 16)), '#777'); d = ImageDraw.Draw(sheet)
         for k, tt in enumerate(times):
-            im = Image.frombytes('RGB', (W, H), render(int(round((tt + SYNC) * FPS)))).resize((w, h), Image.LANCZOS)
+            im = Image.frombytes('RGB', (W, H), render(int(round((tt + SYNC) * OFPS)))).resize((w, h), Image.LANCZOS)
             x, y = (k % cols) * w, (k // cols) * (h + 16); sheet.paste(im, (x, y + 16)); d.text((x + 3, y + 2), f'{tt:.2f}s', fill='white')
         sheet.save(sys.argv[6]); print('stills ok'); sys.exit()
-    ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
+    ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(OFPS), '-i', '-',
                            '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', OUT], stdin=subprocess.PIPE)
     with Pool(4) as pool:
         for k, fr in enumerate(pool.imap(render, range(NF), chunksize=3)):
