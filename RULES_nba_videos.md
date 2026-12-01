@@ -2,7 +2,8 @@
 
 Approved by the user on 2026-12-01 after `videos/nba_ep1_bulls_1996_v4.mp4`.
 **These rules apply to every future NBA video. Change them only when the user explicitly asks.**
-Reference implementation: `production/football/render_bulls1996_v3.py` + `rig.py` + `vidkit.py`.
+Reference implementation: `production/football/render_bulls1996_v6.py` + `rig.py` + `vidkit.py` + `finish.py` (v6 premium finish, approved target).
+Measured finish specs: `review/finish_v6/agent_*.md`.
 Background analysis: `STYLE_BIBLE_football_scariest_series.md`, `ANALYSIS_ep3_reference_vs_mine.md`.
 
 ---
@@ -95,3 +96,35 @@ Background analysis: `STYLE_BIBLE_football_scariest_series.md`, `ANALYSIS_ep3_re
 ## 9. Facts
 - Check every stat in the script before building visuals. If an added visual detail goes beyond the script
   (e.g. showing the Finals losses), it must be accurate, and you must tell the user.
+
+## 10. Premium finish (v6, measured from the reference videos at pixel level)
+- **No global grade.** The reference has pure #FFFFFF, no grain, vignette, sharpening or depth blur. Never add these.
+  The premium look comes from **colour design, shapes and line weights**.
+- **Colours:** calmer primaries, never fully saturated.
+  - Red text (212,28,46); Bulls (212,36,58); Magic (30,100,190); ink (20,20,20).
+  - Avoid all-warm frames: warm kits need a contrasting ground.
+- **Crowd:** `finish.Crowd` exactly.
+  - 7 overlapping rows, head centres at y 481–702, column pitch growing from 27.5 to 35.2 px from back to front.
+  - Tombstone bodies and round heads, with a warm brown outline (30,20,16) of 2.7 px.
+  - Shirts in team-colour clumps with white. The skin and hair palettes are measured.
+  - A white gap, then a 7 px rail at y 759–766. Every fan bobs on its own sine (period 1.4 s, ±1.2–2.2 px).
+- **Floor:** flat two-tone vertical stripes, 90 px wide, with no planks or texture. Wood is (236,186,124)/(222,170,106); grass is #6DBF5D/#7CCC6B.
+  A 7 px black line at y 1480. Feet stand on the line (GROUND = 1500).
+- **Shadows:** a flat, sharp ellipse, black at about 17 % opacity, 240×28 × scale. No blur.
+- **Characters (`rig.py` v6, measured):**
+  - Head: a perfect circle with a radial grey ramp, `L = 255 − 72·max(0, |p − (−0.30, −0.35)| − 0.80)`. Outline 0.043 D (8.6 px).
+  - Body outlines 6.6 px; limbs 6 px.
+  - Total height 2.6 D, legs 0.71 D (THIGH 85, SHIN 85). Shirt 69 px wide with a 25 % shade band at 0.85×. Both sleeves in the base colour.
+  - Eyes ±29, size 11×14.5, the pupil touching the rim on the gaze side. Mouth at +36. A grey chevron nose. Small, slightly soft blush.
+  - Hair highlight: a flat bar mixed 47 % toward white. Brows hair-coloured with round ends.
+  - The face shifts toward the gaze in 3/4 views.
+- **Props and UI:**
+  - Every prop has one ~9 px near-black outline and flat fills. The only shading is a single white highlight stroke.
+  - Pills: heavy sans (Inter ExtraBold), a 9 px black outline, radius 0.24 h. The box takes the full width of spoken words at once.
+  - Tags: a luggage tag with a punched hole, an outline and a tilt.
+- **Motion:**
+  - Large props pop over 12 frames (peak 1.08). Headline words pop fast.
+  - The MAD starburst slams 1.33→1.0 in 2 frames, then pulses ±5 % every 12 frames.
+  - Camera: an ~8 % push per location, eased in and out over 1.5 s, then hold. No motion blur or shake.
+- **Liveliness:** speech beats must animate. Bubble words pop in one by one and the speaker's mouth and body move.
+  Re-run the dead-time scan: no stretch over 0.8 s except the final word.

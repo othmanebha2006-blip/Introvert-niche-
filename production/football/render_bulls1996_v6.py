@@ -233,16 +233,19 @@ def parse(spec): return [(w.rsplit('@', 1)[0].replace('_', ' '), float(w.rsplit(
 # speech bubble that fills word by word
 QUOTE = parse('"45@13.88 IS@14.56 NOT@14.72 23."@14.96')
 def bubble(c, t, x, y, t0):
-    w, h = 560, 150
+    w, h = 640, 160
     if t < t0: return
     s = pop(t - t0, POP8); box = Image.new('RGBA', (w, h + 40), (0, 0, 0, 0)); g = ImageDraw.Draw(box)
     g.rounded_rectangle((4, 4, w - 4, h), 40, fill=WHITE, outline=INK, width=6)
     g.polygon([(70, h - 6), (52, h + 34), (110, h - 6)], fill=WHITE); g.line((70, h - 2, 52, h + 34), fill=INK, width=6); g.line((52, h + 34, 110, h - 2), fill=INK, width=6)
-    f = K.F(K.INTER_X, 58); full = ' '.join(wd for wd, _ in QUOTE); xx = (w - f.getlength(full)) / 2
-    for wd, tt in QUOTE:
-        if t >= tt: g.text((xx, h / 2 + 2), wd, font=f, fill=RED if wd in ('"45', '23."') else INK, anchor='lm')
-        xx += f.getlength(wd + ' ')
+    f = K.F(K.INTER_X, 66); full = ' '.join(wd for wd, _ in QUOTE); xx = (w - f.getlength(full)) / 2
     put(c, box, x, y, s)
+    ox = x - w / 2; oy = y - (h + 40) / 2
+    for wd, tt in QUOTE:
+        if t >= tt:
+            spr = K.text_sprite(wd, K.INTER_X, 66, RED if wd in ('"45', '23."') else INK)
+            put(c, spr, ox + xx + f.getlength(wd) / 2, oy + h / 2 + 2, pop(t - tt, [0.4, 0.95, 1.18, 1.05, 1.0]))
+        xx += f.getlength(wd + ' ')
 
 # ------------------------------------------------------------------ shots  (c, t, ts)
 def s_title(c, t, ts):
@@ -282,7 +285,7 @@ def s_baseball(c, t, ts):
 def s_45(c, t, ts):
     h = ch(c, 'jordan45', rig.pose('stand'), 540, 2120, 2.1, t=t, face=dict(eyes='open', mouth='line'))
     if t >= 9.96:
-        g = ImageDraw.Draw(c); r = 170 * pop(t - 9.96, POP8) * (1 + 0.04 * math.sin((t - ts) * 9)); cy = h[1] + 405
+        g = ImageDraw.Draw(c); r = 170 * pop(t - 9.96, POP8) * (1 + 0.04 * math.sin((t - ts) * 9)); cy = h[1] + 369
         g.ellipse((540 - r, cy - r * 0.8, 540 + r, cy + r * 0.8), outline=(255, 210, 50), width=14)
 def s_orlando(c, t, ts):
     if t >= 10.80: put(c, A['sb_orl'], 540, 820, pop(t - 10.80))
@@ -302,8 +305,11 @@ def s_steal(c, t, ts):
     bx = (jx + 110) if not stolen else (ax + 110)
     ball_at(c, bx, GROUND - 60 - 120 * abs(math.sin(t * 9)), sc=0.85)
 def s_said(c, t, ts):
-    ch(c, 'anderson', rig.pose('hips'), 360, GROUND + 40, 1.3, t=t, face=dict(eyes='half', mouth='smirk' if t < 13.88 else 'laugh', gx=1))
-    bubble(c, t, 720, 860, 13.88)
+    talking = 13.88 <= t < 15.20
+    mouth = ('o', 'laugh', 'smirk')[int(t * 10) % 3] if talking else ('smirk' if t < 13.88 else 'laugh')
+    lean = 4 * math.sin((t - 13.88) * 9) if talking else 0
+    ch(c, 'anderson', rig.pose('hips', lean=lean, tilt=lean), 330, GROUND + 40, 1.3, t=t, face=dict(eyes='half', mouth=mouth, gx=1))
+    bubble(c, t, 690, 860, 13.88)
 def s_mistake(c, t, ts):
     h = ch(c, 'jordan45', rig.pose('stand'), 540, 2400, 2.2, t=t, face=dict(eyes='half', mouth='line', brows='angry'))
     if t >= 15.88: put(c, A['anger'], h[0] + 190, h[1] - 170, pop(t - 15.88, POP8) * (1 + 0.08 * math.sin(t * 14)))
@@ -435,7 +441,7 @@ def s_45pts(c, t, ts):
 def s_23(c, t, ts):
     h = ch(c, 'jordan', rig.pose('stand'), 540, 2120, 2.1, t=t, face=dict(eyes='half', mouth='smirk'))
     if t >= 44.44:
-        g = ImageDraw.Draw(c); r = 170 * pop(t - 44.44, POP8) * (1 + 0.04 * math.sin(t * 9)); cy = h[1] + 405
+        g = ImageDraw.Draw(c); r = 170 * pop(t - 44.44, POP8) * (1 + 0.04 * math.sin(t * 9)); cy = h[1] + 369
         g.ellipse((540 - r, cy - r * 0.8, 540 + r, cy + r * 0.8), outline=(255, 210, 50), width=14)
 def s_finals(c, t, ts):
     draw_bg(c, 'sonics', t)
