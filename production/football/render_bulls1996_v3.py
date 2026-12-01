@@ -256,14 +256,8 @@ def bubble(c, t, x, y, t0):
 
 # ------------------------------------------------------------------ shots  (c, t, ts)
 def s_title(c, t, ts):
-    c.alpha_composite(Image.new('RGBA', (W, H), WHITE))
-    head = TITLE.crop((0, 0, W, int(TITLE.height * 0.29))); put(c, head, 540, (H - TITLE.height) // 2 + head.height / 2, pop(t - 0.0, POP8))
-    boxes = [(63, 503, 464, 960), (478, 503, 879, 960), (63, 965, 464, 1420), (478, 965, 879, 1420)]
-    sx = TITLE.width / 941
-    for k, b in enumerate(boxes):
-        bb_ = tuple(int(v * sx) for v in b); tile_ = TITLE.crop(bb_)
-        put(c, tile_, (bb_[0] + bb_[2]) / 2, (H - TITLE.height) // 2 + (bb_[1] + bb_[3]) / 2, pop(t - 0.12 - 0.1 * k, POP8))
-    if t >= 2.32: put(c, K.pill('PART 1', RED, 48), 540, 548, pop(t - 2.32))
+    # user's grid image exactly as supplied: no element animation (camera zoom is applied in frame_at)
+    c.alpha_composite(TITLE, (0, (H - TITLE.height) // 2))
 def s_name(c, t, ts):
     c.alpha_composite(NAMEC, (0, (H - NAMEC.height) // 2))
 def s_didnt(c, t, ts):
@@ -587,16 +581,6 @@ CAPX = build_caps()
 def frame_at(si, t):
     ts, grp, fn = SHOTS[si]
     c = Image.new('RGBA', (W, H), WHITE); fn(c, t, ts)
-    if si == 1:  # name card pops over the fading title grid
-        f = (t - ts) * FPS
-        if f < 7:
-            base = Image.new('RGBA', (W, H), WHITE); gh = Image.new('RGBA', (W, H), (0, 0, 0, 0)); s_title(gh, t, 0)
-            gh.putalpha(gh.getchannel('A').point(lambda v: int(v * (1 - f / 7)))); base.alpha_composite(gh)
-            sc = pop(t - ts, POP8)
-            if sc > 0.02:
-                nc = c.resize((int(W * sc), int(H * sc)), Image.BICUBIC)
-                base.alpha_composite(nc, (max(0, (W - nc.width) // 2), max(0, (H - nc.height) // 2)), (max(0, (nc.width - W) // 2), max(0, (nc.height - H) // 2)))
-            c = base
     ci = [i for i, cp in enumerate(CAPX) if cp[0] <= t + 1e-6]
     if ci:
         st, items, pl = CAPX[ci[-1]]
@@ -610,8 +594,24 @@ def frame_at(si, t):
     for j in range(si, -1, -1):
         if SHOTS[j][1] == grp: g0 = SHOTS[j][0]
         else: break
-    dt = t - g0; z = 1 + 0.12 * (1 - math.exp(-dt / 2.6))
-    return _zoom(c, z)
+    dt = t - g0
+    if grp == 'title': return _zoom(c, 1 + 0.035 * dt)          # reference: slow linear push on the grid
+    z = 1 + 0.12 * (1 - math.exp(-dt / 2.6))
+    out = _zoom(c, z)
+    if si == 1 and (t - ts) * FPS < 7:  # reference transition: grid fades out while the name card pops in
+        f = (t - ts) * FPS
+        tc = Image.new('RGBA', (W, H), WHITE); s_title(tc, t, 0); grid = _zoom(tc, 1 + 0.035 * t)
+        sc = pop(t - ts, POP8)
+        base = Image.blend(Image.new('RGB', (W, H), WHITE), grid, 1 - f / 7)
+        if sc > 0.02:
+            nc = out.resize((int(W * sc), int(H * sc)), Image.BICUBIC)
+            if sc < 1:
+                m = nc.convert('L').point(lambda v: 255 if v < 238 else 0).filter(ImageFilter.MaxFilter(3))
+                base.paste(nc, ((W - nc.width) // 2, (H - nc.height) // 2), m)
+            else:
+                ox, oy = (nc.width - W) // 2, (nc.height - H) // 2; base = nc.crop((ox, oy, ox + W, oy + H))
+        out = base
+    return out
 def _zoom(c, z):
     c = c.convert('RGB')
     if z <= 1.0005: return c
