@@ -1,9 +1,13 @@
 # NBA "Every Scariest Team In NBA Explained": approved production standard
 
+> **2026-12-01: the user confirmed the v4 style is the standard. Keep it EXACTLY.**
+> The v6/v7 "premium finish" experiments (sections 10 and 11 below) were **rejected** by the user ("not good at all; v4 is much better").
+> Do not apply sections 10 and 11. Their code is parked in `production/football/*_v7_rejected.py`, `render_bulls1996_v6.py` and `finish.py`
+> for reference only. Build every new episode with `render_bulls1996_v3.py` + `rig.py` + `vidkit.py` as restored at commit d9f2bbd.
+
 Approved by the user on 2026-12-01 after `videos/nba_ep1_bulls_1996_v4.mp4`.
 **These rules apply to every future NBA video. Change them only when the user explicitly asks.**
-Reference implementation: `production/football/render_bulls1996_v6.py` + `rig.py` + `vidkit.py` + `finish.py` (v6 premium finish, approved target).
-Measured finish specs: `review/finish_v6/agent_*.md`.
+Reference implementation: `production/football/render_bulls1996_v3.py` + `rig.py` + `vidkit.py` (the approved v4 look; `videos/nba_ep1_bulls_1996_v4.mp4`, with the new voice in `nba_ep1_bulls_1996_v5_newvoice.mp4`).
 Background analysis: `STYLE_BIBLE_football_scariest_series.md`, `ANALYSIS_ep3_reference_vs_mine.md`.
 
 ---
@@ -97,7 +101,7 @@ Background analysis: `STYLE_BIBLE_football_scariest_series.md`, `ANALYSIS_ep3_re
 - Check every stat in the script before building visuals. If an added visual detail goes beyond the script
   (e.g. showing the Finals losses), it must be accurate, and you must tell the user.
 
-## 10. Premium finish (v6, measured from the reference videos at pixel level)
+## 10. REJECTED, do not apply: premium finish (v6)
 - **No global grade.** The reference has pure #FFFFFF, no grain, vignette, sharpening or depth blur. Never add these.
   The premium look comes from **colour design, shapes and line weights**.
 - **Colours:** calmer primaries, never fully saturated.
@@ -129,7 +133,7 @@ Background analysis: `STYLE_BIBLE_football_scariest_series.md`, `ANALYSIS_ep3_re
 - **Liveliness:** speech beats must animate. Bubble words pop in one by one and the speaker's mouth and body move.
   Re-run the dead-time scan: no stretch over 0.8 s except the final word.
 
-## 11. Characters: only what the reference does (approved 2026-12-01)
+## 11. REJECTED, do not apply: character rules from v7
 **Never add anything that is not in the reference videos.**
 
 **Behaviour (verified frame by frame):**

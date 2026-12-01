@@ -1,3 +1,4 @@
+# REJECTED by the user on 2026-12-01 (v6/v7 look). Kept for reference only. Approved style = v4/v5 (render_bulls1996_v3.py).
 """Every Scariest Team In NBA Explained, Part 1: Bulls 1996 -- v6 premium finish (reference-measured crowd, floor, colours, props, motion).
 Timed to the user's narrator track (pauses compressed), v2 style (rig characters, metaphors, chunked captions).
 usage: render_bulls1996.py <anton.ttf> <title.png> <namecard.png> <out.mp4> [stills t,.. sheet.jpg]"""
@@ -5,10 +6,10 @@ import sys, os, math, random, subprocess
 from multiprocessing import Pool
 from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import vidkit as K
-import rig
+import vidkit_v7_rejected as K
+import rig_v7_rejected as rig
 import finish
-from vidkit import W, H, FPS, INK, GOLD, RED, WHITE, put, pop, stamp_pop, ease_out
+from vidkit_v7_rejected import W, H, FPS, INK, GOLD, RED, WHITE, put, pop, stamp_pop, ease_out
 POP8 = [0.30, 0.55, 0.76, 0.91, 1.01, 1.07, 1.08, 1.06, 1.03, 1.01, 1.0, 1.0]  # large props, ref 11-12 frames
 
 K.set_font(sys.argv[1]); TITLE_IMG, NAME_IMG, OUT = sys.argv[2], sys.argv[3], sys.argv[4]
