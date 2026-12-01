@@ -37,6 +37,13 @@ HAIR = {
     'fergie':  dict(col=(196, 196, 202), kind='thin', a=(212, 328), r=3),
     'james':   dict(col=(22, 22, 26), kind='cap', a=(206, 334), r=4),
     'scholes': dict(col=(214, 112, 48), kind='cap', a=(206, 334), r=4),
+    'jordan':  dict(col=(60, 60, 60), kind='bald', a=(0, 0), r=0),
+    'pippen':  dict(col=(22, 22, 26), kind='cap', a=(210, 330), r=3),
+    'rodman':  dict(col=(70, 200, 90), kind='spiky', a=(205, 335), r=3),
+    'anderson': dict(col=(22, 22, 26), kind='cap', a=(208, 332), r=4),
+    'payton':  dict(col=(22, 22, 26), kind='cap', a=(208, 332), r=3),
+    'curry':   dict(col=(40, 30, 25), kind='spiky', a=(200, 340), r=5),
+    'kid':     dict(col=(90, 60, 40), kind='spiky', a=(195, 345), r=6),
 }
 
 # ---------------------------------------------------------------- head
@@ -96,7 +103,7 @@ def _mouth(g, cx, cy, kind, s):
         g.chord((cx - 12 * s, my + 4 * s, cx + 12 * s, my + 22 * s), 180, 360, fill=(240, 120, 140))
 
 @lru_cache(maxsize=512)
-def head(style, eyes='open', mouth='line', brows='neutral', gx=0.0, gy=0.0, scale=1.0):
+def head(style, eyes='open', mouth='line', brows='neutral', gx=0.0, gy=0.0, scale=1.0, ear=SKIN):
     """returns RGBA head image (final px) and the centre offset."""
     s = SS * scale; pad = 70 * s; D = int(2 * R * s + 2 * pad)
     im = Image.new('RGBA', (D, D), (0, 0, 0, 0)); g = ImageDraw.Draw(im)
@@ -105,8 +112,8 @@ def head(style, eyes='open', mouth='line', brows='neutral', gx=0.0, gy=0.0, scal
     # ears (skin), behind head
     for side in (-1, 1):
         ex = cx + side * (r - 4 * s)
-        g.ellipse((ex - 17 * s, cy - 2 * s, ex + 17 * s, cy + 36 * s), fill=SKIN, outline=INK, width=int(4.5 * s))
-        g.arc((ex - 8 * s, cy + 6 * s, ex + 8 * s, cy + 28 * s), 90 - side * 90 - 60, 90 - side * 90 + 60, fill=(200, 140, 110), width=int(3 * s))
+        g.ellipse((ex - 17 * s, cy - 2 * s, ex + 17 * s, cy + 36 * s), fill=ear, outline=INK, width=int(4.5 * s))
+        g.arc((ex - 8 * s, cy + 6 * s, ex + 8 * s, cy + 28 * s), 90 - side * 90 - 60, 90 - side * 90 + 60, fill=tuple(int(v * 0.8) for v in ear), width=int(3 * s))
     # head disc with soft shading (lower-right)
     disc = Image.new('RGBA', (D, D), (0, 0, 0, 0)); gd = ImageDraw.Draw(disc)
     gd.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(226, 228, 234))
@@ -146,7 +153,7 @@ def head(style, eyes='open', mouth='line', brows='neutral', gx=0.0, gy=0.0, scal
     else:
         g.arc((cx - r * 0.6, cy - r * 0.95, cx, cy - r * 0.4), 205, 260, fill=(215, 215, 220), width=int(7 * s))
     # face
-    bcol = hcol if k not in ('bald',) else (140, 140, 140)
+    bcol = hcol
     for side in (-1, 1):
         ex, ey = cx + side * 34 * s, cy + 4 * s
         _tbrow(g, ex, ey, side, brows, bcol, s)
@@ -192,6 +199,7 @@ def figure(p, look, scale=1.0, facing=1):
     lean = math.radians(p.get('lean', 0)); lw = int(LW * s)
     kit = look.get('kit', (220, 42, 30)); shade = tuple(int(v * 0.78) for v in kit)
     suit = look.get('body') == 'suit'
+    bball = look.get('sport') == 'bball'; trim = look.get('trim', WHITE)
     neck = _rot((0, -TORSO * s), lean, hip)
     def body_pt(x, y): return _rot((x * s, y * s), lean, hip)
     sh_l, sh_r = body_pt(-SHIRT_W * 0.48, -TORSO + 14), body_pt(SHIRT_W * 0.48, -TORSO + 14)
@@ -214,17 +222,27 @@ def figure(p, look, scale=1.0, facing=1):
         g.line((kn, an), fill=INK, width=w_)
         # boot-sock: thick lower 45% of shin
         bs = (kn[0] + (an[0] - kn[0]) * 0.52, kn[1] + (an[1] - kn[1]) * 0.52)
-        sock = look.get('socks', INK)
-        g.line((bs, an), fill=INK, width=int(24 * s));
-        if sock != INK: g.line((bs, (an[0] - (an[0] - bs[0]) * 0.25, an[1] - (an[1] - bs[1]) * 0.25)), fill=sock, width=int(15 * s))
-        fd = facing
-        g.rounded_rectangle((min(an[0] - 10 * s, an[0] + 30 * s * fd), an[1] - 9 * s, max(an[0] + 10 * s, an[0] + 30 * s * fd), an[1] + 11 * s), int(9 * s), fill=INK)
+        sock = look.get('socks', INK); fd = facing
+        if bball:
+            ss = (kn[0] + (an[0] - kn[0]) * 0.62, kn[1] + (an[1] - kn[1]) * 0.62)
+            g.line((ss, an), fill=INK, width=int(20 * s)); g.line((ss, an), fill=sock if sock != INK else WHITE, width=int(13 * s))
+            x0, x1 = min(an[0] - 14 * s, an[0] + 32 * s * fd), max(an[0] + 14 * s, an[0] + 32 * s * fd)
+            g.rounded_rectangle((x0, an[1] - 14 * s, x1, an[1] + 12 * s), int(11 * s), fill=look.get('shoe', INK), outline=INK, width=int(3 * s))
+            g.line((x0 + 4 * s, an[1] + 6 * s, x1 - 4 * s, an[1] + 6 * s), fill=WHITE, width=int(4 * s))
+        else:
+            g.line((bs, an), fill=INK, width=int(24 * s))
+            if sock != INK: g.line((bs, (an[0] - (an[0] - bs[0]) * 0.25, an[1] - (an[1] - bs[1]) * 0.25)), fill=sock, width=int(15 * s))
+            g.rounded_rectangle((min(an[0] - 10 * s, an[0] + 30 * s * fd), an[1] - 9 * s, max(an[0] + 10 * s, an[0] + 30 * s * fd), an[1] + 11 * s), int(9 * s), fill=INK)
         return an
     # draw order: back arm, legs, shorts, shirt, front arm, head
     arm(0, sh_l)
     if not p.get('front_arm', False): arm(1, sh_r)
     leg(0, hp_l); leg(1, hp_r)
-    if not suit:
+    if bball:
+        sh_poly = [body_pt(-SHIRT_W * 0.6, 0), body_pt(SHIRT_W * 0.6, 0), body_pt(SHIRT_W * 0.66, 66), body_pt(4, 66), body_pt(0, 48), body_pt(-4, 66), body_pt(-SHIRT_W * 0.66, 66)]
+        g.polygon(sh_poly, fill=look.get('shorts', kit), outline=INK, width=int(4 * s))
+        for sx in (-1, 1): g.line((body_pt(sx * SHIRT_W * 0.58, 4), body_pt(sx * SHIRT_W * 0.63, 62)), fill=trim, width=int(8 * s))
+    elif not suit:
         sh_poly = [body_pt(-SHIRT_W * 0.47, 6), body_pt(SHIRT_W * 0.47, 6), body_pt(SHIRT_W * 0.47, 26), body_pt(-SHIRT_W * 0.47, 26)]
         g.polygon(sh_poly, fill=look.get('shorts', WHITE), outline=INK, width=int(4 * s))
         g.line((body_pt(0, 14), body_pt(0, 26)), fill=INK, width=int(3 * s))
@@ -238,8 +256,11 @@ def figure(p, look, scale=1.0, facing=1):
         band = [body_pt(SHIRT_W * 0.14, -TORSO + 6), body_pt(SHIRT_W / 2, -TORSO + 6), body_pt(SHIRT_W / 2 - 2, 10), body_pt(SHIRT_W * 0.18, 10)]
         g.polygon(band, fill=shade)
         g.polygon(poly, outline=INK, width=int(4.5 * s))
+        if bball:  # tank top: neck + armhole trim, no sleeves
+            g.line((body_pt(-24, -TORSO + 7), body_pt(0, -TORSO + 26), body_pt(24, -TORSO + 7)), fill=trim, width=int(7 * s), joint='curve')
+            for sx in (-1, 1): g.line((body_pt(sx * SHIRT_W * 0.5, -TORSO + 8), body_pt(sx * SHIRT_W * 0.47, -TORSO + 52)), fill=trim, width=int(7 * s))
         # sleeves follow the upper arms
-        for i, sh in ((0, sh_l), (1, sh_r)):
+        for i, sh in (() if bball else ((0, sh_l), (1, sh_r))):
             a = ua[i] + math.degrees(lean) * 0.5
             base = sh; tip = _seg(sh, a, 36 * s)
             nx, ny = math.cos(math.radians(a)), -math.sin(math.radians(a))
@@ -253,7 +274,7 @@ def figure(p, look, scale=1.0, facing=1):
     if p.get('front_arm', False): arm(1, sh_r)
     # head
     hd_img = head(look['style'], look.get('eyes', 'open'), look.get('mouth', 'line'), look.get('brows', 'neutral'),
-                  round(look.get('gx', 0) * facing, 2), round(look.get('gy', 0), 2), round(scale * SS, 3))
+                  round(look.get('gx', 0) * facing, 2), round(look.get('gy', 0), 2), round(scale * SS, 3), look.get('ear', SKIN))
     hc = _rot((0, -R * 0.93 * s), lean + math.radians(p.get('tilt', 0)), neck)
     if p.get('tilt', 0) or p.get('lean', 0):
         hd_img = hd_img.rotate(-p.get('tilt', 0) - p.get('lean', 0), resample=Image.BICUBIC)
