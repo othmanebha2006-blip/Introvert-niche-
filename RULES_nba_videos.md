@@ -128,3 +128,27 @@ Background analysis: `STYLE_BIBLE_football_scariest_series.md`, `ANALYSIS_ep3_re
   - Camera: an ~8 % push per location, eased in and out over 1.5 s, then hold. No motion blur or shake.
 - **Liveliness:** speech beats must animate. Bubble words pop in one by one and the speaker's mouth and body move.
   Re-run the dead-time scan: no stretch over 0.8 s except the final word.
+
+## 11. Characters: only what the reference does (approved 2026-12-01)
+**Never add anything that is not in the reference videos.**
+
+**Behaviour (verified frame by frame):**
+- **Characters never "speak".** The speaker stays completely still: no mouth or body animation, while the speech bubble pops in
+  (about 3 frames) already containing the **full quote**. Never reveal a quote word by word.
+- **No idle motion.** Standing characters do not breathe, sway or blink. Measured over long holds, they move ≤ 1 px
+  and never blink. The only motion is the camera push, and actions when the script calls for them.
+- **Entrance:** a scale pop about the body centre, with no drop and no squash. Per-frame scale:
+  0.06, 0.48, 0.76, 0.95, 1.04, 1.04, 1.05, 1.04, 1.01, 1.0 (measured on V2 f400–409 and R3 f562–571).
+- **Expressions** change only by a hard swap at a narrated beat.
+
+**Design (from `review/finish_v6/agent_char_design.md`):**
+- **Identity** comes from 5 things only: hair template + colour (brows = hair colour), ear colour, kit + number,
+  a default expression per personality (star: half-closed eyes + smirk; hard man: V brows + frown; manic: open laugh;
+  manager: round eyes + flat mouth; "you": "o" mouth + sweat), and a red name tag on the head.
+- **Hair** comes from 7 templates in natural colours only: spiky, noodle, quiff, cap, side-part swoop,
+  bald + side tufts (Jordan uses this), and none for fans. No dyed colours and no facial hair.
+- **Faces** are always white with blush. Skin shows only on the ears: light (231,211,198), tan (201,167,135),
+  dark (105,86,70), ruddy (228,186,176).
+- **Kits** are flat with a ×0.85 shade band on the right. Plain centred numbers. **No trim, logos or wordmarks.**
+  The basketball tank top is the reference torso without sleeve flaps.
+- **The generic "you"** is spiky dark brown, light ears, blue (48,111,216) #4.

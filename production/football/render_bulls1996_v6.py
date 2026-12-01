@@ -160,24 +160,20 @@ A = dict(ball=basketball(80), ball_s=basketball(60), hoop=hoop(), bat=bat(), gym
 # ------------------------------------------------------------------ v3: timing, continuity, life
 SYNC = 0.033   # visuals land 1 frame after the aligner's word time (aligner runs ~40 ms early)
 
+# reference entrance (measured, V2 f400-409 / R3 f562-571): scale pop about the body centre, no drop, no squash
+CH_POP = [0.06, 0.48, 0.76, 0.95, 1.04, 1.04, 1.05, 1.04, 1.01, 1.0]
 def land(dt):
     f = dt * FPS
     if f < 0: return None
-    if f < 6: k = f / 6; return (-120 * (1 - k) ** 2, 1.0, 1.0)            # softer, eased drop
-    if f < 11: k = (f - 6) / 5; return (0, 1.05 - 0.05 * k, 0.93 + 0.07 * k)  # gentle squash
-    return (0, 1.0, 1.0)
+    if f >= len(CH_POP) - 1: return (0, 1.0, 1.0)
+    i = int(f); k = CH_POP[i] + (CH_POP[i + 1] - CH_POP[i]) * (f - i)
+    return (0, k, k)
 SHADOW = rig.shadow(240, 28)
 def _phase(name): return (sum(map(ord, name)) % 97) / 97 * 6.28
 def ch(c, name, p, x, gy, sc=1.0, facing=1, t=None, t_in=None, face=None, tagtxt=None, tag_t=None, tagcol=RED,
        shadow=True, anchor='ground', rot=0, idle=True, t_out=None):
     face = dict(face or {})
     if t is not None and t_out is not None and t >= t_out: return None
-    if t is not None and idle:
-        ph = _phase(name)
-        if p.get('kb', (0, 0)) == (0, 0) or p in ():  # standing poses breathe
-            p = dict(p); p['y'] = p.get('y', 0) - 3.5 * (0.5 + 0.5 * math.sin(t * 3.6 + ph))
-            ua = list(p['ua']); ua[0] -= 2 * math.sin(t * 3.6 + ph); ua[1] += 2 * math.sin(t * 3.6 + ph); p['ua'] = tuple(ua)
-        if face.get('eyes', 'open') in ('open', 'half', 'wide') and ((t + ph) % 2.9) < 0.1: face['eyes'] = 'closed'
     look = L(name, **face); yo, sx, sy = 0, 1.0, 1.0
     if t_in is not None:
         r = land(t - t_in)
@@ -185,11 +181,15 @@ def ch(c, name, p, x, gy, sc=1.0, facing=1, t=None, t_in=None, face=None, tagtxt
         yo, sx, sy = r
     sp, gr, hc, hp = rig.figure(p, look, sc, facing)
     if rot: sp = sp.rotate(rot, center=hp, resample=Image.BICUBIC)
-    if sx != 1 or sy != 1:
-        sp = sp.resize((int(sp.width * sx), int(sp.height * sy)), Image.BICUBIC); gr = (gr[0] * sx, gr[1] * sy); hc = (hc[0] * sx, hc[1] * sy); hp = (hp[0] * sx, hp[1] * sy)
-    ax, ay = (gr if anchor == 'ground' else hp); ox, oy = int(x - ax), int(gy - ay + yo)
+    ax, ay = (gr if anchor == 'ground' else hp)
+    if sx != 1 or sy != 1:  # pop about the body centre (between head and feet), like the reference
+        cxp, cyp = ax, (hc[1] + ay) / 2
+        sp = sp.resize((max(1, int(sp.width * sx)), max(1, int(sp.height * sy))), Image.BICUBIC)
+        hc = (hc[0] * sx, hc[1] * sy); ax2, ay2 = ax * sx, ay * sy
+        yo += (cyp - ay) * (1 - sy); ax, ay = ax2, ay2
+    ox, oy = int(x - ax), int(gy - ay + yo)
     if shadow and anchor == 'ground':
-        s2 = SHADOW.resize((int(SHADOW.width * sc), int(SHADOW.height * sc))); c.alpha_composite(s2, (int(x - s2.width / 2), int(gy - 8)))
+        s2 = SHADOW.resize((max(1, int(SHADOW.width * sc * sx)), max(1, int(SHADOW.height * sc * sx)))); c.alpha_composite(s2, (int(x - s2.width / 2), int(gy - 8)))
     c.alpha_composite(sp, (ox, oy)); head = (ox + hc[0], oy + hc[1])
     if tagtxt and t is not None and (tag_t is None or t >= tag_t):
         put(c, K.tag(tagtxt, tagcol, 44, angle=-5), head[0] + 10, head[1] - rig.R * sc - 46, pop(t - (tag_t if tag_t is not None else (t_in or 0))))
