@@ -1,0 +1,40 @@
+INSTRUCTIONS FOR CHATGPT - READ FIRST
+=====================================
+You will generate 7 images for a video, ONE image per reply, in the exact order below.
+1. Start now with IMAGE 1 only. Do not ask questions, do not generate two images at once.
+2. Each time I write "next", generate the next image in the list. Never skip or repeat a number.
+3. Use the prompt of that image EXACTLY as written. Do not change the model, the colour, the view or the style.
+4. All side-view images must look like ONE matching set: same drawing style, same lighting, same camera height.
+5. The front of every side-view car must face RIGHT (headlights on the right side of the image). If it faces left, it is wrong.
+6. NO badges, NO lettering, NO logos with text, NO numbers on any car. No text anywhere in the image.
+7. Background must be transparent (if transparency is not possible: plain pure white). No ground, no shadow, no scenery, NO checkerboard pattern.
+8. Under each image, write only: "IMAGE X of 7 - FILENAME.png" so I can save it with the right name.
+9. After the last image, write "ALL 7 IMAGES DONE".
+
+SHARED STYLE (applies to every car image):
+Style: realistic automotive illustration, clean thin black ink outlines, coloured-pencil and marker shading with soft hatching, white paper highlights on the body, tinted grey windows with the interior faintly visible, glossy realistic wheels. Transparent background (if not possible: plain pure white), no ground shadow, no text, blank white number plate, high detail, 2048 px wide.
+
+=====================================
+
+IMAGE 1 of 7 - A45.png
+Side-profile illustration of a 2024 Mercedes-AMG A 45 S hatchback (W177 generation) hot hatch in Mountain Grey, five-door compact hatchback, AMG front splitter with side flics, large roof spoiler, 19-inch black multi-spoke wheels, red brake calipers, two round tailpipes each side at the back. Exact real proportions and design details. Badges: NONE, no lettering. pure side view at 0 degrees, front of the car facing RIGHT, camera level with the car, whole car in frame with both wheels fully visible. Style: realistic automotive illustration, clean thin black ink outlines, coloured-pencil and marker shading with soft hatching, white paper highlights on the body, tinted grey windows with the interior faintly visible, glossy realistic wheels. Transparent background (if not possible: plain pure white), no ground shadow, no text, blank white number plate, high detail, 2048 px wide.
+
+IMAGE 2 of 7 - SEL63.png
+Side-profile illustration of a 1970 Mercedes-Benz 300 SEL 6.3 (W109) classic luxury saloon in dark Anthracite Grey, long elegant 1960s four-door body, tall upright chrome grille, stacked vertical headlights, chrome bumpers, chrome window frames, chrome hubcaps on body-coloured steel wheels. Exact real proportions and design details. Badges: NONE, no lettering. pure side view at 0 degrees, front of the car facing RIGHT, camera level with the car, whole car in frame with both wheels fully visible. Style: realistic automotive illustration, clean thin black ink outlines, coloured-pencil and marker shading with soft hatching, white paper highlights on the body, tinted grey windows with the interior faintly visible, glossy realistic wheels. Transparent background (if not possible: plain pure white), no ground shadow, no text, blank white number plate, high detail, 2048 px wide.
+
+IMAGE 3 of 7 - C63_V8.png
+Side-profile illustration of a 2019 Mercedes-AMG C 63 S saloon (W205 generation, the V8 one) in Selenite Grey, four-door sports saloon, two power domes on the bonnet, wide front wings, 19-inch black wheels, red brake calipers, quad round tailpipes. Exact real proportions and design details. Badges: NONE, no lettering. pure side view at 0 degrees, front of the car facing RIGHT, camera level with the car, whole car in frame with both wheels fully visible. Style: realistic automotive illustration, clean thin black ink outlines, coloured-pencil and marker shading with soft hatching, white paper highlights on the body, tinted grey windows with the interior faintly visible, glossy realistic wheels. Transparent background (if not possible: plain pure white), no ground shadow, no text, blank white number plate, high detail, 2048 px wide.
+
+IMAGE 4 of 7 - GTBLACK.png
+Side-profile illustration of a 2021 Mercedes-AMG GT Black Series in Magmabeam orange with a black carbon roof and bonnet, low two-door coupe, huge two-level carbon rear wing, big carbon front splitter, bonnet vents, black forged wheels, yellow brake calipers. Exact real proportions and design details. Badges: NONE, no lettering. pure side view at 0 degrees, front of the car facing RIGHT, camera level with the car, whole car in frame with both wheels fully visible. Style: realistic automotive illustration, clean thin black ink outlines, coloured-pencil and marker shading with soft hatching, white paper highlights on the body, tinted grey windows with the interior faintly visible, glossy realistic wheels. Transparent background (if not possible: plain pure white), no ground shadow, no text, blank white number plate, high detail, 2048 px wide.
+
+IMAGE 5 of 7 - ENGINE_V8.png
+Studio illustration of a Mercedes-AMG 4.0 litre twin-turbo V8 engine (M177), shown alone without the car, three-quarter view from the front left and slightly above, black engine cover with carbon trim, the two turbos sitting inside the V, and on top of the engine a small rectangular brushed-metal plaque with only an illegible handwritten signature scribble on it (no readable name, no words, no numbers). Realistic illustration, clean thin black ink outlines, coloured-pencil and marker shading, metallic highlights. Transparent background (if not possible: plain pure white), no shadow, no other text anywhere, high detail, 2048 px wide.
+
+IMAGE 6 of 7 - ENGINE_4CYL.png
+Studio illustration of a Mercedes-AMG 2.0 litre turbocharged four-cylinder engine (M139), shown alone without the car, same three-quarter view, same size and same style as the V8 engine image, compact inline-four with one turbo, black engine cover, small rectangular brushed-metal plaque on top with only an illegible handwritten signature scribble (no readable name, no words, no numbers). Realistic illustration, clean thin black ink outlines, coloured-pencil and marker shading, metallic highlights. Transparent background (if not possible: plain pure white), no shadow, no other text anywhere, high detail, 2048 px wide.
+
+IMAGE 7 of 7 - HOOK_REAR.png
+Rear view illustration of a 2024 Mercedes-AMG C 63 S E Performance saloon (W206 generation) in Spectral Blue, camera exactly behind the car at 0 degrees, level with the car, whole car in frame. Exact real proportions and design details: the slim two-part tail lights, the small boot-lid spoiler lip, the wide AMG rear diffuser with four exhaust outlets, the wide rear wheel arches. Badges: NONE - no Mercedes star, no 'AMG' lettering, no 'C 63' badge, no 'E PERFORMANCE' lettering, no text at all on the boot lid. Blank white number plate. Style: realistic automotive illustration, clean thin black ink outlines, coloured-pencil and marker shading with soft hatching, white paper highlights on the body, tinted grey windows with the interior faintly visible, glossy realistic wheels. Transparent background (if not possible: plain pure white), no ground shadow, no text, blank white number plate, high detail, 2048 px wide.
+
+END OF LIST
