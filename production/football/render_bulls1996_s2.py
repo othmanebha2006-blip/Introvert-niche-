@@ -6,7 +6,7 @@ from multiprocessing import Pool
 from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import vidkit as K
-import rig
+import rig_ref as rig
 from vidkit import W, H, FPS, INK, GOLD, RED, WHITE, put, pop, POP8, stamp_pop, ease_out
 
 K.set_font(sys.argv[1]); TITLE_IMG, NAME_IMG, OUT = sys.argv[2], sys.argv[3], sys.argv[4]
@@ -25,7 +25,7 @@ LOOK = {
     'pippen': bb(BULLS, BLK, 33, 'pippen'), 'rodman': bb(BULLS, BLK, 91, 'rodman'),
     'anderson': bb(MAGIC, BLK, 25, 'anderson'), 'magic2': bb(MAGIC, BLK, 32, 'pippen'), 'magic3': bb(MAGIC, BLK, 1, 'anderson'),
     'payton': bb(SONICS, SONY, 20, 'payton', numcol=SONY), 'kemp': bb(SONICS, SONY, 40, 'pippen', numcol=SONY),
-    'kid': bb(GREY, WHITE, 4, 'kid', ear=rig.SKIN), 'curry': bb(WARR, WGOLD, 30, 'curry', ear=MID, numcol=WGOLD),
+    'kid': bb((48, 111, 216), WHITE, 4, 'kid', ear=rig.SKIN), 'curry': bb(WARR, WGOLD, 30, 'curry', ear=MID, numcol=WGOLD),
 }
 def L(name, **f): d = dict(LOOK[name]); d.update(f); return d
 
@@ -172,24 +172,22 @@ A = dict(ball=basketball(80), ball_s=basketball(60), hoop=hoop(), bat=bat(), gym
 # ------------------------------------------------------------------ v3: timing, continuity, life
 SYNC = 0.033   # visuals land 1 frame after the aligner's word time (aligner runs ~40 ms early)
 
+CH_POP = [0.06, 0.48, 0.76, 0.95, 1.04, 1.04, 1.05, 1.04, 1.01, 1.0]
 def land(dt):
     f = dt * FPS
     if f < 0: return None
-    if f < 6: k = f / 6; return (-120 * (1 - k) ** 2, 1.0, 1.0)            # softer, eased drop
-    if f < 11: k = (f - 6) / 5; return (0, 1.05 - 0.05 * k, 0.93 + 0.07 * k)  # gentle squash
-    return (0, 1.0, 1.0)
+    if f >= len(CH_POP) - 1: return (0, 1.0, 1.0)
+    i = int(f); k = CH_POP[i] + (CH_POP[i + 1] - CH_POP[i]) * (f - i)
+    return (0, k, k)
 SHADOW = rig.shadow(160)
 def _phase(name): return (sum(map(ord, name)) % 97) / 97 * 6.28
 def ch(c, name, p, x, gy, sc=1.0, facing=1, t=None, t_in=None, face=None, tagtxt=None, tag_t=None, tagcol=RED,
        shadow=True, anchor='ground', rot=0, idle=True, t_out=None):
     face = dict(face or {})
     if t is not None and t_out is not None and t >= t_out: return None
-    if t is not None and idle:
-        ph = _phase(name)
-        if p.get('kb', (0, 0)) == (0, 0) or p in ():  # standing poses breathe
-            p = dict(p); p['y'] = p.get('y', 0) - 3.5 * (0.5 + 0.5 * math.sin(t * 3.6 + ph))
-            ua = list(p['ua']); ua[0] -= 2 * math.sin(t * 3.6 + ph); ua[1] += 2 * math.sin(t * 3.6 + ph); p['ua'] = tuple(ua)
-        if face.get('eyes', 'open') in ('open', 'half', 'wide') and ((t + ph) % 2.9) < 0.1: face['eyes'] = 'closed'
+    if t is not None and idle and face.get('eyes', 'open') in ('open', 'half', 'wide'):
+        ph = _phase(name) * 0.6
+        if ((t + ph) % 3.6) < 0.1: face['eyes'] = 'closed'     # reference blink: exactly 3 frames
     look = L(name, **face); yo, sx, sy = 0, 1.0, 1.0
     if t_in is not None:
         r = land(t - t_in)
@@ -197,9 +195,12 @@ def ch(c, name, p, x, gy, sc=1.0, facing=1, t=None, t_in=None, face=None, tagtxt
         yo, sx, sy = r
     sp, gr, hc, hp = rig.figure(p, look, sc, facing)
     if rot: sp = sp.rotate(rot, center=hp, resample=Image.BICUBIC)
+    ax, ay = (gr if anchor == 'ground' else hp)
     if sx != 1 or sy != 1:
-        sp = sp.resize((int(sp.width * sx), int(sp.height * sy)), Image.BICUBIC); gr = (gr[0] * sx, gr[1] * sy); hc = (hc[0] * sx, hc[1] * sy); hp = (hp[0] * sx, hp[1] * sy)
-    ax, ay = (gr if anchor == 'ground' else hp); ox, oy = int(x - ax), int(gy - ay + yo)
+        cyp = (hc[1] + ay) / 2
+        sp = sp.resize((max(1, int(sp.width * sx)), max(1, int(sp.height * sy))), Image.BICUBIC)
+        hc = (hc[0] * sx, hc[1] * sy); yo += (cyp - ay) * (1 - sy); ax, ay = ax * sx, ay * sy
+    ox, oy = int(x - ax), int(gy - ay + yo)
     if shadow and anchor == 'ground':
         s2 = SHADOW.resize((int(SHADOW.width * sc), int(SHADOW.height * sc))); c.alpha_composite(s2, (int(x - s2.width / 2), int(gy - s2.height / 2 + 4)))
     c.alpha_composite(sp, (ox, oy)); head = (ox + hc[0], oy + hc[1])
@@ -337,7 +338,7 @@ def s_imagine(c, t, ts):
 def s_schedule(c, t, ts):
     if t >= 7.56: put(c, schedule(t, 8.56), 610, 1060, 0.9 * pop(t - 7.56, POP8) * (1.0 + (0.04 * math.sin((t - 8.56) * 14) if 8.56 <= t < 8.9 else 0)))
     f = beat(t, [(0, dict(CONF, gx=1)), (8.56, SHOCK)])
-    h = ch(c, 'kid', rig.pose('hips') if t < 8.56 else rig.pose('up'), 190, 1780, 0.8, t=t, face=f)
+    h = ch(c, 'kid', rig.pose('hips') if t < 8.56 else rig.pose('stand'), 190, 1780, 0.8, t=t, face=f)
     if h and t >= 8.56: sweat(c, t, h, 0.8, -1)
 def s_losing(c, t, ts):
     c.alpha_composite(BG['bulls'])
@@ -377,7 +378,7 @@ def s_beating(c, t, ts):
         h = ch(c, 'jordan', sit, 740, GROUND - 40, 1.0, t=t, anchor='hip', shadow=False, idle=False, face=dict(eyes='squeeze', mouth='frown', brows='worried'))
         stars_orbit(c, t, h)
         if t < hit + 0.45: put(c, A['impact'], 610, 1150, pop(t - hit, POP8))
-    ch(c, 'rodman_det', rig.pose('up') if t >= hit else rig.run_pose(t * 18, 0.6), 400 if t < hit else 470, GROUND, 1.05, t=t, idle=t >= hit + 0.3,
+    ch(c, 'rodman_det', rig.pose('push') if t >= hit else rig.pose('chest'), 400 if t < hit else 470, GROUND, 1.05, t=t, idle=t >= hit + 0.3,
        face=dict(eyes='open', mouth='shout', brows='angry', gx=1))
     if t >= 23.04: put(c, K.tag('BULLS', BULLS, 46), 740, 900, pop(t - 23.04))
 def s_jersey(c, t, ts):
@@ -449,7 +450,7 @@ def s_nostop(c, t, ts):
         x = 150 + 500 * ease_out((t - 36.00) / 0.64)
         h = ch(c, 'jordan', rig.run_pose(t * 22), x, GROUND, 1.0, t=t, idle=False, face=dict(CONF, gx=1))
         ball_at(c, x + 110, GROUND - 60 - 120 * abs(math.sin(t * 9)), sc=0.85)
-        ch(c, 'kid', rig.pose('wide' if 'wide' in rig.POSES else 'up'), 700, GROUND, 0.95, t=t, face=dict(eyes='wide', mouth='o', brows='worried', gx=-1))
+        ch(c, 'kid', rig.pose('stand'), 700, GROUND, 0.95, t=t, face=dict(eyes='wide', mouth='o', brows='worried', gx=-1))
     else:
         sit = dict(ua=(-30, 30), fa=(20, -20), th=(88, 92), kb=(0, 0), lean=-6, y=0, x=0, tilt=-6)
         h = ch(c, 'kid', sit, 640, GROUND - 40, 0.95, t=t, anchor='hip', shadow=False, idle=False, face=dict(eyes='wide', mouth='o', brows='worried'))

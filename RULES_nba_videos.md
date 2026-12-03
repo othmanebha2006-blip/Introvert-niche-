@@ -14,6 +14,16 @@
 > (half-closed eyes + smirk + angry brows, hands on hips), and their expression and pose **swap on the spoken word** that
 > changes the mood: pumped (^^ eyes, laugh, arms up), shocked ("o" mouth), scared (squeeze + teeth + sweat), shouting.
 > Use `beat(t, [(word_time, face), ...])` as in `render_bulls1996_s2.py`. Hard swaps only; no talking animation.
+>
+> **2026-12-03, characters are the #1 priority (user).** Draw them with `rig_ref.py`. It follows the reference style's construction:
+> sclera eyes with the pupil touching the rim on the gaze side, a small grey ">" nose, the mouth high on the face, hair-coloured brows
+> always visible below the hairline, and angry brows as a "V". Behaviour measured frame by frame in the reference:
+> - **Expressions and gaze swap in exactly ONE frame**, with no in-between drawings (V2 f1549, R3 f826).
+> - **Blinks:** eyes become down-arcs for exactly 3 frames (V1 f1225, V3 f651).
+> - **Standing characters do not move:** no breathing or swaying (≤ 1 px).
+> - **Entrances:** a scale pop about the body centre (0.06, 0.48, 0.76, 0.95, 1.04, 1.04, 1.05, 1.04, 1.01, 1.0); no drop, no squash.
+> - **Poses** come only from the reference set: stand, hands on hips, hands at chest, arms up (celebrate), arms behind,
+>   push, run, jump/shoot, sit dazed. Only the kit, skin (ears), and hair colour and shape change per player.
 
 Approved by the user on 2026-12-01 after `videos/nba_ep1_bulls_1996_v4.mp4`.
 **These rules apply to every future NBA video. Change them only when the user explicitly asks.**
