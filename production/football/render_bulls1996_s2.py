@@ -314,28 +314,49 @@ def qcard(w=360):
 A.update(cal96=K.calendar('', '1996', 380), cal_jan=K.calendar('JAN', '', 700), qcard=qcard(), qcard_s=qcard(300),
          trophies=[obrien(300), obrien(300), obrien(300)])
 
+
+def beat(t, seq):
+    """seq: [(time, value), ...] -> the last value whose time <= t (expression swaps exactly on the word)"""
+    v = seq[0][1]
+    for tt, val in seq:
+        if t >= tt: v = val
+    return v
+CONF = dict(eyes='half', mouth='smirk', brows='angry')          # confident
+HYPE = dict(eyes='happy', mouth='laugh', brows='happy')         # pumped
+SHOCK = dict(eyes='wide', mouth='o', brows='worried')           # shocked
+SCARED = dict(eyes='squeeze', mouth='teeth', brows='worried')   # scared
+
 def s_title(c, t, ts): c.alpha_composite(TITLE, (0, (H - TITLE.height) // 2))
 def s_name(c, t, ts): c.alpha_composite(NAMEC, (0, (H - NAMEC.height) // 2))
 def s_imagine(c, t, ts):
-    c.alpha_composite(BG['white'] if 'white' in BG else Image.new('RGBA', (W, H), WHITE)); c.alpha_composite(BG['floor'])
-    ch(c, 'kid', rig.pose('hips'), 540, GROUND, 1.1, t=t, t_in=4.44, face=dict(eyes='open', mouth='smile'), tagtxt='YOU', tag_t=4.92)
+    c.alpha_composite(BG['floor'])
+    f = beat(t, [(0, dict(CONF, gx=0.4)), (6.00, HYPE)])
+    p = beat(t, [(0, rig.pose('hips')), (6.00, rig.pose('up'))])
+    ch(c, 'kid', p, 540, GROUND, 1.1, t=t, t_in=4.44, face=f, tagtxt='YOU', tag_t=4.92)
     if t >= 6.00: put(c, K.tag('1996', BLK, 50, angle=6), 820, 880, pop(t - 6.00))
 def s_schedule(c, t, ts):
-    if t >= 7.56: put(c, schedule(t, 8.56), 540, 1120, pop(t - 7.56, POP8) * (1.0 + (0.04 * math.sin((t - 8.56) * 14) if 8.56 <= t < 8.9 else 0)))
+    if t >= 7.56: put(c, schedule(t, 8.56), 610, 1060, 0.9 * pop(t - 7.56, POP8) * (1.0 + (0.04 * math.sin((t - 8.56) * 14) if 8.56 <= t < 8.9 else 0)))
+    f = beat(t, [(0, dict(CONF, gx=1)), (8.56, SHOCK)])
+    h = ch(c, 'kid', rig.pose('hips') if t < 8.56 else rig.pose('up'), 190, 1780, 0.8, t=t, face=f)
+    if h and t >= 8.56: sweat(c, t, h, 0.8, -1)
 def s_losing(c, t, ts):
     c.alpha_composite(BG['bulls'])
-    h = ch(c, 'kid', rig.pose('chest'), 540, 1700, 1.35, t=t, face=dict(eyes='squeeze', mouth='frown', brows='worried'))
+    f = beat(t, [(0, dict(SHOCK, gy=0.5)), (10.00, SCARED)])
+    h = ch(c, 'kid', rig.pose('chest'), 540, 1700, 1.35, t=t, face=f)
     sweat(c, t, h, 1.35, 1); sweat(c, t + 0.5, h, 1.35, -1)
-    if t >= 10.00: put(c, K.stamp('LOSING', 110), 540, 1020, stamp_pop(t - 10.00))
+    if t >= 10.00: put(c, K.stamp('LOSING', 110), 540, 1600, stamp_pop(t - 10.00))
 def s_howmuch(c, t, ts):
     sb = K.scoreboard('YOU', '?', 'CHI', '?', GREY, BULLS, 'FINAL'); put(c, sb, 540, 1000, pop(t - 10.32))
     if t >= 11.92: put(c, K.text_sprite('?', K.ANTON, 300, RED, stroke=8), 540, 1350, pop(t - 11.92, POP8) * (1 + 0.05 * math.sin(t * 8)))
 def s_duo(c, t, ts):
     c.alpha_composite(BG['bulls'])
-    h = ch(c, 'jordan', rig.pose('hips'), 330 if t >= 14.44 else 540, GROUND, 1.05, t=t, t_in=12.68, face=dict(eyes='half', mouth='smirk'), tagtxt='JORDAN', tag_t=12.68)
+    fj = beat(t, [(0, CONF), (14.04, HYPE), (14.44, dict(CONF, gx=1))])
+    pj = beat(t, [(0, rig.pose('hips')), (14.04, rig.pose('up')), (14.44, rig.pose('hips'))])
+    h = ch(c, 'jordan', pj, 330 if t >= 14.44 else 540, GROUND, 1.05, t=t, t_in=12.68, face=fj, tagtxt='JORDAN', tag_t=12.68)
     if h and t >= 14.04: put(c, A['crown'], h[0], h[1] - 230, pop(t - 14.04, POP8))
     if t >= 14.88:
-        h2 = ch(c, 'pippen', rig.pose('chest'), 760, GROUND, 1.0, t=t, t_in=14.88, face=dict(eyes='open', mouth='smile'), tagtxt='PIPPEN', tag_t=14.88)
+        fp = beat(t, [(0, dict(CONF, gx=-1)), (15.68, dict(HYPE))])
+        h2 = ch(c, 'pippen', rig.pose('chest') if t < 15.68 else rig.pose('up'), 760, GROUND, 1.0, t=t, t_in=14.88, face=fp, tagtxt='PIPPEN', tag_t=14.88)
         if h2 and t >= 15.68: put(c, K.tag('BEST SIDEKICK', RED, 46, angle=5), h2[0] + 40, h2[1] + 330, pop(t - 15.68))
 def s_contract(c, t, ts):
     sf = 0 if t < 19.16 else (t - 19.16) / 0.5
@@ -343,38 +364,42 @@ def s_contract(c, t, ts):
     if t >= 16.96 and t < 17.76: put(c, K.text_sprite('!!!', K.ANTON, 300, RED, stroke=8), 540, 1100, pop(t - 16.96, POP8))
 def s_badboy(c, t, ts):
     c.alpha_composite(BG['pistons'])
-    ch(c, 'rodman_det', rig.pose('chest'), 540, GROUND, 1.1, t=t, t_in=20.32, face=dict(brows='angry', mouth='frown'), tagtxt='RODMAN', tag_t=20.32)
+    f = beat(t, [(0, dict(eyes='half', mouth='smirk', brows='angry')), (20.84, dict(eyes='open', mouth='shout', brows='angry'))])
+    ch(c, 'rodman_det', rig.pose('chest'), 540, GROUND, 1.1, t=t, t_in=20.32, face=f, tagtxt='RODMAN', tag_t=20.32)
     if t >= 20.84: put(c, K.stamp('BAD BOY', 110, angle=-8), 540, 1720, stamp_pop(t - 20.84))
 def s_beating(c, t, ts):
     c.alpha_composite(BG['pistons'])
     hit = 22.40
     if t < hit:
-        ch(c, 'jordan', rig.pose('stand'), 680, GROUND, 1.0, t=t, face=dict(eyes='open', mouth='line', gx=-1))
+        ch(c, 'jordan', rig.pose('hips'), 680, GROUND, 1.0, t=t, face=dict(CONF, gx=-1))
     else:
         sit = dict(ua=(-30, 30), fa=(20, -20), th=(88, 92), kb=(0, 0), lean=6, y=0, x=0, tilt=8)
         h = ch(c, 'jordan', sit, 740, GROUND - 40, 1.0, t=t, anchor='hip', shadow=False, idle=False, face=dict(eyes='squeeze', mouth='frown', brows='worried'))
         stars_orbit(c, t, h)
         if t < hit + 0.45: put(c, A['impact'], 610, 1150, pop(t - hit, POP8))
     ch(c, 'rodman_det', rig.pose('up') if t >= hit else rig.run_pose(t * 18, 0.6), 400 if t < hit else 470, GROUND, 1.05, t=t, idle=t >= hit + 0.3,
-       face=dict(brows='angry', mouth='teeth', gx=1))
+       face=dict(eyes='open', mouth='shout', brows='angry', gx=1))
     if t >= 23.04: put(c, K.tag('BULLS', BULLS, 46), 740, 900, pop(t - 23.04))
 def s_jersey(c, t, ts):
     c.alpha_composite(BG['bulls'])
     green = t >= 25.36
-    h = ch(c, 'rodman' if green else 'rodman_black', rig.pose('hips'), 540, GROUND, 1.12, t=t, t_in=23.92,
-           face=dict(mouth='laugh' if green else 'smirk', brows='angry', eyes='open'), tagtxt='RODMAN', tag_t=23.92)
+    f = beat(t, [(0, dict(CONF)), (24.40, dict(eyes='half', mouth='smile', brows='raised')), (25.36, HYPE)])
+    h = ch(c, 'rodman' if green else 'rodman_black', rig.pose('up') if green else rig.pose('hips'), 540, GROUND, 1.12, t=t, t_in=23.92,
+           face=f, tagtxt='RODMAN', tag_t=23.92)
     if h and green and t < 25.9:
         for k in range(5): a = k * 1.25 + t * 2; put(c, A['spark'], h[0] + 150 * math.cos(a), h[1] - 120 + 60 * math.sin(a), pop(t - 25.36 - 0.04 * k))
 def s_explode(c, t, ts):
     c.alpha_composite(BG['bulls'])
-    ch(c, 'jordan', rig.pose('hips'), 230, GROUND, 0.95, t=t, face=dict(eyes='wide', mouth='o', brows='worried', gx=1))
-    ch(c, 'rodman', rig.pose('stand'), 850, GROUND, 0.95, t=t, face=dict(eyes='wide', mouth='o', brows='worried', gx=-1))
+    f = beat(t, [(0, SHOCK), (26.96, SCARED), (27.64, HYPE)])
+    p = beat(t, [(0, rig.pose('chest')), (27.64, rig.pose('up'))])
+    ch(c, 'jordan', p, 230, GROUND, 0.95, t=t, face=dict(f, gx=1))
+    ch(c, 'rodman', p, 850, GROUND, 0.95, t=t, face=dict(f, gx=-1))
     lit = t < 27.64
     shake = 10 * math.sin(t * 50) if 26.96 <= t < 27.48 else 0
     if t >= 26.40: put(c, bomb(t, lit), 540 + shake, 1300, pop(t - 26.40, POP8))
     if not lit:
-        g = ImageDraw.Draw(c); f = min(1, (t - 27.64) / 0.6)
-        for k in range(3): r = 16 + 18 * f; g.ellipse((640 - r + k * 14, 1160 - 90 * f - r - k * 30, 640 + r + k * 14, 1160 - 90 * f + r - k * 30), fill=(205, 205, 210, int(255 * (1 - f))))
+        g = ImageDraw.Draw(c); fr = min(1, (t - 27.64) / 0.6)
+        for k in range(3): r = 16 + 18 * fr; g.ellipse((640 - r + k * 14, 1160 - 90 * fr - r - k * 30, 640 + r + k * 14, 1160 - 90 * fr + r - k * 30), fill=(205, 205, 210, int(255 * (1 - fr))))
         put(c, K.stamp("IT DIDN'T", 100, angle=-8), 540, 960, stamp_pop(t - 27.64))
 def s_rebound(c, t, ts):
     c.alpha_composite(BG['bulls'])
@@ -392,7 +417,7 @@ def s_scorer(c, t, ts):
     dt = t - 31.32; jumping = 0 <= dt < 0.6
     jump = math.sin(min(1, dt / 0.6) * math.pi) * 220 if jumping else 0
     p = rig.pose('up', y=-jump, th=(-14, 14), kb=(30, 30)) if jumping else rig.pose('hips' if dt >= 0.6 else 'chest')
-    h = ch(c, 'jordan', p, 400, GROUND, 1.05, t=t, idle=not jumping, face=dict(eyes='half', mouth='smirk', gx=1))
+    h = ch(c, 'jordan', p, 400, GROUND, 1.05, t=t, idle=not jumping, face=beat(t, [(0, dict(CONF, gx=1)), (31.32, dict(eyes='open', mouth='teeth', brows='angry', gx=1)), (32.08, HYPE)]))
     if 0 <= dt < 0.45: ball_at(c, h[0] + 60, h[1] - 220, sc=0.9)
     elif dt >= 0.45:
         f = min(1, (dt - 0.45) / 0.4); ball_at(c, h[0] + 60 + (780 - h[0] - 60) * f, h[1] - 220 - 200 * math.sin(f * math.pi) + (1050 - h[1] + 220) * f, sc=0.85)
@@ -400,14 +425,17 @@ def s_scorer(c, t, ts):
     if t >= 32.08: put(c, K.tag('#1 SCORER', RED, 50, angle=-5), 400, 760, pop(t - 32.08))
 def s_alldef(c, t, ts):
     c.alpha_composite(BG['bulls'])
-    for k, (n, x, f) in enumerate((('jordan', 240, dict(eyes='half', mouth='smirk')), ('pippen', 540, dict(brows='angry')), ('rodman', 840, dict(mouth='laugh', brows='angry')))):
+    for k, (n, x) in enumerate((('jordan', 240), ('pippen', 540), ('rodman', 840))):
+        badge_t = 33.68 + 0.12 * k
+        f = beat(t, [(0, dict(CONF)), (badge_t, dict(eyes='half', mouth='smirk', brows='angry')), (34.52, dict(eyes='open', mouth='teeth', brows='angry'))])
         h = ch(c, n, rig.pose('chest'), x, GROUND, 0.95, t=t, t_in=32.64 + 0.12 * k, face=f)
-        if h and t >= 33.68 + 0.12 * k: put(c, A['badge'], x, h[1] - 250, pop(t - 33.68 - 0.12 * k, POP8))
+        if h and t >= badge_t: put(c, A['badge'], x, h[1] - 250, pop(t - badge_t, POP8))
 def s_noscore(c, t, ts):
     c.alpha_composite(BG['bulls'])
     put(c, A['hoop'], 780, 1000)
-    ch(c, 'pippen', rig.pose('up'), 700, GROUND, 1.0, t=t, face=dict(brows='angry', mouth='teeth', gx=-1))
-    ch(c, 'kid', rig.pose('up' if t >= 35.12 else 'chest'), 300, GROUND, 1.0, t=t, face=dict(eyes='wide', mouth='o', brows='worried', gx=1))
+    ch(c, 'pippen', rig.pose('up'), 700, GROUND, 1.0, t=t, face=dict(eyes='open', mouth='shout', brows='angry', gx=-1))
+    fk = beat(t, [(0, dict(CONF, gx=1)), (35.40, dict(SHOCK, gx=1))])
+    ch(c, 'kid', rig.pose('up' if t >= 35.12 else 'chest'), 300, GROUND, 1.0, t=t, face=fk)
     if t >= 35.12:
         f = min(1, (t - 35.12) / 0.28); ball_at(c, 330 + 330 * f, 1100 - 160 * math.sin(f * math.pi * 0.8), sc=0.85)
     if t >= 35.40:
@@ -419,14 +447,14 @@ def s_nostop(c, t, ts):
     run = t < 36.64
     if run:
         x = 150 + 500 * ease_out((t - 36.00) / 0.64)
-        h = ch(c, 'jordan', rig.run_pose(t * 22), x, GROUND, 1.0, t=t, idle=False, face=dict(eyes='half', mouth='smirk', gx=1))
+        h = ch(c, 'jordan', rig.run_pose(t * 22), x, GROUND, 1.0, t=t, idle=False, face=dict(CONF, gx=1))
         ball_at(c, x + 110, GROUND - 60 - 120 * abs(math.sin(t * 9)), sc=0.85)
         ch(c, 'kid', rig.pose('wide' if 'wide' in rig.POSES else 'up'), 700, GROUND, 0.95, t=t, face=dict(eyes='wide', mouth='o', brows='worried', gx=-1))
     else:
         sit = dict(ua=(-30, 30), fa=(20, -20), th=(88, 92), kb=(0, 0), lean=-6, y=0, x=0, tilt=-6)
         h = ch(c, 'kid', sit, 640, GROUND - 40, 0.95, t=t, anchor='hip', shadow=False, idle=False, face=dict(eyes='wide', mouth='o', brows='worried'))
         stars_orbit(c, t, h)
-        ch(c, 'jordan', rig.pose('hips'), 920, GROUND, 1.0, t=t, face=dict(eyes='half', mouth='smirk', gx=-1))
+        ch(c, 'jordan', rig.pose('up'), 920, GROUND, 1.0, t=t, face=dict(HYPE, gx=-1))
 def s_41(c, t, ts):
     w, l = tiles_grid(c, t, 37.72, 44, {12, 27, 43}, 0.75, 8, 100, 1000)
     if t >= 37.72: put(c, K.text_sprite(f'{w}-{l}', K.ANTON, 200, INK), 540, 1460)
@@ -478,10 +506,11 @@ def s_po(c, t, ts):
     if t >= 52.88: put(c, K.text_sprite('3', K.ANTON, 340, RED, stroke=8), 540, 1430, pop(t - 52.88, POP8))
 def s_finals(c, t, ts):
     c.alpha_composite(BG['sonics'])
-    ch(c, 'jordan', rig.pose('hips'), 260, GROUND, 1.0, t=t, t_in=53.44, face=dict(eyes='half', mouth='smirk', gx=1))
+    fj = beat(t, [(0, dict(CONF, gx=1)), (54.56, dict(HYPE))])
+    ch(c, 'jordan', rig.pose('hips') if t < 54.56 else rig.pose('up'), 260, GROUND, 1.0, t=t, t_in=53.44, face=fj)
     if t >= 55.28:
         put(c, A['vs'], 540, 1180, pop(t - 55.28))
-        ch(c, 'payton', rig.pose('chest'), 800, GROUND, 1.0, t=t, t_in=55.28, face=dict(brows='angry', gx=-1), tagtxt='SEATTLE', tagcol=SONICS)
+        ch(c, 'payton', rig.pose('chest'), 800, GROUND, 1.0, t=t, t_in=55.28, face=dict(SHOCK, gx=-1), tagtxt='SEATTLE', tagcol=SONICS)
     for k, tf in enumerate((54.56, 54.68, 54.80)):
         if t >= tf: put(c, tile(f'G{k + 1}', GREEN, 120), 540 + (k - 1) * 140, 860, pop(t - tf, POP8))
 def s_series(c, t, ts):
@@ -518,7 +547,7 @@ def s_titles(c, t, ts):
     if t >= 64.32 and t < 64.64: put(c, K.text_sprite('JUST THE START', K.ANTON, 90, RED), 540, 1560, pop(t - 64.32))
 def s_honest(c, t, ts):
     c.alpha_composite(BG['floor'])
-    h = ch(c, 'jordan', rig.pose('hips'), 540, GROUND, 1.1, t=t, face=dict(eyes='half', mouth='smirk', gx=0.5))
+    h = ch(c, 'jordan', rig.pose('hips'), 540, GROUND, 1.1, t=t, face=dict(eyes='half', mouth='smirk', brows='raised', gx=0.5))
     if t >= 66.64: put(c, K.text_sprite('?', K.ANTON, 260, RED, stroke=8), h[0] + 230, h[1] - 180, pop(t - 66.64, POP8) * (1 + 0.05 * math.sin(t * 8)))
 def s_cards(c, t, ts):
     if t >= 67.48: put(c, A['qcard'], 290, 1050, pop(t - 67.48, POP8))
