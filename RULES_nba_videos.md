@@ -9,6 +9,11 @@
 > 1. Cut **only the pauses** in the narration, so the voice is smooth (`tighten_pauses.py`). Never cut or alter words.
 > 2. **Export at 60 fps.** Animation curves stay defined in 30 fps units; only the output frame rate changes (`OFPS = 60`).
 >    Template for new episodes: `production/football/render_warriors2017.py`, which uses the same v4 code with new scenes.
+>
+> **2026-12-03, user rule on expressions:** characters must not look cold or calm. They start **confident and energetic**
+> (half-closed eyes + smirk + angry brows, hands on hips), and their expression and pose **swap on the spoken word** that
+> changes the mood: pumped (^^ eyes, laugh, arms up), shocked ("o" mouth), scared (squeeze + teeth + sweat), shouting.
+> Use `beat(t, [(word_time, face), ...])` as in `render_bulls1996_s2.py`. Hard swaps only; no talking animation.
 
 Approved by the user on 2026-12-01 after `videos/nba_ep1_bulls_1996_v4.mp4`.
 **These rules apply to every future NBA video. Change them only when the user explicitly asks.**
