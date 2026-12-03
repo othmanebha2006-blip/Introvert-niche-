@@ -408,3 +408,155 @@ def head2(style, eyes='open', mouth='line', brows='neutral', gx=0.0, gy=0.0, sca
 
 head = head2
 SHIRT_W = 69; THIGH = 85; SHIN = 85
+
+
+# ---------------------------------------------------------------- v3 hand-drawn face kit (2026-12-03, user spec)
+# Facial features are drawn as pen strokes with subtle, *stable* imperfections: the wobble is seeded per character
+# and per feature (never per frame), so the lines never boil. Hair is an organic shape following the skull.
+import hashlib
+def _seed(*parts): return int(hashlib.md5('|'.join(map(str, parts)).encode()).hexdigest()[:8], 16)
+def _noise(seed):
+    r = np.random.RandomState(seed % (2 ** 31)); return r.uniform(0, 6.283, 4), r.uniform(0.6, 1.4, 4)
+def _wob(u, ph, fr):  # smooth low-frequency wobble in [-1, 1]
+    return (math.sin(2 * math.pi * fr[0] * u + ph[0]) * 0.6 + math.sin(2 * math.pi * (fr[1] + 1.3) * u + ph[1]) * 0.4)
+def pen(g, pts, w, seed, amp, col=INK, taper=0.22):
+    """hand-drawn stroke along pts: wobble perpendicular to the path + slight pressure variation, round ends"""
+    if len(pts) < 2: return
+    ph, fr = _noise(seed); n = len(pts); out = []
+    for i, (x, y) in enumerate(pts):
+        u = i / (n - 1)
+        x0, y0 = pts[max(0, i - 1)]; x1, y1 = pts[min(n - 1, i + 1)]
+        dx, dy = x1 - x0, y1 - y0; L = math.hypot(dx, dy) or 1
+        nx_, ny_ = -dy / L, dx / L; o = amp * _wob(u, ph, fr)
+        out.append((x + nx_ * o, y + ny_ * o))
+    for i in range(n - 1):
+        u = (i + 0.5) / (n - 1)
+        press = 1 - taper * (abs(2 * u - 1) ** 2) + 0.08 * _wob(u, ph[::-1], fr)
+        wi = max(1, w * press)
+        g.line([out[i], out[i + 1]], fill=col, width=int(round(wi)))
+        g.ellipse((out[i + 1][0] - wi / 2, out[i + 1][1] - wi / 2, out[i + 1][0] + wi / 2, out[i + 1][1] + wi / 2), fill=col)
+    wi = w * (1 - taper); g.ellipse((out[0][0] - wi / 2, out[0][1] - wi / 2, out[0][0] + wi / 2, out[0][1] + wi / 2), fill=col)
+def arcpts(cx, cy, rx, ry, a0, a1, n=24):
+    return [(cx + rx * math.cos(math.radians(a0 + (a1 - a0) * k / (n - 1))), cy + ry * math.sin(math.radians(a0 + (a1 - a0) * k / (n - 1)))) for k in range(n)]
+def blob(cx, cy, rx, ry, seed, amp, n=40):
+    ph, fr = _noise(seed)
+    return [(cx + (rx + amp * _wob(k / n, ph, fr)) * math.cos(2 * math.pi * k / n), cy + (ry + amp * _wob(k / n, ph, fr)) * math.sin(2 * math.pi * k / n)) for k in range(n)]
+
+def _hair_shape(cx, cy, r, s, kind, sd):
+    """organic hair silhouette: crown follows the skull (+ soft irregular bulge), fringe is a gently uneven line"""
+    ph, fr = _noise(sd); top = []
+    a0, a1 = 196, 344
+    for k in range(41):
+        u = k / 40; a = math.radians(a0 + (a1 - a0) * u)
+        bulge = (5 + 3 * _wob(u, ph, fr)) * s
+        if kind == 'spiky':      # soft natural tufts, not a crown: rounded bumps of varying size
+            bulge += (6 + 4 * _wob(u * 1.7, ph[::-1], fr)) * s * max(0.0, math.sin(u * math.pi * 7.0 + ph[2])) ** 2
+        if kind == 'swoosh':     # quiff: extra volume rising toward the front
+            bulge += 22 * s * max(0.0, math.sin(min(1, max(0, (u - 0.45) / 0.55)) * math.pi * 0.62))
+        if kind == 'thin': bulge = (2 + 1.5 * _wob(u, ph, fr)) * s
+        rr = r + bulge; top.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
+    # fringe: from right temple back to left temple, uneven, sitting well above the brows
+    fringe = []
+    for k in range(25):
+        u = k / 24; x = cx + r * 0.93 - 2 * r * 0.93 * u
+        base = cy - r * (0.44 if kind != 'thin' else 0.58) - r * 0.10 * math.sin(math.pi * u)
+        jag = (4 + 3 * _wob(u, ph[1:] if False else ph, fr)) * s * (1 if kind == 'spiky' else 0.45) * abs(math.sin(u * math.pi * 5 + ph[3]))
+        fringe.append((x, base + jag))
+    return top + fringe
+
+def _eye3(g, ex, ey, kind, gx, gy, s, sd):
+    w = 4.6 * s
+    if kind in ('happy', 'closed'):  # down-facing arc, drawn by pen
+        hgt = 10 if kind == 'happy' else 6
+        pen(g, arcpts(ex, ey + 6 * s, 11 * s, hgt * s, 200, 340, 16), w * 1.05, sd, 0.5 * s); return
+    rx, ry = (10.5, 13.5) if kind != 'wide' else (12, 15.5)
+    outline = blob(ex, ey, rx * s, ry * s, sd, 0.7 * s)
+    g.polygon(outline, fill=WHITE)
+    prx, pry = 0.62 * rx, 0.66 * ry
+    gxx = 0.6 + 0.4 * gx
+    px = ex + gxx * (rx - prx - 1.4) * s; py = ey + (1.5 + gy * 3) * s
+    g.polygon(blob(px, py, prx * s, pry * s, sd + 7, 0.45 * s), fill=INK)
+    pen(g, outline + outline[:2], w, sd + 3, 0.35 * s, taper=0.08)
+    hx, hy = px - 0.33 * prx * s, py - 0.40 * pry * s; hr = 2.0 * s     # one small highlight only
+    g.ellipse((hx - hr, hy - hr, hx + hr, hy + hr), fill=WHITE)
+    if kind == 'half':  # heavy upper lid
+        g.chord((ex - rx * s - 1, ey - ry * s - 1, ex + rx * s + 1, ey + ry * s), 180, 360, fill=WHITE)
+        pen(g, [(ex - rx * s, ey - 1 * s), (ex, ey - 2 * s), (ex + rx * s, ey - 0.5 * s)], w * 1.1, sd + 11, 0.5 * s)
+
+def _squeeze3(g, ex, ey, side, s, sd):
+    d = -side; w = 4.8 * s
+    pen(g, [(ex - 11 * s * d, ey - 9 * s), (ex + 9 * s * d, ey + 1 * s), (ex - 11 * s * d, ey + 10 * s)], w, sd, 0.6 * s, taper=0.15)
+
+def _brow3(g, ex, ey, side, mood, s, sd):
+    L_ = 30 * s; t = 6.6 * s
+    ang = {'angry': 20, 'worried': -17, 'raised': -4, 'neutral': 0, 'happy': -6}.get(mood, 0)
+    by = ey - (26 if mood != 'raised' else 33) * s; a = math.radians(ang)
+    pts = []
+    for k in range(10):
+        u = -0.5 + k / 9; x = ex + u * L_ * side
+        y = by + math.sin(a) * (-u) * L_ - 3.5 * s * (1 - (2 * u) ** 2)
+        pts.append((x, y))
+    pen(g, pts, t, sd, 0.7 * s, taper=0.35)
+
+def _nose3(g, nx, ny, s, sd):
+    pen(g, [(nx - 2 * s, ny - 7 * s), (nx + 3.5 * s, ny + 1 * s), (nx - 2.5 * s, ny + 4.5 * s)], 3.4 * s, sd, 0.5 * s, col=(110, 110, 110), taper=0.3)
+
+def _mouth3(g, cx, cy, kind, s, sd):
+    my = cy + 36 * s; w = 5.2 * s
+    if kind == 'line': pen(g, [(cx - 14 * s + 28 * s * k / 9, my + 0.6 * s * math.sin(k)) for k in range(10)], w, sd, 0.7 * s)
+    elif kind == 'smirk': pen(g, arcpts(cx + 3 * s, my - 12 * s, 17 * s, 13 * s, 30, 128, 14), w, sd, 0.6 * s)
+    elif kind == 'smile': pen(g, arcpts(cx, my - 14 * s, 19 * s, 15 * s, 22, 158, 16), w, sd, 0.6 * s)
+    elif kind == 'frown': pen(g, arcpts(cx, my + 11 * s, 14 * s, 9 * s, 205, 335, 14), w, sd, 0.6 * s)
+    elif kind == 'o':
+        g.polygon(blob(cx, my, 6.5 * s, 8.5 * s, sd, 0.6 * s), fill=INK)
+    elif kind in ('laugh', 'shout'):
+        if kind == 'laugh': shape = arcpts(cx, my - 6 * s, 20 * s, 22 * s, 0, 180, 18) + [(cx - 20 * s, my - 6 * s)]
+        else: shape = blob(cx, my + 2 * s, 13 * s, 16 * s, sd, 0.8 * s)
+        g.polygon(shape, fill=INK)
+        tg = arcpts(cx, my + (12 if kind == 'laugh' else 12) * s, 11 * s, 6 * s, 180, 360, 12) + arcpts(cx, my + 14 * s, 11 * s, 3 * s, 0, 180, 8)
+        g.polygon(tg, fill=(232, 110, 128))
+        pen(g, shape + shape[:2], w * 0.9, sd + 5, 0.4 * s, taper=0.05)
+    elif kind == 'teeth':   # gritted teeth, kept simple
+        box = [(cx - 19 * s, my - 7 * s), (cx + 19 * s, my - 6 * s), (cx + 18 * s, my + 8 * s), (cx - 18 * s, my + 7 * s)]
+        g.polygon(box, fill=WHITE); pen(g, box + box[:2], w * 0.8, sd, 0.4 * s, taper=0.05)
+        pen(g, [(cx - 17 * s, my + 0.5 * s), (cx + 17 * s, my + 1 * s)], w * 0.55, sd + 1, 0.3 * s, taper=0.1)
+
+@lru_cache(maxsize=1024)
+def head3(style, eyes='open', mouth='line', brows='neutral', gx=0.0, gy=0.0, scale=1.0, ear=SKIN):
+    s = SS * scale; pad = 70 * s; D = int(2 * R * s + 2 * pad)
+    im = Image.new('RGBA', (D, D), (0, 0, 0, 0)); g = ImageDraw.Draw(im)
+    cx = cy = D / 2; r = R * s; lw = HEAD_LW * s; r_in = r - lw
+    hs = HAIR[style]; hcol = hs['col']; k = hs['kind']; sd = _seed(style)
+    for side in (-1, 1):   # ears: small, rounded, simple
+        ex = cx + side * (r - 1 * s)
+        g.polygon(blob(ex, cy + 10 * s, 12 * s, 16 * s, sd + side, 0.6 * s), fill=ear)
+        pen(g, arcpts(ex, cy + 10 * s, 12 * s, 16 * s, -80 if side > 0 else 100, 80 if side > 0 else 260, 14), EAR_LW * s * 0.85, sd + 2 + side, 0.4 * s, taper=0.1)
+    disc = _shade_disc(D, cx, cy, r_in, s)
+    mask = Image.new('L', (D, D), 0); ImageDraw.Draw(mask).ellipse((cx - r, cy - r, cx + r, cy + r), fill=255)
+    disc.putalpha(mask); im.alpha_composite(disc); g = ImageDraw.Draw(im)
+    fcx = cx + FACE_DX * gx * s
+    bl = Image.new('RGBA', (D, D), (0, 0, 0, 0)); gb = ImageDraw.Draw(bl)
+    for side in (-1, 1):
+        bx = fcx + side * 42 * s; byy = cy + 15 * s
+        gb.ellipse((bx - 11 * s, byy - 5.5 * s, bx + 11 * s, byy + 5.5 * s), fill=(255, 160, 175, 95))
+    im.alpha_composite(bl.filter(ImageFilter.GaussianBlur(2.0 * s))); g = ImageDraw.Draw(im)
+    g.ellipse((cx - r, cy - r, cx + r, cy + r), outline=INK, width=int(lw))     # bold, clean head outline
+    if k == 'tufts':
+        for side in (-1, 1):
+            g.polygon(blob(cx + side * r * 0.9, cy - r * 0.2, 16 * s, 36 * s, sd + side, 1.5 * s), fill=hcol)
+    elif k != 'bald':
+        shp = _hair_shape(cx, cy, r, s, k, sd)
+        g.polygon(shp, fill=hcol)
+        pen(g, shp + shp[:2], HEAD_LW * s * 0.82, sd + 9, 0.6 * s, taper=0.04)
+        hl = tuple(int(c + (255 - c) * 0.45) for c in hcol)   # one simple flat highlight stroke
+        pen(g, arcpts(cx - r * 0.12, cy - r * 0.05, r * 0.78, r * 0.86, 228, 262, 10), 6.5 * s, sd + 13, 0.4 * s, col=hl, taper=0.5)
+    for side in (-1, 1):
+        ex, ey = fcx + side * 28 * s, cy - 2 * s; fsd = _seed(style, 'eye', side)
+        _brow3(g, ex, ey, side, brows, s, _seed(style, 'brow', side))
+        if eyes == 'squeeze': _squeeze3(g, ex, ey, side, s, fsd)
+        else: _eye3(g, ex, ey, eyes, gx, gy, s, fsd)
+    _nose3(g, fcx + 5 * s, cy + 11 * s, s, _seed(style, 'nose'))
+    _mouth3(g, fcx, cy, mouth, s, _seed(style, 'mouth', mouth))
+    return im.resize((D // SS, D // SS), Image.LANCZOS)
+
+head = head3

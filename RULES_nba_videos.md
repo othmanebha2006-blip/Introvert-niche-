@@ -24,6 +24,17 @@
 > - **Entrances:** a scale pop about the body centre (0.06, 0.48, 0.76, 0.95, 1.04, 1.04, 1.05, 1.04, 1.01, 1.0); no drop, no squash.
 > - **Poses** come only from the reference set: stand, hands on hips, hands at chest, arms up (celebrate), arms behind,
 >   push, run, jump/shoot, sit dazed. Only the kit, skin (ears), and hair colour and shape change per player.
+>
+> **2026-12-03, hand-drawn character style (user spec; implemented as `head3` in `rig_ref.py`):**
+> - **Hair:** organic shapes that follow the skull, with an uneven fringe above the brows and soft natural tufts.
+>   No helmets, crowns or geometric spikes. One simple flat highlight stroke.
+> - **Eyes:** medium, simple; white with a black pupil and ONE small highlight. The outline is slightly irregular.
+> - **Brows:** black hand-drawn strokes with pressure taper.
+> - **Nose:** a tiny, slightly imperfect hand-drawn hook. **Mouth:** simple black hand-drawn lines; laugh and shout are simple filled shapes.
+> - **Ears:** small, rounded, with no inner detail.
+> - **Hand-drawn feel:** every facial line is a pen stroke with subtle wobble and pressure. The imperfections are seeded per
+>   character and feature, never per frame, so the lines never jitter. The head outline stays bold and clean.
+>   No glossy effects or extra gradients beyond the subtle head shade.
 
 Approved by the user on 2026-12-01 after `videos/nba_ep1_bulls_1996_v4.mp4`.
 **These rules apply to every future NBA video. Change them only when the user explicitly asks.**
