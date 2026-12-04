@@ -48,6 +48,14 @@
 > - **Before building any episode, write a DIRECTION SHEET**: for every sentence, the character, the emotion arc, the face and the
 >   body, and the exact word each change happens on (see `production/nba/bulls1996_s2/DIRECTION_SHEET.md`).
 >
+> **2026-12-04, exact sync (user: "things must appear at the same time as the words, no earlier, no later"):**
+> - Word times come from **CTC forced alignment of the known script** (`production/nba/forced_align.py`, NeMo conformer-CTC via
+>   onnxruntime, ~40 ms resolution). Words that follow a pause are then snapped to the real acoustic onset (±60 ms).
+>   Do not use the old zipformer timestamps for visuals: they run ~45 ms early with a ±150 ms spread.
+> - Every element is triggered on the word it shows (e.g. the bomb on "explode", not "said"). Show nothing that is not spoken.
+> - `SYNC = 0.017`: visuals land at most 1 frame (60 fps) after the word.
+> - Verify with 60 fps strips around ~9 keywords: the element must be absent at −1 and present at 0 or +1.
+>
 > **2026-12-04, energy pass: REJECTED by the user ("the video before is better"). Do NOT use it.** The approved Bulls 1996 is
 > `videos/nba_ep1_bulls_1996_directed_60fps.mp4` (directed characters, no punch-ins, shake, hops or SFX). Kept for reference only:
 > - **Camera punch-ins** (`PUNCH`): a fast kick of +6 to +17 % zoom toward the action on the strongest words (stats, names, reactions),
