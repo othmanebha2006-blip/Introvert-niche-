@@ -48,7 +48,8 @@
 > - **Before building any episode, write a DIRECTION SHEET**: for every sentence, the character, the emotion arc, the face and the
 >   body, and the exact word each change happens on (see `production/nba/bulls1996_s2/DIRECTION_SHEET.md`).
 >
-> **2026-12-04, energy pass (user: "the video lacks hype, it's boring"):**
+> **2026-12-04, energy pass: REJECTED by the user ("the video before is better"). Do NOT use it.** The approved Bulls 1996 is
+> `videos/nba_ep1_bulls_1996_directed_60fps.mp4` (directed characters, no punch-ins, shake, hops or SFX). Kept for reference only:
 > - **Camera punch-ins** (`PUNCH`): a fast kick of +6 to +17 % zoom toward the action on the strongest words (stats, names, reactions),
 >   rising over 2 frames and decaying with τ 0.42 s.
 > - **Screen shake** (`SHAKE`): about 0.3 s, up to 22 px decaying, on impacts (hits, explosions, blocks, CRAZY, big numbers).

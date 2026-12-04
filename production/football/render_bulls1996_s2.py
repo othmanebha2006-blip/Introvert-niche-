@@ -188,11 +188,11 @@ def ch(c, name, p, x, gy, sc=1.0, facing=1, t=None, t_in=None, face=None, tagtxt
     if t is not None and idle and face.get('eyes', 'open') in ('open', 'half', 'wide'):
         ph = _phase(name) * 0.6
         if ((t + ph) % 3.6) < 0.1: face['eyes'] = 'closed'     # reference blink: exactly 3 frames
-    look = L(name, **face); yo, sx, sy = (hop_y(name, t) if t is not None else 0), 1.0, 1.0
+    look = L(name, **face); yo, sx, sy = (hop_y(name, t) if (t is not None and os.environ.get('ENERGY')) else 0), 1.0, 1.0
     if t_in is not None:
         r = land(t - t_in)
         if r is None: return None
-        yo, sx, sy = r; yo += hop_y(name, t)
+        yo, sx, sy = r; yo += hop_y(name, t) if os.environ.get('ENERGY') else 0
     sp, gr, hc, hp = rig.figure(p, look, sc, facing)
     if rot: sp = sp.rotate(rot, center=hp, resample=Image.BICUBIC)
     ax, ay = (gr if anchor == 'ground' else hp)
@@ -752,7 +752,7 @@ def render(n):
         pz = prev.resize((int(W * (1 + 0.05 * k)), int(H * (1 + 0.05 * k))), Image.BICUBIC)
         ox, oy = (pz.width - W) // 2, (pz.height - H) // 2; prev = pz.crop((ox, oy, ox + W, oy + H))
         cur = Image.blend(prev, cur, k)
-    cur = energy(cur, t)
+    if os.environ.get('ENERGY'): cur = energy(cur, t)   # energy pass rejected by the user; off by default
     return cur.tobytes()
 
 if __name__ == '__main__':
