@@ -188,11 +188,11 @@ def ch(c, name, p, x, gy, sc=1.0, facing=1, t=None, t_in=None, face=None, tagtxt
     if t is not None and idle and face.get('eyes', 'open') in ('open', 'half', 'wide'):
         ph = _phase(name) * 0.6
         if ((t + ph) % 3.6) < 0.1: face['eyes'] = 'closed'     # reference blink: exactly 3 frames
-    look = L(name, **face); yo, sx, sy = 0, 1.0, 1.0
+    look = L(name, **face); yo, sx, sy = (hop_y(name, t) if t is not None else 0), 1.0, 1.0
     if t_in is not None:
         r = land(t - t_in)
         if r is None: return None
-        yo, sx, sy = r
+        yo, sx, sy = r; yo += hop_y(name, t)
     sp, gr, hc, hp = rig.figure(p, look, sc, facing)
     if rot: sp = sp.rotate(rot, center=hp, resample=Image.BICUBIC)
     ax, ay = (gr if anchor == 'ground' else hp)
@@ -703,6 +703,44 @@ if os.environ.get('WARP'):
         if tn >= _N[-1]: return _O[-1] + (tn - _N[-1])
         i = _bis.bisect_right(_N, tn) - 1; return _O[i] + (tn - _N[i]) * (_O[i + 1] - _O[i]) / (_N[i + 1] - _N[i])
     NF = int((END - _O[-1] + _N[-1]) * OFPS)
+
+# ------------------------------------------------------------------ ENERGY PASS (2026-12-04): punch-ins, impact shake, hops
+# (word time, strength, focus x, focus y) -- camera kicks toward the action on the strongest words
+PUNCH = [(6.00, .10, 540, 1250), (8.56, .13, 330, 1350), (10.00, .09, 540, 1150), (12.68, .06, 540, 1250), (14.04, .11, 540, 1150),
+         (15.68, .09, 760, 1250), (19.84, .07, 540, 1150), (20.84, .15, 540, 1200), (22.40, .13, 620, 1250), (25.36, .13, 540, 1150),
+         (26.96, .11, 540, 1250), (27.64, .13, 540, 1150), (28.40, .08, 540, 1100), (32.08, .11, 420, 1200), (34.52, .09, 540, 1250),
+         (35.40, .13, 650, 1150), (36.64, .09, 700, 1300), (38.48, .07, 540, 1300), (39.12, .07, 540, 1150), (41.40, .09, 540, 1250),
+         (43.04, .09, 540, 1150), (44.56, .17, 540, 1000), (45.04, .11, 540, 1000), (48.12, .08, 540, 1150), (49.24, .07, 540, 1000),
+         (52.88, .13, 540, 1300), (54.56, .11, 400, 1250), (56.64, .08, 540, 1300), (57.64, .09, 540, 1150), (58.80, .09, 540, 1150),
+         (59.88, .11, 540, 1150), (61.52, .09, 540, 1500), (62.56, .07, 540, 1500), (65.36, .10, 540, 1200), (68.40, .11, 790, 1050)]
+SHAKE = [20.84, 22.40, 26.96, 35.40, 44.56, 52.88]
+HOPS = {'kid': [6.00], 'jordan': [14.04, 27.64, 32.08, 54.56, 56.64, 57.64, 59.88], 'pippen': [15.68], 'rodman': [25.36, 27.64]}
+def _env(dt, rise=0.07, tau=0.42):
+    if dt < 0: return 0.0
+    if dt < rise: return ease_out(dt / rise)
+    return math.exp(-(dt - rise) / tau)
+def energy(img, t):
+    z = 1.0; fx = 0.0; fy = 0.0; wsum = 0.0
+    for tw, st, x, y in PUNCH:
+        e = _env(t - tw)
+        if e > 0.001: z += st * e; fx += (x - W / 2) * e * st; fy += (y - H / 2) * e * st; wsum += e * st
+    dx = dy = 0.0
+    for ts_ in SHAKE:
+        dt = t - ts_
+        if 0 <= dt < 0.32:
+            a = 22 * (1 - dt / 0.32) ** 2; dx += a * math.sin(dt * 97 + ts_); dy += a * math.cos(dt * 83 + ts_ * 2)
+    if z <= 1.0005 and abs(dx) < 0.5 and abs(dy) < 0.5: return img
+    if wsum > 0: fx /= wsum; fy /= wsum
+    zw, zh = int(W * z), int(H * z); big = img.resize((zw, zh), Image.BICUBIC)
+    cxp = (W / 2 + fx * 0.85) * z; cyp = (H / 2 + fy * 0.85) * z     # keep the focus point near where it was, pulled toward centre
+    ox = int(min(max(0, cxp - (W / 2 + fx * 0.85) + dx), zw - W)); oy = int(min(max(0, cyp - (H / 2 + fy * 0.85) + dy), zh - H))
+    return big.crop((ox, oy, ox + W, oy + H))
+def hop_y(name, t):
+    for t0 in HOPS.get(name, ()):
+        dt = t - t0
+        if 0 <= dt < 0.30: return -70 * math.sin(math.pi * dt / 0.30)
+    return 0.0
+
 def render(n):
     t = max(0.0, n / OFPS - SYNC)
     if WARP: t = max(0.0, warp_new_to_old(t))
@@ -714,6 +752,7 @@ def render(n):
         pz = prev.resize((int(W * (1 + 0.05 * k)), int(H * (1 + 0.05 * k))), Image.BICUBIC)
         ox, oy = (pz.width - W) // 2, (pz.height - H) // 2; prev = pz.crop((ox, oy, ox + W, oy + H))
         cur = Image.blend(prev, cur, k)
+    cur = energy(cur, t)
     return cur.tobytes()
 
 if __name__ == '__main__':

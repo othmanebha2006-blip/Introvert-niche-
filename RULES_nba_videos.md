@@ -47,6 +47,14 @@
 >   hips, chest, run, jump, sit-dazed.
 > - **Before building any episode, write a DIRECTION SHEET**: for every sentence, the character, the emotion arc, the face and the
 >   body, and the exact word each change happens on (see `production/nba/bulls1996_s2/DIRECTION_SHEET.md`).
+>
+> **2026-12-04, energy pass (user: "the video lacks hype, it's boring"):**
+> - **Camera punch-ins** (`PUNCH`): a fast kick of +6 to +17 % zoom toward the action on the strongest words (stats, names, reactions),
+>   rising over 2 frames and decaying with τ 0.42 s.
+> - **Screen shake** (`SHAKE`): about 0.3 s, up to 22 px decaying, on impacts (hits, explosions, blocks, CRAZY, big numbers).
+> - **Hype hops** (`HOPS`): the character jumps 70 px over 0.3 s on its celebration beat.
+> - **SFX** (`production/nba/make_sfx.py`, synthesised): a whoosh on every shot change, a thump on every punch-in, an impact on every
+>   shake. Mix: music −2.2 dB (louder than before), SFX −3 dB, master −14 LUFS. Always re-check that the narration transcribes cleanly.
 
 Approved by the user on 2026-12-01 after `videos/nba_ep1_bulls_1996_v4.mp4`.
 **These rules apply to every future NBA video. Change them only when the user explicitly asks.**
