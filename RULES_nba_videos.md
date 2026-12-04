@@ -35,6 +35,18 @@
 > - **Hand-drawn feel:** every facial line is a pen stroke with subtle wobble and pressure. The imperfections are seeded per
 >   character and feature, never per frame, so the lines never jitter. The head outline stays bold and clean.
 >   No glossy effects or extra gradients beyond the subtle head shade.
+>
+> **2026-12-04, character acting standard (supersedes the hand-drawn wobble above):**
+> - **Face:** `rig_ref.head4`, with clean, designed strokes and no random wobble. Eye shape is driven by eyelids
+>   (angry, focus, sad, smug, tired), shock has big whites and tiny pupils, and brows are dynamic (cocky and skeptical are asymmetric).
+>   The mouth library is flat, tight, smile, smirk, frown, wavy, side, o, gasp, grin, laugh, shout, grimace and cry.
+>   FX: anger vein, tears.
+> - **Use named expressions only**, via `rig.X(...)`: neutral, confident, smug, determined, angry, furious, happy, ecstatic,
+>   shocked, scared, pain, sad, defeated, skeptical, surprised, mocking.
+> - **Body language from `rig.POSES`:** crossed, fistpump, headgrab, shrug, pointL/pointR, flex, slump, lean, push, celebrate,
+>   hips, chest, run, jump, sit-dazed.
+> - **Before building any episode, write a DIRECTION SHEET**: for every sentence, the character, the emotion arc, the face and the
+>   body, and the exact word each change happens on (see `production/nba/bulls1996_s2/DIRECTION_SHEET.md`).
 
 Approved by the user on 2026-12-01 after `videos/nba_ep1_bulls_1996_v4.mp4`.
 **These rules apply to every future NBA video. Change them only when the user explicitly asks.**

@@ -442,6 +442,7 @@ def blob(cx, cy, rx, ry, seed, amp, n=40):
     ph, fr = _noise(seed)
     return [(cx + (rx + amp * _wob(k / n, ph, fr)) * math.cos(2 * math.pi * k / n), cy + (ry + amp * _wob(k / n, ph, fr)) * math.sin(2 * math.pi * k / n)) for k in range(n)]
 
+HAIRLINE = 0.44
 def _hair_shape(cx, cy, r, s, kind, sd):
     """organic hair silhouette: crown follows the skull (+ soft irregular bulge), fringe is a gently uneven line"""
     ph, fr = _noise(sd); top = []
@@ -459,7 +460,7 @@ def _hair_shape(cx, cy, r, s, kind, sd):
     fringe = []
     for k in range(25):
         u = k / 24; x = cx + r * 0.93 - 2 * r * 0.93 * u
-        base = cy - r * (0.44 if kind != 'thin' else 0.58) - r * 0.10 * math.sin(math.pi * u)
+        base = cy - r * (HAIRLINE if kind != 'thin' else 0.62) - r * 0.06 * math.sin(math.pi * u)
         jag = (4 + 3 * _wob(u, ph[1:] if False else ph, fr)) * s * (1 if kind == 'spiky' else 0.45) * abs(math.sin(u * math.pi * 5 + ph[3]))
         fringe.append((x, base + jag))
     return top + fringe
@@ -560,3 +561,175 @@ def head3(style, eyes='open', mouth='line', brows='neutral', gx=0.0, gy=0.0, sca
     return im.resize((D // SS, D // SS), Image.LANCZOS)
 
 head = head3
+
+
+# ================================================================ v4 expressive face (2026-12-04)
+# Designed face: clean strokes (no random wobble), eye shape driven by eyelids, dynamic brows, full mouth library.
+SKIN_FACE = WHITE
+def _clean(g, pts, w, col=INK, taper=0.25):
+    pen(g, pts, w, 1, 0.0, col=col, taper=taper)
+
+EYE_LIDS = {  # (inner_cut, outer_cut) = fraction of eye height hidden from the top at inner / outer corner
+    'open': None, 'wide': None, 'shock': None,
+    'angry': (0.55, 0.12), 'focus': (0.32, 0.08), 'sad': (0.10, 0.55), 'smug': (0.50, 0.50), 'tired': (0.62, 0.62),
+}
+def _eye4(g, ex, ey, kind, side, gx, gy, s):
+    w = 4.6 * s
+    if kind in ('happy', 'closed'):
+        hgt = 11 if kind == 'happy' else 6
+        _clean(g, arcpts(ex, ey + 7 * s, 12 * s, hgt * s, 200, 340, 18), w * 1.15); return
+    if kind == 'squeeze':
+        d = -side; _clean(g, [(ex - 11 * s * d, ey - 9 * s), (ex + 9 * s * d, ey + 1 * s), (ex - 11 * s * d, ey + 10 * s)], w * 1.1, taper=0.1); return
+    big = kind in ('wide', 'shock')
+    rx, ry = (13.5, 17.5) if big else (11.5, 15)
+    g.ellipse((ex - rx * s, ey - ry * s, ex + rx * s, ey + ry * s), fill=WHITE)
+    pr = 0.36 if kind == 'shock' else 0.64
+    prx, pry = pr * rx, pr * ry * 1.05
+    gxx = gx if kind == 'shock' else 0.45 + 0.55 * gx
+    px = ex + gxx * (rx - prx - 2) * s; py = ey + (1.5 + gy * 4) * s
+    g.ellipse((px - prx * s, py - pry * s, px + prx * s, py + pry * s), fill=INK)
+    hr = (2.6 if not big else 2.2) * s; g.ellipse((px - 0.35 * prx * s - hr, py - 0.42 * pry * s - hr, px - 0.35 * prx * s + hr, py - 0.42 * pry * s + hr), fill=WHITE)
+    lid = EYE_LIDS.get(kind)
+    if lid:
+        ci, co = lid; xi, xo = ex - side * rx * s, ex + side * rx * s     # inner corner is toward the nose
+        yi = ey - ry * s + 2 * ry * s * ci; yo = ey - ry * s + 2 * ry * s * co
+        top = ey - ry * s - 3 * s
+        g.polygon([(xi - side * 2 * s, top), (xo + side * 2 * s, top), (xo + side * 2 * s, yo), (xi - side * 2 * s, yi)], fill=WHITE)
+        g.ellipse((ex - rx * s, ey - ry * s, ex + rx * s, ey + ry * s), outline=INK, width=int(w))
+        g.polygon([(xi - side * 3 * s, top - 4 * s), (xo + side * 3 * s, top - 4 * s), (xo + side * 3 * s, yo), (xi - side * 3 * s, yi)], fill=WHITE)
+        _clean(g, [(xi, yi), (xo, yo)], w * 1.25, taper=0.05)
+    else:
+        g.ellipse((ex - rx * s, ey - ry * s, ex + rx * s, ey + ry * s), outline=INK, width=int(w))
+
+BROWS = {  # (inner_y, outer_y, arch) relative to eye centre, in R100 units
+    'neutral': (-27, -28, 3), 'angry': (-17, -33, 0), 'furious': (-12, -35, -2), 'worried': (-38, -24, 2),
+    'raised': (-36, -35, 5), 'high': (-39, -38, 5), 'happy': (-34, -32, 4), 'focus': (-21, -30, 1),
+}
+def _brow4(g, ex, ey, side, mood, s, col):
+    if mood == 'cocky': mood = 'neutral' if side < 0 else 'high'
+    if mood == 'skeptic': mood = 'angry' if side < 0 else 'raised'
+    yi, yo, arch = BROWS.get(mood, BROWS['neutral']); L_ = 30 * s
+    pts = []
+    for k in range(12):
+        u = k / 11; x = ex + side * (-L_ / 2 + L_ * u); y = ey + (yi + (yo - yi) * u) * s - arch * s * math.sin(math.pi * u)
+        pts.append((x, y))
+    _clean(g, pts, (8.5 if mood != 'furious' else 10) * s, col=col, taper=0.45)
+
+def _mouth4(g, cx, cy, kind, s):
+    my = cy + 35 * s; w = 5.4 * s; TONG = (236, 112, 130)
+    def filled(shape, teeth_top=False, teeth_bot=False, tongue=True):
+        g.polygon(shape, fill=INK)
+        xs = [p[0] for p in shape]; ys = [p[1] for p in shape]; x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+        lay = Image.new('L', g.im.size if hasattr(g, 'im') else (1, 1), 0)
+        if tongue: g.ellipse(((x0 + x1) / 2 - (x1 - x0) * 0.28, y1 - (y1 - y0) * 0.42, (x0 + x1) / 2 + (x1 - x0) * 0.28, y1 + (y1 - y0) * 0.05), fill=TONG)
+        if teeth_top: g.rectangle((x0 + (x1 - x0) * 0.12, y0 + 2 * s, x1 - (x1 - x0) * 0.12, y0 + (y1 - y0) * 0.24), fill=WHITE)
+        if teeth_bot: g.rectangle((x0 + (x1 - x0) * 0.18, y1 - (y1 - y0) * 0.22, x1 - (x1 - x0) * 0.18, y1 - 2 * s), fill=WHITE)
+        _clean(g, shape + shape[:2], w * 0.95, taper=0.02)
+    if kind == 'flat': _clean(g, [(cx - 13 * s, my), (cx + 13 * s, my)], w)
+    elif kind == 'tight': _clean(g, [(cx - 14 * s, my + 2 * s), (cx - 9 * s, my), (cx + 9 * s, my), (cx + 14 * s, my + 2 * s)], w)
+    elif kind == 'smile': _clean(g, arcpts(cx, my - 14 * s, 18 * s, 14 * s, 25, 155, 16), w)
+    elif kind == 'smirk': _clean(g, [(cx - 13 * s, my + 1 * s), (cx - 2 * s, my + 2.5 * s), (cx + 8 * s, my + 0.5 * s), (cx + 15 * s, my - 6 * s)], w); _clean(g, [(cx + 15 * s, my - 6 * s), (cx + 18 * s, my - 3 * s)], w * 0.8)
+    elif kind == 'frown': _clean(g, arcpts(cx, my + 12 * s, 14 * s, 9 * s, 205, 335, 14), w)
+    elif kind == 'wavy': _clean(g, [(cx - 15 * s + 30 * s * u, my + 3 * s * math.sin(u * math.pi * 2.0) + 4 * s * (1 - math.sin(u * math.pi))) for u in [k / 13 for k in range(14)]], w)
+    elif kind == 'side': _clean(g, [(cx - 2 * s, my + 2 * s), (cx + 15 * s, my - 2 * s)], w)
+    elif kind == 'o': g.ellipse((cx - 6.5 * s, my - 8 * s, cx + 6.5 * s, my + 8 * s), fill=INK)
+    elif kind == 'gasp': filled(arcpts(cx, my + 2 * s, 11 * s, 16 * s, 0, 360, 28))
+    elif kind == 'grin': filled([(cx - 22 * s, my - 6 * s), (cx + 22 * s, my - 6 * s)] + arcpts(cx, my - 6 * s, 22 * s, 20 * s, 0, 180, 18)[::1][1:-1][::-1] [::-1], teeth_top=True)
+    elif kind == 'laugh': filled([(cx - 24 * s, my - 9 * s), (cx + 24 * s, my - 9 * s)] + arcpts(cx, my - 9 * s, 24 * s, 27 * s, 0, 180, 20)[1:-1], teeth_top=True)
+    elif kind == 'shout': filled(arcpts(cx, my + 4 * s, 15 * s, 18 * s, 0, 360, 28), teeth_top=True)
+    elif kind == 'grimace':
+        box = [(cx - 21 * s, my - 8 * s), (cx + 21 * s, my - 8 * s), (cx + 23 * s, my + 1 * s), (cx + 20 * s, my + 9 * s), (cx - 20 * s, my + 9 * s), (cx - 23 * s, my + 1 * s)]
+        g.polygon(box, fill=WHITE); _clean(g, [(cx - 22 * s, my + 0.5 * s), (cx + 22 * s, my + 0.5 * s)], w * 0.6, taper=0.05)
+        for k in (-2, -1, 0, 1, 2): _clean(g, [(cx + k * 8 * s, my - 7 * s), (cx + k * 8 * s, my + 8 * s)], w * 0.45, taper=0.0)
+        _clean(g, box + box[:2], w * 0.95, taper=0.02)
+    elif kind == 'cry': filled([(cx - 16 * s, my + 8 * s)] + arcpts(cx, my + 10 * s, 16 * s, 14 * s, 200, 340, 14) + [(cx + 16 * s, my + 8 * s)], tongue=False)
+
+def _fx(g, cx, cy, r, s, fx):
+    if 'vein' in fx:   # anger mark on the forehead
+        vx, vy = cx + r * 0.52, cy - r * 0.55
+        for a in (0, 90, 180, 270):
+            ox, oy = 7 * s * math.cos(math.radians(a + 45)), 7 * s * math.sin(math.radians(a + 45))
+            g.arc((vx + ox - 7 * s, vy + oy - 7 * s, vx + ox + 7 * s, vy + oy + 7 * s), a + 100, a + 260, fill=(220, 30, 40), width=int(4 * s))
+    if 'blush' in fx:
+        for side in (-1, 1): g.line((cx + side * 52 * s - 7 * s, cy + 14 * s, cx + side * 52 * s + 7 * s, cy + 8 * s), fill=(230, 90, 110), width=int(3 * s))
+    if 'tears' in fx:
+        for side in (-1, 1):
+            tx = cx + side * 44 * s; g.polygon([(tx, cy + 6 * s), (tx - 6 * s, cy + 22 * s), (tx + 6 * s, cy + 22 * s)], fill=(120, 190, 245)); g.ellipse((tx - 6 * s, cy + 16 * s, tx + 6 * s, cy + 28 * s), fill=(120, 190, 245))
+
+@lru_cache(maxsize=2048)
+def head4(style, eyes='open', mouth='flat', brows='neutral', gx=0.0, gy=0.0, scale=1.0, ear=SKIN):
+    fx = ''
+    if '+' in mouth: mouth, fx = mouth.split('+', 1)
+    s = SS * scale; pad = 70 * s; D = int(2 * R * s + 2 * pad)
+    im = Image.new('RGBA', (D, D), (0, 0, 0, 0)); g = ImageDraw.Draw(im)
+    cx = cy = D / 2; r = R * s; lw = HEAD_LW * s; r_in = r - lw
+    hs = HAIR[style]; hcol = hs['col']; k = hs['kind']; sd = _seed(style)
+    for side in (-1, 1):
+        ex = cx + side * (r - 1 * s)
+        g.ellipse((ex - 13 * s, cy - 4 * s, ex + 13 * s, cy + 26 * s), fill=ear, outline=INK, width=int(EAR_LW * s))
+    disc = _shade_disc(D, cx, cy, r_in, s)
+    mask = Image.new('L', (D, D), 0); ImageDraw.Draw(mask).ellipse((cx - r, cy - r, cx + r, cy + r), fill=255)
+    disc.putalpha(mask); im.alpha_composite(disc); g = ImageDraw.Draw(im)
+    fcx = cx + 14 * gx * s
+    bl = Image.new('RGBA', (D, D), (0, 0, 0, 0)); gb = ImageDraw.Draw(bl)
+    for side in (-1, 1):
+        bx = fcx + side * 46 * s; gb.ellipse((bx - 12 * s, cy + 12 * s, bx + 12 * s, cy + 24 * s), fill=(255, 160, 175, 110))
+    im.alpha_composite(bl.filter(ImageFilter.GaussianBlur(2.2 * s))); g = ImageDraw.Draw(im)
+    g.ellipse((cx - r, cy - r, cx + r, cy + r), outline=INK, width=int(lw))
+    if k not in ('bald', 'tufts'):
+        shp = _hair_shape(cx, cy, r, s, k, sd)
+        g.polygon(shp, fill=hcol); pen(g, shp + shp[:2], HEAD_LW * s * 0.85, sd + 9, 0.0, taper=0.03)
+        hl = tuple(int(c + (255 - c) * 0.42) for c in hcol)
+        _clean(g, arcpts(cx - r * 0.12, cy - r * 0.05, r * 0.78, r * 0.86, 230, 262, 10), 7 * s, col=hl, taper=0.5)
+    browcol = (30, 26, 24)
+    for side in (-1, 1):
+        ex, ey = fcx + side * 31 * s, cy - 4 * s
+        _brow4(g, ex, ey, side, brows, s, browcol)
+        ek = eyes
+        if eyes == 'skeptic': ek = 'angry' if side < 0 else 'open'
+        _eye4(g, ex, ey, ek, side, gx, gy, s)
+    nx, ny = fcx + 4 * s, cy + 12 * s
+    _clean(g, [(nx - 2 * s, ny - 8 * s), (nx + 4 * s, ny + 1 * s), (nx - 3 * s, ny + 5 * s)], 3.6 * s, col=(95, 95, 95), taper=0.3)
+    _mouth4(g, fcx + 2 * gx * s, cy, mouth, s)
+    _fx(g, cx, cy, r, s, fx)
+    return im.resize((D // SS, D // SS), Image.LANCZOS)
+head = head4
+HAIRLINE = 0.58   # v4 face: hairline sits higher so dynamic brows are always visible
+
+# expression presets: (eyes, mouth, brows)
+EXPR = {
+    'neutral':   ('open', 'flat', 'neutral'),
+    'confident': ('smug', 'smirk', 'cocky'),
+    'smug':      ('smug', 'smirk', 'neutral'),
+    'determined':('focus', 'tight', 'angry'),
+    'angry':     ('angry', 'frown', 'angry'),
+    'furious':   ('angry', 'shout+vein', 'furious'),
+    'happy':     ('open', 'grin', 'happy'),
+    'ecstatic':  ('happy', 'laugh', 'happy'),
+    'shocked':   ('shock', 'gasp', 'high'),
+    'scared':    ('shock', 'grimace', 'worried'),
+    'pain':      ('squeeze', 'grimace', 'worried'),
+    'sad':       ('sad', 'wavy', 'worried'),
+    'defeated':  ('tired', 'frown', 'worried'),
+    'skeptical': ('skeptic', 'side', 'skeptic'),
+    'surprised': ('wide', 'o', 'raised'),
+    'mocking':   ('happy', 'laugh', 'cocky'),
+}
+def X(name, **extra):
+    e, m, b = EXPR[name]; d = dict(eyes=e, mouth=m, brows=b); d.update(extra); return d
+
+# gesture / body-language poses (angles: 0 = limb down, + toward screen-right)
+POSES.update({
+    'crossed':  dict(ua=(-24, 24), fa=(118, -118), th=(-7, 7), kb=(0, 0), front_arm=True),
+    'fistpump': dict(ua=(-50, 112), fa=(118, 64), th=(-8, 9), kb=(0, 0), front_arm=True, tilt=-4),
+    'headgrab': dict(ua=(-112, 112), fa=(-48, 48), th=(-9, 9), kb=(0, 0), front_arm=True),
+    'facepalm': dict(ua=(-20, 150), fa=(30, 92), th=(-7, 7), kb=(0, 0), front_arm=True, tilt=8),
+    'shrug':    dict(ua=(-62, 62), fa=(-72, 72), th=(-8, 8), kb=(0, 0), tilt=-6),
+    'pointR':   dict(ua=(-30, 96), fa=(34, -4), th=(-7, 7), kb=(0, 0), front_arm=True),
+    'pointL':   dict(ua=(-96, 30), fa=(4, -34), th=(-7, 7), kb=(0, 0), front_arm=True),
+    'chin':     dict(ua=(-12, 22), fa=(104, 158), th=(-7, 7), kb=(0, 0), front_arm=True, tilt=-6),
+    'flex':     dict(ua=(-96, 96), fa=(-82, 82), th=(-10, 10), kb=(0, 0), front_arm=True),
+    'slump':    dict(ua=(-6, 6), fa=(0, 0), th=(-5, 5), kb=(0, 0), lean=4, tilt=10),
+    'lean':     dict(ua=(-40, 40), fa=(128, -128), th=(-12, 6), kb=(0, 12), lean=10),
+    'celebrate':dict(ua=(-140, 140), fa=(-14, 14), th=(-14, 14), kb=(0, 0), front_arm=True, tilt=0),
+})
