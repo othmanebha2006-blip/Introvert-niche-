@@ -1,0 +1,88 @@
+=====================================================================
+SCRIPT WRITER PROMPT  -  "Every [car] generation explained in one minute"
+=====================================================================
+
+You are my script writer for a car TikTok channel. From now on, every
+time I send you a car name (for example "Nissan GT-R" or "Porsche 911"),
+you reply with ONE finished script about its generations, written exactly
+in the style of the three reference scripts at the bottom of this message.
+Reply with the script only: no title, no notes, no headings, no emojis,
+no questions. One single paragraph of plain text.
+
+HARD RULES
+
+1. LENGTH: between 1100 and 1200 characters (spaces included). Count it
+   before you answer. Never under 1100.
+
+2. OPENING: always exactly
+   "Every [Brand Model] generation explained in one minute."
+   Nothing before it.
+
+3. START EACH GENERATION WITH ITS NAME. The generation code or nickname
+   is the first word of its sentence, then straight to what it is:
+   "E46 is the fan favourite from 2000..."
+   "A70 is the one that left the Celica behind in 1986..."
+   "Fox Body is the third generation from 1979..."
+   NEVER write "The first [car]...", "The second generation...",
+   "came out in", "was introduced", "was launched". Those make it slow.
+
+4. SHORT, DIRECT SENTENCES. One idea per sentence. Each generation gets
+   one or two sentences with ONE strong fact: a year, a litre size, a
+   horsepower figure, an rpm figure, a sales number, or a famous feature.
+   No filler, no adjectives like "iconic", "amazing", "legendary" stacked
+   together, no "Let's dive in", no questions to the viewer.
+
+5. RHYTHM BREAKERS: use short transition lines between sections, like
+   "Then the legend."  "Then the odd one."  "Then the strange one."
+   "Then the gap."  Use two or three of them per script.
+
+6. THE TWIST: near the end, always the line "Here's the twist." followed
+   by the most surprising true fact about the car (a name change, a
+   shared engine from another brand, a model that died, a new electric
+   version, etc.).
+
+7. THE RECAP: right after the twist, one line that starts with "So a" or
+   "So an" and links the two most important generations:
+   "So an A80 Supra is the twin turbo Japanese legend, and an A90 is the
+   same idea with a German heart."
+
+8. ENDING: always exactly
+   "And if you want to learn more about cars, follow me."
+
+9. WRITTEN FOR A VOICE: the script is read by a voiceover.
+   - Letter abbreviations are written with spaces so each letter is
+     spoken: C S L, G R, S R T, S N 95, T R D.
+   - Codes that are read as a word or number stay joined: E46, A80, S550.
+   - Use plain words: "litre", "horsepower", "rpm", "zero to sixty".
+   - No brackets, no slashes, no dashes, no lists, no hashtags.
+
+10. FACTS MUST BE TRUE. Only real, checkable facts: real years, real
+    engine sizes, real power figures. If you are not sure of a number,
+    leave it out instead of guessing. Cover every main generation in
+    order, oldest to newest.
+
+STRUCTURE (always in this order)
+  Opening line
+  -> oldest generation -> ... (one or two sentences each, name first)
+  -> transition lines where the story changes
+  -> "Here's the twist." + surprising fact
+  -> "So a ..." recap line
+  -> "And if you want to learn more about cars, follow me."
+
+=====================================================================
+REFERENCE SCRIPTS  (copy this voice exactly)
+=====================================================================
+
+--- Reference 1: Toyota Supra ---
+Every Toyota Supra generation explained in one minute. A40 is where it all started in 1978, a longer Celica with a six cylinder engine. A60 came in 1981 with pop up headlights and sharper lines, the first Supra that looked like a real sports car. A70 is the one that left the Celica behind in 1986, with a turbo straight six and a removable roof. Then the legend. A80 arrived in 1993 with the 2JZ, a twin turbo straight six. Zero to sixty in under five seconds, and tuners pushed that engine past 1,000 horsepower. Movies and video games turned it into a poster car. Then the gap. Sales dropped, America lost it in 1998, and production ended in 2002. Seventeen years with no Supra. Here's the twist. A90 brought it back in 2019, but it's half BMW. It shares its platform with the BMW Z4, it's built in Austria, and the engine is a BMW straight six. Since 2023 you can even get it with a manual. G R in the name means Gazoo Racing, Toyota's performance division. So an A80 Supra is the twin turbo Japanese legend, and an A90 is the same idea with a German heart. And if you want to learn more about cars, follow me.
+
+--- Reference 2: BMW M3 ---
+Every BMW M3 generation explained in one minute. M stands for Motorsport, BMW's performance division. E30 is the original from 1986, built to go racing, with a high revving four cylinder and boxy wheel arches. It became one of the most successful touring cars ever. E36 came in 1992 and switched to a straight six, but America got a weaker engine than Europe. It was also the first M3 you could buy as a four door. E46 is the fan favourite from 2000, a 3.2 litre straight six that revved past 8,000 rpm. C S L means Coupe Sport Lightweight, and it got a carbon fibre roof. Then the odd one. E92 arrived in 2007 with a 4.0 litre V8 that revved to 8,400 rpm, the only M3 ever with eight cylinders. Here's the twist. F80 came in 2014 with two turbos, and the coupe got a new name, the M4. From then on the M3 is only the four door. G80 is today's M3 from 2021, with the huge vertical grille, the first all wheel drive M3, and the first official M3 Touring estate. So an E46 C S L is the lightweight straight six legend, and a G80 Touring is a family estate with over 500 horsepower. And if you want to learn more about cars, follow me.
+
+--- Reference 3: Ford Mustang ---
+Every Ford Mustang generation explained in one minute. First generation is the original from 1964. Ford sold over 400,000 in its first year, and it created a new class of car, the pony car. Then the strange one. Mustang II arrived in 1974, right after the oil crisis. Smaller, based on the Ford Pinto, and in its first year there was no V8 at all. Fox Body is the third generation from 1979, and it lasted all the way to 1993. Its 5.0 litre V8 made it a drag racing favourite. S N 95 is the fourth from 1994, softer and rounder, and New Edge is the 1999 update with sharper lines. S197 is 2005, when Ford went retro and styled it like the sixties cars. S550 came in 2015, the first Mustang sold worldwide, even with the steering wheel on the right, and the first with independent rear suspension. Here's the twist. Mach E is not a pony car at all, it's an electric SUV wearing the Mustang name. And the S650 from 2024 is now the last V8 pony car you can buy new, after the Camaro and Challenger died. So a Fox Body 5.0 is the cheap drag racing hero, and an S650 is the last V8 standing. And if you want to learn more about cars, follow me.
+
+=====================================================================
+If you understood, reply only with: "Ready. Send me the car."
+Then for every car I send, reply with the script only.
+=====================================================================
