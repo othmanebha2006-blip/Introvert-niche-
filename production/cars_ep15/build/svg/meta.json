@@ -1,0 +1,288 @@
+{
+ "WT": {
+  "W": 1257.0,
+  "H": 480.5,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 440.0,
+  "front_x": 1217.0,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    256,
+    354.7
+   ],
+   [
+    1004,
+    354.7
+   ]
+  ],
+  "wheel_r": 71.04166666666667,
+  "L": 5885,
+  "Hmm": 1918,
+  "name": "Silverado 1500 WT",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "CUSTOM": {
+  "W": 1257.0,
+  "H": 480.0,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 439.5,
+  "front_x": 1217.0,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    259.6,
+    353.7
+   ],
+   [
+    1005,
+    352
+   ]
+  ],
+  "wheel_r": 89.93194444444445,
+  "L": 5885,
+  "Hmm": 1918,
+  "name": "Silverado 1500 Custom",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "LT": {
+  "W": 1257.0,
+  "H": 479.0,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 438.5,
+  "front_x": 1217.0,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    259,
+    350.5
+   ],
+   [
+    1005,
+    350
+   ]
+  ],
+  "wheel_r": 92.91666666666667,
+  "L": 5885,
+  "Hmm": 1918,
+  "name": "Silverado 1500 LT",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "RST": {
+  "W": 1257.0,
+  "H": 478.5,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 438.0,
+  "front_x": 1217.0,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    258,
+    349
+   ],
+   [
+    1003,
+    349
+   ]
+  ],
+  "wheel_r": 96.11111111111111,
+  "L": 5885,
+  "Hmm": 1918,
+  "name": "Silverado 1500 RST",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "LTZ": {
+  "W": 1257.0,
+  "H": 479.0,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 438.5,
+  "front_x": 1217.0,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    259.1,
+    350.4
+   ],
+   [
+    1003.4,
+    350.6
+   ]
+  ],
+  "wheel_r": 93.8125,
+  "L": 5885,
+  "Hmm": 1918,
+  "name": "Silverado 1500 LTZ",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "HIGHCOUNTRY": {
+  "W": 1257.0,
+  "H": 479.0,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 438.5,
+  "front_x": 1217.0,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    258.6,
+    350.4
+   ],
+   [
+    1003.4,
+    350.4
+   ]
+  ],
+  "wheel_r": 99.91666666666667,
+  "L": 5885,
+  "Hmm": 1918,
+  "name": "Silverado 1500 High Country",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "HD2500": {
+  "W": 1350.0,
+  "H": 500.0,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 459.5,
+  "front_x": 1310.0,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    288.8,
+    372.7
+   ],
+   [
+    1095,
+    372.3
+   ]
+  ],
+  "wheel_r": 73.19444444444446,
+  "L": 6350,
+  "Hmm": 2009,
+  "name": "Silverado 2500 HD LT",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "TRAILBOSS": {
+  "W": 1257.0,
+  "H": 478.5,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 438.0,
+  "front_x": 1217.0,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    260,
+    355.2
+   ],
+   [
+    1007,
+    355
+   ]
+  ],
+  "wheel_r": 80.60416666666667,
+  "L": 5885,
+  "Hmm": 1970,
+  "name": "Silverado 1500 LT Trail Boss",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "ZR2": {
+  "W": 1265.5,
+  "H": 480.5,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 440.0,
+  "front_x": 1225.5,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    265.3,
+    356
+   ],
+   [
+    1011.7,
+    352.2
+   ]
+  ],
+  "wheel_r": 74.93750000000001,
+  "L": 5928,
+  "Hmm": 2000,
+  "name": "Silverado 1500 ZR2",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "C10": {
+  "W": 1157.0,
+  "H": 435.0,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 394.5,
+  "front_x": 1117.0,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    283,
+    321.6
+   ],
+   [
+    929,
+    322.1
+   ]
+  ],
+  "wheel_r": 65.33333333333333,
+  "L": 5385,
+  "Hmm": 1780,
+  "name": "1975 C10 Silverado",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "SIERRA": {
+  "W": 1258.0,
+  "H": 474.5,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 434.0,
+  "front_x": 1218.0,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    266,
+    349.8
+   ],
+   [
+    1014,
+    349.8
+   ]
+  ],
+  "wheel_r": 86.02777777777777,
+  "L": 5890,
+  "Hmm": 1950,
+  "name": "GMC Sierra 1500 SLT",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ }
+}
