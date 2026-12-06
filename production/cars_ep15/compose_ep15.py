@@ -39,10 +39,10 @@ def rear_aligned(key, t0, y, sc, rear=150):
 
 
 # ======================================================================= HOOK (rules 4a)
-HOOK_W = 480
-HOOK_TOP = 420
-HOOK_ZOOM = 0.35
-HOOK_ZOOM_ANCHOR = (540, 920)
+HOOK_W = 640
+HOOK_TOP = 330
+HOOK_ZOOM = 0.3
+HOOK_ZOOM_ANCHOR = (540, 960)
 HOOK_BADGES = [  # label, colours, origin on the tailgate (source px), row  -- Chevy bowtie + plate kept (user rule, 2 Dec 2026)
     ('CHEVY', ((240, 190, 60), (190, 140, 20)), (598, 568), 0),
     ('SILVERADO', ((70, 74, 82), (30, 32, 36)), (305, 728), 1),
@@ -330,7 +330,7 @@ def hook(L, t):
         total = sum(keys[i].width for i in idx) + 14 * (len(idx) - 1)
         x = W / 2 - total / 2
         for i in idx:
-            target[i] = (x + keys[i].width / 2, 96 + r * 80)
+            target[i] = (x + keys[i].width / 2, 70 + r * 76)
             x += keys[i].width + 14
     fade = 1 - clamp01((t - t_out) / 0.35)
     for i, ((lbl, (tp, bt), org, r), kk) in enumerate(zip(HOOK_BADGES, keys)):
