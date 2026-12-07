@@ -700,16 +700,16 @@ def cheat_sheet(fr, tr):
     d.rounded_rectangle((4, 4, 944, 744), radius=36, fill=(255, 255, 255), outline=INK, width=6)
     d.rounded_rectangle((4, 4, 944, 104), radius=36, fill=(30, 30, 30))
     d.rectangle((4, 70, 944, 104), fill=(30, 30, 30))
-    d.text((474, 56), 'SILVERADO NAMES · CHEAT SHEET', font=font(FONT_MONO, 38), fill=YEL, anchor='mm')
+    d.text((474, 56), 'GMC NAMES · CHEAT SHEET', font=font(FONT_MONO, 38), fill=YEL, anchor='mm')
     rows = [
-        (['1500'], 'dark', 'EVERYDAY HALF TON'),
-        (['2500 HD', '3500 HD'], 'red', 'HEAVY DUTY'),
-        (['WT'], 'dark', 'WORK TRUCK'),
-        (['LT', 'RST'], 'blue', 'MID LEVEL · SPORTY'),
-        (['HIGH COUNTRY'], 'gold', 'TOP LUXURY'),
-        (['TRAIL BOSS', 'ZR2'], 'green', 'OFF ROAD'),
-        (['Z71'], 'orange', 'OPTION CODE'),
-        (['DURAMAX'], 'red', 'DIESEL'),
+        (['CANYON'], 'blue', 'MIDSIZE PICKUP'),
+        (['SIERRA 1500'], 'dark', 'FULL SIZE'),
+        (['SIERRA HD'], 'red', 'HEAVY DUTY'),
+        (['TERRAIN', 'ACADIA', 'YUKON'], 'orange', 'SMALL TO BIG'),
+        (['PRO'], 'dark', 'WORK TRUCK'),
+        (['ELEVATION'], 'blue', 'SPORTY EVERYDAY'),
+        (['AT4', 'AT4X'], 'green', 'OFF ROAD'),
+        (['DENALI ULTIMATE'], 'gold', 'TOP LUXURY'),
     ]
     y = 152
     for keys, st, lab in rows:
