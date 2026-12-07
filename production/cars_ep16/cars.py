@@ -10,17 +10,24 @@ PX = 0.2  # px per mm in the SVG (rendered at 2x => 0.4 px/mm)
 
 # Real dimensions (mm) and shape points. d_* are distances from the FRONT bumper.
 CARS = {
- 'WT':          dict(L=5885, H=1918, WB=3745, fo=960, r=395, name='Silverado 1500 WT'),
- 'CUSTOM':      dict(L=5885, H=1918, WB=3745, fo=960, r=420, name='Silverado 1500 Custom'),
- 'LT':          dict(L=5885, H=1918, WB=3745, fo=960, r=420, name='Silverado 1500 LT'),
- 'RST':         dict(L=5885, H=1918, WB=3745, fo=960, r=419, name='Silverado 1500 RST'),
- 'LTZ':         dict(L=5885, H=1918, WB=3745, fo=960, r=420, name='Silverado 1500 LTZ'),
- 'HIGHCOUNTRY': dict(L=5885, H=1918, WB=3745, fo=960, r=419, name='Silverado 1500 High Country'),
- 'HD2500':      dict(L=6350, H=2009, WB=4048, fo=1040, r=414, name='Silverado 2500 HD LT'),
- 'TRAILBOSS':   dict(L=5885, H=1970, WB=3745, fo=960, r=408, name='Silverado 1500 LT Trail Boss'),
- 'ZR2':         dict(L=5928, H=2000, WB=3745, fo=990, r=419, name='Silverado 1500 ZR2'),
- 'C10':         dict(L=5385, H=1780, WB=3340, fo=820, r=355, name='1975 C10 Silverado'),
- 'SIERRA':      dict(L=5890, H=1950, WB=3745, fo=965, r=420, name='GMC Sierra 1500 SLT'),
+ 'GMC_1911':          dict(L=4300, H=2300, WB=2900, fo=500, r=450, name='1911 GMC truck'),
+ 'CANYON':            dict(L=5410, H=1890, WB=3337, fo=900, r=395, name='GMC Canyon'),
+ 'ELEVATION':         dict(L=5890, H=1950, WB=3745, fo=965, r=410, name='Sierra 1500 Elevation'),
+ 'PRO':               dict(L=5890, H=1950, WB=3745, fo=965, r=410, name='Sierra 1500 Pro'),
+ 'SLT':               dict(L=5890, H=1950, WB=3745, fo=965, r=410, name='Sierra 1500 SLT'),
+ 'DENALI':            dict(L=5890, H=1950, WB=3745, fo=965, r=410, name='Sierra 1500 Denali'),
+ 'DENALI_ULTIMATE':   dict(L=5890, H=1950, WB=3745, fo=965, r=410, name='Sierra 1500 Denali Ultimate'),
+ 'AT4':               dict(L=5890, H=2000, WB=3745, fo=965, r=420, name='Sierra 1500 AT4'),
+ 'AT4X':              dict(L=5890, H=2030, WB=3745, fo=965, r=430, name='Sierra 1500 AT4X'),
+ 'SIERRA_HD':         dict(L=6350, H=2020, WB=4048, fo=1040, r=414, name='Sierra 2500 HD'),
+ 'SILVERADO':         dict(L=5885, H=1918, WB=3745, fo=960, r=420, name='Silverado 1500 LT'),
+ 'TERRAIN':           dict(L=4636, H=1735, WB=2779, fo=920, r=365, name='GMC Terrain'),
+ 'ACADIA':            dict(L=5130, H=1820, WB=3070, fo=980, r=380, name='GMC Acadia'),
+ 'YUKON':             dict(L=5334, H=1940, WB=3071, fo=900, r=410, name='GMC Yukon'),
+ 'YUKON_XL':          dict(L=5718, H=1940, WB=3407, fo=900, r=410, name='GMC Yukon XL'),
+ 'YUKON_DENALI_1999': dict(L=5052, H=1880, WB=2832, fo=880, r=380, name='1999 Yukon Denali'),
+ 'NAVIGATOR_1998':    dict(L=5207, H=1984, WB=3023, fo=950, r=380, name='1998 Lincoln Navigator'),
+ 'HUMMER_EV':         dict(L=5507, H=2017, WB=3444, fo=950, r=448, name='GMC Hummer EV'),
 }
 
 

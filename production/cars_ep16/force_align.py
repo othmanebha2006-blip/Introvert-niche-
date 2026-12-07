@@ -2,11 +2,10 @@
 import json, re, wave, sys
 from pocketsphinx import Decoder
 
-REP = {"America's": 'americas', 'S': 's', 'R': 'r', 'T': 't', 'D': 'd', 'W': 'w', 'L': 'l', 'H': 'h', 'Z': 'z', '2': 'two',
-       '1500': 'fifteen hundred', '2500': 'twenty five hundred', '3500': 'thirty five hundred', 'Z71': 'z seventy one',
-       '1975': 'nineteen seventy five', '1999': 'nineteen ninety nine', "Chevy's": 'chevys', 'Duramax': 'dura max',
-       "Here's": "here's", "truck's": 'trucks', 'GMC': 'g m c', 'Silverados': 'silverado s', 'Cheyenne': 'cheyenne', 'roader': 'roder',
-       'Silverado': 'silverado', 'Trail': 'trail', 'Boss': 'boss'}
+REP = {'S': 's', 'L': 'l', 'E': 'e', 'T': 't', 'H': 'h', 'D': 'd', 'X': 'x', 'A': 'a', '4': 'four', 'GMC': 'g m c',
+       '1911': 'nineteen eleven', '1999': 'nineteen ninety nine', '1500': 'fifteen hundred', "Here's": "here's", "it's": "it's",
+       'midsize': 'mid size', 'Acadia': 'a katie a', 'Yukon': 'yukon', 'Denali': 'the nah lee', 'Alaskan': 'alaskan', 'roader': 'roder',
+       'Hummer': 'hummer', 'Chevy': 'chevy', 'Silverado': 'silverado'}
 
 
 def main(wav, script, out):
