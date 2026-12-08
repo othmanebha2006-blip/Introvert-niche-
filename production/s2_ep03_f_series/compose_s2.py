@@ -348,10 +348,10 @@ def hp_seq(top, n=28, plus=''):
 # ======================================================================= Style 2 HOOK
 # Rule (user, 6 Dec 2026): the brand's most popular car slides in from the left on the brand word, then on
 # "generation explained in one minute" it shrinks and every generation appears, row under row, driving.
-HERO = 'DENTSIDE_1973'
+HERO = 'F150_2021'
 GENS = ['BONUS_BUILT_1948', 'F100_1953', 'STYLESIDE_1957', 'DENTSIDE_1973', 'BRICKNOSE_1980', 'F150_1997', 'SUPER_DUTY_1999',
         'F150_2011', 'F150_2015', 'F150_2021', 'LIGHTNING_2022']
-HERO_SC = 0.17
+HERO_SC = 0.155
 GRID_SC = 0.052
 GRID = {k: (190 + 350 * (i % 3), 360 + 140 * (i // 3)) for i, k in enumerate(GENS)}
 
