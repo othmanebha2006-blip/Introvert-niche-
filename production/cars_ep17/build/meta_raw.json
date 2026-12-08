@@ -1,0 +1,236 @@
+{
+ "CIVIC_1972": {
+  "W": 761.0,
+  "H": 363.5,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 323.0,
+  "front_x": 721.0,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    167.0,
+    263.0
+   ],
+   [
+    592.25,
+    264.8216076540434
+   ]
+  ],
+  "wheel_r": 59.089196172978305,
+  "L": 3405,
+  "Hmm": 1325,
+  "name": "1972 Honda Civic",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "LX": {
+  "W": 1014.5,
+  "H": 393.0,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 352.5,
+  "front_x": 974.5,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    239.0,
+    278.0
+   ],
+   [
+    801.5,
+    278.0
+   ]
+  ],
+  "wheel_r": 74.5,
+  "L": 4674,
+  "Hmm": 1415,
+  "name": "Civic LX",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "SPORT": {
+  "W": 1014.5,
+  "H": 393.0,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 352.5,
+  "front_x": 974.5,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    236.5,
+    277.5
+   ],
+   [
+    800.0,
+    277.5
+   ]
+  ],
+  "wheel_r": 75.0,
+  "L": 4674,
+  "Hmm": 1415,
+  "name": "Civic Sport",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "SPORT_HYBRID": {
+  "W": 1014.5,
+  "H": 392.5,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 352.0,
+  "front_x": 974.5,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    236.0,
+    276.5
+   ],
+   [
+    799.5,
+    276.5
+   ]
+  ],
+  "wheel_r": 75.5,
+  "L": 4674,
+  "Hmm": 1415,
+  "name": "Civic Sport Hybrid",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "SPORT_TOURING_HYBRID": {
+  "W": 989.5,
+  "H": 391.0,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 350.5,
+  "front_x": 949.5,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    225.0,
+    274.5
+   ],
+   [
+    781.0,
+    274.0
+   ]
+  ],
+  "wheel_r": 76.25,
+  "L": 4549,
+  "Hmm": 1415,
+  "name": "Civic Sport Touring Hybrid",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "SI": {
+  "W": 1014.5,
+  "H": 395.0,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 354.5,
+  "front_x": 974.5,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    232.5,
+    276.5
+   ],
+   [
+    799.5,
+    276.5
+   ]
+  ],
+  "wheel_r": 78.0,
+  "L": 4674,
+  "Hmm": 1405,
+  "name": "Civic Si",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "TYPE_R": {
+  "W": 999.0,
+  "H": 401.0,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 360.5,
+  "front_x": 959.0,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    226.0,
+    283.0
+   ],
+   [
+    790.0,
+    280.5
+   ]
+  ],
+  "wheel_r": 78.75,
+  "L": 4595,
+  "Hmm": 1405,
+  "name": "Civic Type R",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "TYPE_R_1997": {
+  "W": 916.0,
+  "H": 379.5,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 339.0,
+  "front_x": 876.0,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    176.0,
+    269.5
+   ],
+   [
+    715.0,
+    270.0
+   ]
+  ],
+  "wheel_r": 69.25,
+  "L": 4180,
+  "Hmm": 1360,
+  "name": "1997 Civic Type R",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "F1_1965": {
+  "W": 870.0,
+  "H": 290.0,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 249.5,
+  "front_x": 830.0,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    146.25,
+    181.3
+   ],
+   [
+    631.75,
+    181.3
+   ]
+  ],
+  "wheel_r": 68.2,
+  "L": 3950,
+  "Hmm": 1000,
+  "name": "1965 Honda RA272",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ }
+}
