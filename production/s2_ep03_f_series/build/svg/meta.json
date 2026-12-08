@@ -1,0 +1,366 @@
+{
+ "BONUS_BUILT_1948": {
+  "W": 1030.0,
+  "H": 522.0,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 480.5,
+  "front_x": 990.0,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    213,
+    384
+   ],
+   [
+    761,
+    388
+   ]
+  ],
+  "wheel_r": 50.0,
+  "L": 4750,
+  "Hmm": 1850,
+  "name": "1948 Ford F-1",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "F100_1953": {
+  "W": 1029.5,
+  "H": 513.5,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 473.0,
+  "front_x": 989.5,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    240.3,
+    385.8
+   ],
+   [
+    807.5,
+    385.8
+   ]
+  ],
+  "wheel_r": 79.15831578947369,
+  "L": 4750,
+  "Hmm": 1830,
+  "name": "1953 Ford F-100",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "STYLESIDE_1957": {
+  "W": 1065.5,
+  "H": 479.0,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 438.5,
+  "front_x": 1025.5,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    271.5,
+    353.7
+   ],
+   [
+    846.4,
+    352.5
+   ]
+  ],
+  "wheel_r": 78.58030154974361,
+  "L": 4930,
+  "Hmm": 1750,
+  "name": "1957 Ford F-100 Styleside",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "DENTSIDE_1973": {
+  "W": 1146.0,
+  "H": 473.5,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 433.0,
+  "front_x": 1106.0,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    276.5,
+    351.6
+   ],
+   [
+    935.25,
+    351.6
+   ]
+  ],
+  "wheel_r": 81.4,
+  "L": 5330,
+  "Hmm": 1800,
+  "name": "1973 Ford F-100 Dentside",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "DENTSIDE_BROWN": {
+  "W": 1146.0,
+  "H": 490.5,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 450.0,
+  "front_x": 1106.0,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    276.0,
+    368.6
+   ],
+   [
+    943.25,
+    368.6
+   ]
+  ],
+  "wheel_r": 81.4,
+  "L": 5330,
+  "Hmm": 1800,
+  "name": "Ford Dentside two-tone",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "BRICKNOSE_1980": {
+  "W": 1146.0,
+  "H": 485.5,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 445.0,
+  "front_x": 1106.0,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    273.0,
+    357.5
+   ],
+   [
+    937.0,
+    358.0
+   ]
+  ],
+  "wheel_r": 87.25,
+  "L": 5330,
+  "Hmm": 1800,
+  "name": "1980 Ford F-150 Bricknose",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "F150_1997": {
+  "W": 1136.0,
+  "H": 465.0,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 424.5,
+  "front_x": 1096.0,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    279.0,
+    337.0
+   ],
+   [
+    923.0,
+    335.5
+   ]
+  ],
+  "wheel_r": 88.25,
+  "L": 5280,
+  "Hmm": 1800,
+  "name": "1997 Ford F-150 SuperCab",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "SUPER_DUTY_1999": {
+  "W": 1324.0,
+  "H": 547.0,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 506.5,
+  "front_x": 1284.0,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    293.25,
+    416.3
+   ],
+   [
+    1092.0,
+    416.3
+   ]
+  ],
+  "wheel_r": 90.2,
+  "L": 6220,
+  "Hmm": 2000,
+  "name": "1999 Ford F-250 Super Duty",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "F150_2011": {
+  "W": 1258.0,
+  "H": 515.5,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 475.0,
+  "front_x": 1218.0,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    281.75,
+    376.2
+   ],
+   [
+    1041.1,
+    376.2
+   ]
+  ],
+  "wheel_r": 88.0,
+  "L": 5890,
+  "Hmm": 1930,
+  "name": "2011 Ford F-150 SuperCrew",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "F150_2015": {
+  "W": 1258.0,
+  "H": 520.0,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 479.5,
+  "front_x": 1218.0,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    283.5,
+    373.2
+   ],
+   [
+    1038.25,
+    378.5
+   ]
+  ],
+  "wheel_r": 92.85,
+  "L": 5890,
+  "Hmm": 1960,
+  "name": "2015 Ford F-150 SuperCrew",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "F150_2021": {
+  "W": 1258.0,
+  "H": 533.0,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 492.5,
+  "front_x": 1218.0,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    281.9,
+    390.6
+   ],
+   [
+    1033,
+    390.6
+   ]
+  ],
+  "wheel_r": 90.2,
+  "L": 5890,
+  "Hmm": 1980,
+  "name": "2021 Ford F-150 SuperCrew",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "LIGHTNING_2022": {
+  "W": 1262.0,
+  "H": 531.5,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 491.0,
+  "front_x": 1222.0,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    282.25,
+    387.3
+   ],
+   [
+    1034.5,
+    387.3
+   ]
+  ],
+  "wheel_r": 90.2,
+  "L": 5910,
+  "Hmm": 1990,
+  "name": "2022 Ford F-150 Lightning",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "LIGHTNING_BADGE": {
+  "W": 1262.0,
+  "H": 526.5,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 486.0,
+  "front_x": 1222.0,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    283.5,
+    381.5
+   ],
+   [
+    1033.5,
+    381.5
+   ]
+  ],
+  "wheel_r": 95.5,
+  "L": 5910,
+  "Hmm": 1990,
+  "name": "2022 Ford F-150 Lightning",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ },
+ "LIGHTNING_CUTAWAY": {
+  "W": 1262.0,
+  "H": 532.0,
+  "pad": 40.0,
+  "px_per_mm": 0.2,
+  "ground_y": 491.5,
+  "front_x": 1222.0,
+  "rear_x": 40.0,
+  "wheels": [
+   [
+    271.2,
+    388.8
+   ],
+   [
+    1030.6,
+    388.6
+   ]
+  ],
+  "wheel_r": 37.395833333333336,
+  "L": 5910,
+  "Hmm": 1990,
+  "name": "2022 Ford F-150 Lightning cutaway",
+  "color_name": null,
+  "source": "image",
+  "rim_frac": 0.98
+ }
+}
