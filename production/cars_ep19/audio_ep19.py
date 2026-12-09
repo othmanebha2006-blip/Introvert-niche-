@@ -1,8 +1,8 @@
-"""Ep18 sound design keyed to the Kia names timeline."""
+"""Ep19 sound design keyed to the BMW M timeline."""
 import os, wave, subprocess
 import numpy as np
 import compose as C
-import compose_ep18 as A
+import compose_ep19 as A
 from compose2 import SEGS
 from audio import SR, whoosh, pop, thud, ding, music
 from audio2 import rev, screech, zap
@@ -30,20 +30,18 @@ def main():
         for ts_, _ in s.get('swaps', []):
             add(thud(), ts_, 0.5); add(rev(0.6, 70, 280), ts_, 0.45)
     for i in range(2):
-        add(pop(700 + 140 * i), ph('Kia', 1) + i * 0.22, 0.4)          # hook badges, on the word 'Kia'
-    for p, k in [('Kia', 2), ('rising', 1), ('Asia', 1), ('Ki', 1), ('rise', 1), ('A stands', 1), ('Asia', 2), ('And no', 1), ('K', 1),
-                 ('confused', 1), ('people', 1), ('month', 1), ('googled', 1), ('K', 2), ('car', 1), ('dealers', 1), ('web', 1),
-                 ('what', 1), ('car', 2), ('models', 1), ('K4', 1), ('K5', 1), ('sedans', 1), ('Seltos', 1), ('Sportage', 1), ('small', 1),
-                 ('Sorento', 1), ('midsize', 1), ('Sorrento', 1), ('Italy', 1), ('Telluride', 1), ('three row', 1), ('ski', 1), ('Colorado', 1),
-                 ('Carnival', 1), ('minivan', 1), ('multi', 1), ('E V means', 1), ('electric', 1), ('E V 6', 1), ('E V 9', 1), ('trims', 1),
-                 ('L X', 1), ('base', 1), ('S adds', 1), ('more features', 1), ('E X adds', 1), ('comfort', 1), ('S X is', 1), ('fully', 1),
-                 ('and S X', 1), ('X Line', 1), ('rugged', 1), ('all wheel', 1), ('X Pro adds', 1), ('tires', 1), ('off', 1), ('towing', 1),
-                 ('G T Line', 1), ('looks', 1), ('only', 1), ('while G T', 1), ('actually', 1), ('sporty', 2), ('The Telluride is', 1),
-                 ('built', 1), ('Georgia', 1), ('2020', 1), ('World', 1), ('Year', 1), ('first', 1), ('Korean', 1), ('Super', 1), ('ad', 1),
-                 ('small', 2), ('Georgia', 2), ('So a', 1), ('Telluride', 3), ('X Pro is', 1), ('biggest', 1), ('fully', 2), ('off', 2)]:
+        add(pop(700 + 140 * i), ph('BMW', 1) + i * 0.22, 0.4)          # hook badges
+    for p, k in [('M stands', 1), ('Motorsport', 1), ('racing', 1), ('1972', 1), ('badge', 1), ('M1', 1), ('supercar', 1), ('1978', 1),
+                 ('V12', 1), ('legendary', 1), ('McLaren', 1), ('M plus', 1), ('plus', 1), ('number', 1), ('full', 1), ('The M2', 1), ('small', 1),
+                 ('best', 1), ('The M3', 1), ('saloon', 1), ('the M4', 1), ('coupe', 2), ('convertible', 1), ('Touring', 1), ('estate', 1),
+                 ('The M5', 1), ('plug', 1), ('hybrid', 1), ('The X5', 1), ('X6', 1), ('V8', 1), ('super', 1), ('The M8', 1), ('X3 M and', 1), ('X4', 1),
+                 ('The XM', 1), ('only', 1), ('without', 1), ('Competition', 1), ('more power', 1), ('New M', 1), ('standard', 1), ('C S', 1),
+                 ('lighter', 1), ('faster', 1), ('Performance', 1), ('M 340', 1), ('X3 M50', 1), ('fast', 1), ('not', 1), ('And M Sport', 1), ('trim', 1),
+                 ('The next', 1), ('electric', 1), ('four motors', 1), ('every wheel', 1), ('petrol', 1), ('So an', 1), ('x Drive', 1), ('smallest', 1),
+                 ('four wheel', 1), ('first time', 1)]:
         add(pop(760 + (hash(p) % 5) * 90), ph(p, k), 0.3)
-    add(thud(), ph('N', 1) + 0.1, 0.5); add(thud(), ph('top'), 0.45); add(thud(), ph("Here's"), 0.5)
-    add(rev(0.9, 70, 300), ph('actually'), 0.45); add(rev(0.9, 80, 340), ph('off', 2), 0.4)
+    add(thud(), ph('gone'), 0.5); add(thud(), ph('killing'), 0.45); add(thud(), ph("Here's"), 0.5); add(thud(), ph('most'), 0.4)
+    add(rev(0.9, 70, 300), ph('V12'), 0.45); add(rev(0.9, 80, 340), ph('V8'), 0.45); add(rev(0.9, 80, 340), ph('faster'), 0.4)
     add(ding(), ph('And if you'), 0.4)
     # ---- house sound rule (Nov 2026): continuous bass-heavy bed ~12 dB under the voice, light ducking,
     #      sound effects soft and short so the voice always leads

@@ -1,5 +1,5 @@
-"""Episode 18: "Every Kia name explained in one minute" (Style 1, 60 fps).
-Rear-view badge hook (rules 4a), OLD graph-paper grid background (user test, 8 Dec 2026), no header, character played exactly as supplied.
+"""Episode 19: "Every BMW M car explained in one minute" (Style 1, 60 fps).
+Rear-view badge hook (rules 4a), plain #E6E6E3 background (user, 9 Dec 2026), no header, character played exactly as supplied.
 
 usage: python3 compose_ep6.py [--frames t,t,...]
 """
@@ -19,7 +19,7 @@ from compose_audi import flash, car_of
 HERE = os.path.dirname(os.path.abspath(__file__))
 V.GY = GY = 820
 V.CX = CX = 540
-SC = V.SC = 0.155
+SC = V.SC = 0.17
 BAR_Y = 300
 
 
@@ -42,12 +42,11 @@ HOOK_W = 640
 HOOK_TOP = 330
 HOOK_ZOOM = 0.3
 HOOK_ZOOM_ANCHOR = (540, 960)
-HOOK_BADGES = [  # label, colours, origin on the tailgate (source px), row
-    ('KIA', ((230, 60, 52), (165, 28, 22)), (770, 410), 0),
-    ('SPORTAGE', ((70, 74, 82), (30, 32, 36)), (768, 480), 1),
+HOOK_BADGES = [  # label, colours, origin on the boot (source px), row
+    ('BMW', ((70, 150, 230), (30, 90, 170)), (768, 357), 0),
+    ('M3', ((70, 74, 82), (30, 32, 36)), (1078, 372), 0),
 ]
-TAIL_LIGHTS = [(400, 395), (1140, 395)]
-LOGO_BOX = (680, 380, 862, 442)
+TAIL_LIGHTS = [(330, 430), (1210, 430)]
 
 
 @functools.lru_cache(None)
@@ -120,7 +119,7 @@ def glow(L, x, y, r, a):
 
 
 def T_OUT():
-    return ph('Kia', 2)
+    return ph('M stands')
 
 
 def hook_zoom(t):
@@ -306,7 +305,7 @@ def people(L, t, t0, x, y):
 
 
 def hook(L, t):
-    t_brand = ph('Kia', 1)
+    t_brand = ph('BMW', 1)
     t_out = T_OUT()
     im, bb, k = hook_car()
     z = hook_zoom(min(t, t_out))
@@ -541,149 +540,48 @@ def up_arrow(size=140, col=(60, 190, 90)):
 
 
 @functools.lru_cache(None)
-def kia_logo(w=380):
-    """The real new Kia logo, cut from the user's rear-view image (the one people read as 'KN')."""
-    src = Image.open(os.path.join(HERE, 'cars_src', 'HOOK_REAR.png')).convert('RGB')
-    crop = src.crop(LOGO_BOX)
-    h = int(w * crop.height / crop.width)
-    crop = crop.resize((w, h), Image.LANCZOS)
-    S = 2
-    im = Image.new('RGBA', ((w + 40) * S, (h + 46) * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.rounded_rectangle((8 * S, 14 * S, (w + 32) * S, (h + 42) * S), radius=22 * S, fill=(0, 0, 0, 80))
-    d.rounded_rectangle((4 * S, 4 * S, (w + 32) * S, (h + 32) * S), radius=22 * S, fill=INK)
-    im = im.resize((w + 40, h + 46), Image.LANCZOS)
-    m = Image.new('L', (w, h), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, w - 1, h - 1), radius=14, fill=255)
-    im.paste(crop, (14, 14), m)
-    return im
-
-
-@functools.lru_cache(None)
-def search_bar(text, w=620):
-    h = 96; S = 2
-    im = Image.new('RGBA', ((w + 16) * S, (h + 20) * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.rounded_rectangle((8 * S, 14 * S, (w + 8) * S, (h + 14) * S), radius=h * S // 2, fill=(0, 0, 0, 70))
-    d.rounded_rectangle((4 * S, 4 * S, (w + 4) * S, (h + 4) * S), radius=h * S // 2, fill=WHITE, outline=INK, width=5 * S)
-    cx, cy, r = 58 * S, (h / 2 + 2) * S, 20 * S
-    d.ellipse((cx - r, cy - r - 6 * S, cx + r, cy + r - 6 * S), outline=(80, 84, 90), width=6 * S)
-    d.line((cx + 13 * S, cy + 8 * S, cx + 30 * S, cy + 25 * S), fill=(80, 84, 90), width=7 * S)
-    d.text((104 * S, cy), text, font=font(FONT_BLACK, 50 * S), fill=INK, anchor='lm')
-    return im.resize((w + 16, h + 20), Image.LANCZOS)
-
-
-@functools.lru_cache(None)
-def browser(title, w=600):
-    h = 300; S = 2
-    im = Image.new('RGBA', ((w + 16) * S, (h + 20) * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.rounded_rectangle((8 * S, 14 * S, (w + 8) * S, (h + 14) * S), radius=20 * S, fill=(0, 0, 0, 70))
-    d.rounded_rectangle((4 * S, 4 * S, (w + 4) * S, (h + 4) * S), radius=20 * S, fill=WHITE, outline=INK, width=5 * S)
-    d.rounded_rectangle((4 * S, 4 * S, (w + 4) * S, 62 * S), radius=20 * S, fill=(205, 208, 214), outline=INK, width=5 * S)
-    d.rectangle((9 * S, 40 * S, (w - 1) * S, 60 * S), fill=(205, 208, 214))
-    d.line((4 * S, 62 * S, (w + 4) * S, 62 * S), fill=INK, width=5 * S)
-    for i, c in enumerate([(235, 90, 80), (240, 190, 60), (90, 190, 100)]):
-        d.ellipse(((26 + i * 34) * S, 22 * S, (48 + i * 34) * S, 44 * S), fill=c, outline=INK, width=2 * S)
-    lines, cur = [], ''
-    for wd in title.split():
-        if len(cur) + len(wd) > 12 and cur:
-            lines.append(cur); cur = wd
-        else:
-            cur = (cur + ' ' + wd).strip()
-    if cur:
-        lines.append(cur)
-    for i, ln in enumerate(lines):
-        d.text((40 * S, (96 + i * 70) * S), ln, font=font(FONT_BLACK, 58 * S), fill=INK, anchor='lt')
-    for i in range(3):
-        y = (96 + len(lines) * 70 + 14 + i * 26) * S
-        if y < (h - 10) * S:
-            d.rounded_rectangle((40 * S, y, (w - 60 - i * 90) * S, y + 12 * S), radius=6 * S, fill=(210, 212, 216))
-    return im.resize((w + 16, h + 20), Image.LANCZOS)
-
-
-@functools.lru_cache(None)
-def italy_flag(w=170):
-    h = int(w * 0.66); S = 2
-    im = Image.new('RGBA', ((w + 10) * S, (h + 10) * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    for i, c in enumerate([(0, 146, 70), WHITE, (206, 43, 55)]):
-        d.rectangle(((5 + i * w / 3) * S, 5 * S, (5 + (i + 1) * w / 3) * S, (h + 5) * S), fill=c)
-    d.rectangle((5 * S, 5 * S, (w + 5) * S, (h + 5) * S), outline=INK, width=6 * S)
-    return im.resize((w + 10, h + 10), Image.LANCZOS)
-
-
-@functools.lru_cache(None)
-def korea_flag(w=170):
-    h = int(w * 0.66); S = 3
-    im = Image.new('RGBA', ((w + 10) * S, (h + 10) * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.rectangle((5 * S, 5 * S, (w + 5) * S, (h + 5) * S), fill=WHITE)
-    cx, cy, r = (5 + w / 2) * S, (5 + h / 2) * S, h * 0.25 * S
-    d.pieslice((cx - r, cy - r, cx + r, cy + r), 180, 360, fill=(205, 46, 58))
-    d.pieslice((cx - r, cy - r, cx + r, cy + r), 0, 180, fill=(0, 71, 160))
-    d.ellipse((cx - r, cy - r / 2, cx, cy + r / 2), fill=(205, 46, 58))
-    d.ellipse((cx, cy - r / 2, cx + r, cy + r / 2), fill=(0, 71, 160))
-    for sx, sy in [(-1, -1), (1, 1), (-1, 1), (1, -1)]:
-        bx, by = cx + sx * w * 0.32 * S, cy + sy * h * 0.3 * S
-        for k in range(3):
-            o = (k - 1) * 9 * S
-            d.line((bx - 14 * S + o * sy * sx * 0, by + o - 0, bx + 14 * S, by + o), fill=INK, width=5 * S)
-    d.rectangle((5 * S, 5 * S, (w + 5) * S, (h + 5) * S), outline=INK, width=6 * S)
-    return im.resize((w + 10, h + 10), Image.LANCZOS)
-
-
-@functools.lru_cache(None)
-def ski_mountain(w=190):
-    h = int(w * 0.72); S = 3
-    im = Image.new('RGBA', ((w + 10) * S, (h + 10) * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    P = lambda x, y: ((5 + x * w) * S, (5 + y * h) * S)
-    d.polygon([P(0, 1), P(0.36, 0.22), P(0.62, 0.62), P(0.72, 0.42), P(1, 1)], fill=(120, 140, 170), outline=INK, width=5 * S)
-    d.polygon([P(0.36, 0.22), P(0.47, 0.39), P(0.4, 0.36), P(0.34, 0.42), P(0.27, 0.36)], fill=WHITE)
-    d.polygon([P(0.72, 0.42), P(0.79, 0.55), P(0.73, 0.52), P(0.68, 0.5)], fill=WHITE)
-    for k in range(2):                                   # two skis + poles
-        d.line((P(0.1 + k * 0.06, 0.92)[0], P(0, 0.92)[1], P(0.44 + k * 0.06, 0.74)[0], P(0, 0.74)[1]), fill=(220, 40, 40), width=6 * S)
-    return im.resize((w + 10, h + 10), Image.LANCZOS)
-
-
-@functools.lru_cache(None)
-def dealer_shop(w=200):
-    h = int(w * 0.8); S = 3
-    im = Image.new('RGBA', ((w + 10) * S, (h + 10) * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    P = lambda x, y: ((5 + x * w) * S, (5 + y * h) * S)
-    d.rectangle((*P(0.06, 0.34), *P(0.94, 1)), fill=(235, 236, 240), outline=INK, width=5 * S)
-    d.rectangle((*P(0, 0.06), *P(1, 0.36)), fill=(30, 32, 36), outline=INK, width=5 * S)
-    d.text(P(0.5, 0.21), 'KIA', font=font(FONT_BLACK, int(h * 0.24 * S)), fill=WHITE, anchor='mm')
-    d.rectangle((*P(0.14, 0.48), *P(0.58, 0.88)), fill=(150, 200, 240), outline=INK, width=4 * S)
-    d.rectangle((*P(0.66, 0.5), *P(0.86, 1)), fill=(110, 116, 126), outline=INK, width=4 * S)
-    return im.resize((w + 10, h + 10), Image.LANCZOS)
-
-
-def type_text(full, t, starts):
-    """Reveal the words of `full` as each start time passes."""
-    words = full.split()
-    n = sum(1 for s in starts if t >= s)
-    return ' '.join(words[:n])
+def m_badge(w=300):
+    """BMW M badge: the three Motorsport stripes (light blue, dark blue, red) and a chrome M."""
+    h = int(w * 0.42); S = 3
+    im = Image.new('RGBA', ((w + 20) * S, (h + 26) * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((8 * S, 14 * S, (w + 12) * S, (h + 22) * S), radius=20 * S, fill=(0, 0, 0, 80))
+    d.rounded_rectangle((4 * S, 4 * S, (w + 8) * S, (h + 12) * S), radius=20 * S, fill=WHITE, outline=INK, width=5 * S)
+    sw = w * 0.11
+    for i, c in enumerate([(0, 160, 225), (30, 50, 130), (225, 30, 40)]):
+        x0 = 30 + i * (sw + 6)
+        d.polygon([((x0 + 26) * S, 22 * S), ((x0 + 26 + sw) * S, 22 * S), ((x0 + sw) * S, (h - 6) * S), (x0 * S, (h - 6) * S)], fill=c)
+    d.text(((w * 0.68) * S, (h / 2 + 8) * S), 'M', font=font(FONT_BLACK, int(h * 0.95) * S), fill=(60, 64, 72), anchor='mm',
+           stroke_width=3 * S, stroke_fill=INK)
+    return im.resize((w + 20, h + 26), Image.LANCZOS)
 
 
 def build():
     SEGS.clear()
     SHAKES.clear()
     a = ph
-    seg('SPORTAGE', T_OUT(), a('Now'))
-    seg('K4', a('K4'), a('K5'))
-    seg('K5', a('K5'), a('Seltos'))
-    seg('SELTOS', a('Seltos'), a('Sportage'))
-    seg('SPORTAGE', a('Sportage'), a('Sorento'))
-    seg('SORENTO', a('Sorento'), a('Telluride', 1))
-    seg('TELLURIDE_EX', a('Telluride', 1), a('Carnival'))
-    seg('CARNIVAL', a('Carnival'), a('E V means'))
-    seg('EV6', a('E V means'), a('L X'), swaps=[(a('E V 9'), 'EV9')])
-    seg('TELLURIDE_LX', a('L X'), a('S adds'))
-    seg('TELLURIDE_S', a('S adds'), a('E X adds'))
-    seg('TELLURIDE_EX', a('E X adds'), a('S X is'))
-    seg('TELLURIDE_SX', a('S X is'), a('and S X'))
-    seg('TELLURIDE_SX_PRESTIGE', a('and S X'), a('X Line'))
-    seg('TELLURIDE_X_LINE', a('X Line'), a('X Pro adds'))
-    seg('TELLURIDE_X_PRO', a('X Pro adds'), a('G T Line'))
-    seg('K5_GT_LINE', a('G T Line'), a('while G T'))
-    seg('K5_GT', a('while G T'), a('The Telluride is'))
-    seg('TELLURIDE_SX_PRESTIGE', a('The Telluride is'), a('So a'))
-    seg('TELLURIDE_X_PRO', a('So a'), a('And if you'))
+    seg('M3', T_OUT(), a('and the first'))
+    seg('M1_1978', a('and the first'), a('BMW M even'))
+    seg('MCLAREN_F1', a('BMW M even'), a('Today'))
+    seg('M3', a('Today'), a('The M2'))
+    seg('M2', a('The M2'), a('The M3'))
+    seg('M3', a('The M3'), a('the M4'))
+    seg('M4', a('the M4'), a("there's even"), swaps=[(a('convertible'), 'M4_CONVERTIBLE')])
+    seg('M3_TOURING', a("there's even"), a('The M5'))
+    seg('M5', a('The M5'), a('The X5'))
+    seg('X5_M', a('The X5'), a('X6'))
+    seg('X6_M', a('X6'), a('The M8'))
+    seg('M8', a('The M8'), a('X3 M and'), swaps=[])
+    seg('X3_M', a('X3 M and'), a('X4'))
+    seg('X4_M', a('X4'), a('The XM'))
+    seg('XM', a('The XM'), a('Competition'))
+    seg('M4', a('Competition'), a('C S'))
+    seg('M3_CS', a('C S'), a('Names'))
+    seg('M340I', a('Names'), a('X3 M50'))
+    seg('X3_M50', a('X3 M50'), a('And M Sport'))
+    seg('M_SPORT', a('And M Sport'), a('The next'))
+    seg('M3_EV', a('The next'), a("But don't"))
+    seg('M3', a("But don't"), a('So an'))
+    seg('M2', a('So an'), a('And if you'))
 
 
 # ======================================================================= scenes
@@ -692,9 +590,9 @@ def scene_layer(t):
     a = ph
     if t < T_OUT() + 0.45:
         hook(L, t)
-    road = between(t, a('So a'), a('And if you'))
+    road = between(t, a('So an'), a('And if you'))
     if road:
-        mountains_road(L, t, GY)
+        race_track(L, t, GY)
     active = [s for s in SEGS if seg_state(s, t)]
     if active and t >= T_OUT():
         k = max(seg_state(s, t)['lines'] for s in active)
@@ -730,195 +628,161 @@ def crown_on(L, t, t0, cars, key, size=120):
 def beats(L, t, cars):
     a = ph
     LX, RX, IY = 190, 890, 470
-    # ---- Kia = rising out of Asia
-    if between(t, T_OUT(), a('Ki')):
-        name_key(L, t, 'KIA', a('Kia', 2), 'red', 110, hi_t=a('means', 1))
-        if t >= a('rising'):
-            pop(L, up_arrow(140), LX, IY, t - a('rising'))
-        if t >= a('Asia', 1):
-            pop(L, keycap('ASIA', 'blue', 60, pad=16), RX, IY, t - a('Asia', 1))
-    # ---- Ki = to rise, A = Asia
-    if between(t, a('Ki'), a('And no')):
-        boxes = keys_row(L, t, [('KI', 'red', a('Ki')), ('A', 'blue', a('A stands'))], a('Ki'), size=110, gap=170)
-        if t >= a('rise'):
-            pop(L, up_arrow(110), boxes[0][0], IY + 30, t - a('rise'))
-        word_under(L, t, boxes, 1, 'ASIA', a('Asia', 2), size=44)
-    # ---- not "K N"
-    if between(t, a('And no'), a('The new logo')):
-        pop(L, kia_logo(400), 540, BAR_Y - 30, t - a('And no'))
-        if t >= a('K', 1):
-            pop(L, keycap('K N', 'ghost', 80, pad=22), 540, IY - 20, t - a('K', 1))
-            red_x(L, 540, IY - 20, 75, t - a('N', 1))
-    # ---- the new logo confused so many people
-    if between(t, a('The new logo'), a('around')):
-        pop(L, kia_logo(400), 540, BAR_Y - 30, t - a('The new logo'))
-        if t >= a('confused'):
-            pop(L, icon('question', 170), LX, IY, t - a('confused'))
-        if t >= a('people'):
-            for j in range(4):
-                pp = person('f%d' % j, [(90, 120, 170), (200, 90, 90), (90, 170, 110), (170, 120, 60)][j]).resize((80, 92))
-                pop(L, pp, RX - 120 + j * 72, IY, t - a('people') - j * 0.06)
-    # ---- ~30,000 a month googled "K N car"
-    if between(t, a('around'), a('Some')):
-        seq = [f'{int(30000 * k / 28):,}' for k in range(28)] + ['30,000']
-        counter_key(L, t, 540, BAR_Y - 40, seq, a('30,000'), step=0.025, style='red', size=84)
-        if t >= a('month'):
-            pop(L, keycap('A MONTH', 'dark', 44, pad=14), 540, BAR_Y + 60, t - a('month'))
-        if t >= a('googled'):
-            txt = type_text('KN CAR', t, [a('K', 2), a('car', 1)])
-            pop(L, search_bar(txt), 540, IY - 10, t - a('googled'))
-    # ---- dealers made "what is a K N car" pages
-    if between(t, a('Some'), a('Now')):
-        if t >= a('dealers'):
-            pop(L, dealer_shop(150), 540, 115, t - a('dealers'))
-        if t >= a('web'):
-            txt = type_text('WHAT IS A KN CAR?', t, [a('what'), a('is', 1), a('a K N car'), a('K', 3), a('car', 2)])
-            pop(L, browser(txt or ' ', 520), 540, 375, t - a('web'))
-    # ---- the models
-    if between(t, a('Now'), a('K4')):
-        rows = [['K4', 'K5', 'SELTOS'], ['SPORTAGE', 'SORENTO'], ['TELLURIDE', 'CARNIVAL'], ['EV6', 'EV9']]
-        for r, row in enumerate(rows):
-            keys_row(L, t, [(l, 'ghost', 1e9) for l in row], a('models') + r * 0.08, size=46, gap=16, y=BAR_Y - 130 + r * 90)
-    if between(t, a('K4'), a('Seltos')):
-        boxes = keys_row(L, t, [('K4', 'dark', a('K4')), ('K5', 'dark', a('K5'))], a('K4'), size=100, gap=40)
-        cur = cur_of(t, [(a('K4'), 0), (a('K5'), 1)])
-        if cur:
-            circle_key(L, t, boxes, cur[1], cur[0])
-        if t >= a('sedans'):
-            pop(L, keycap('SEDAN', 'blue', 56, pad=16), 540, IY + 10, t - a('sedans'))
-    if between(t, a('Seltos'), a('Sorento')):
-        boxes = keys_row(L, t, [('SELTOS', 'green', a('Seltos')), ('SPORTAGE', 'green', a('Sportage'))], a('Seltos'), size=76, gap=30)
-        cur = cur_of(t, [(a('Seltos'), 0), (a('Sportage'), 1)])
-        if cur:
-            circle_key(L, t, boxes, cur[1], cur[0])
-        if t >= a('small', 1):
-            pop(L, keycap('SMALL SUV', 'orange', 54, pad=16), 540, IY + 10, t - a('small', 1))
-    if between(t, a('Sorento'), a('Telluride', 1)):
-        name_key(L, t, 'SORENTO', a('Sorento'), 'blue', 100, hi_t=a('Sorento'))
-        if t >= a('midsize'):
-            pop(L, keycap('MIDSIZE SUV', 'orange', 46, pad=14), 540, IY, t - a('midsize'))
-        if t >= a('Sorrento'):
-            pop(L, keycap('SORRENTO', 'ghost', 40, pad=12), LX + 20, IY - 10, t - a('Sorrento'))
-        if t >= a('Italy'):
-            pop(L, italy_flag(150), RX, IY - 10, t - a('Italy'))
-    if between(t, a('Telluride', 1), a('Carnival')):
-        name_key(L, t, 'TELLURIDE', a('Telluride', 1), 'dark', 96, hi_t=a('Telluride', 1))
-        if t >= a('three row'):
-            pop(L, keycap('3 ROWS', 'gold', 50, pad=16), LX, IY, t - a('three row'))
-        if t >= a('ski'):
-            pop(L, ski_mountain(180), RX, IY - 20, t - a('ski'))
-        if t >= a('Colorado'):
-            pop(L, keycap('COLORADO', 'blue', 40, pad=12), 560, IY - 30, t - a('Colorado'))
-    if between(t, a('Carnival'), a('E V means')):
-        name_key(L, t, 'CARNIVAL', a('Carnival'), 'blue', 96, hi_t=a('Carnival'))
-        if t >= a('minivan'):
-            pop(L, keycap('MINIVAN', 'orange', 50, pad=16), LX + 40, IY, t - a('minivan'))
-        if t >= a('multi'):
-            pop(L, keycap('MPV', 'gold', 56, pad=16), RX - 30, IY, t - a('multi'))
-    if between(t, a('E V means'), a('Then the trims')):
-        if t < a('like'):
-            name_key(L, t, 'EV', a('E V means'), 'green', 120, hi_t=a('E V means'))
-            if t >= a('electric'):
-                pop(L, icon('bolt', 140), RX, IY, t - a('electric'))
+    # ---- M = Motorsport; racing division 1972
+    if between(t, T_OUT(), a('and the first')):
+        boxes = name_key(L, t, 'M', a('M stands'), 'blue', 130, hi_t=a('stands'))
+        word_under(L, t, boxes, 0, 'MOTORSPORT', a('Motorsport'), col=RED, size=50)
+        if t >= a('racing'):
+            pop(L, icon('flag', 150), LX, IY, t - a('racing'))
+        if t >= a('1972'):
+            pop(L, keycap('1972', 'gold', 60, pad=16), RX, IY, t - a('1972'))
+    # ---- first car with an M badge: M1 supercar, 1978
+    if between(t, a('and the first'), a('BMW M even')):
+        if t < a('M1'):
+            if t >= a('badge'):
+                pop(L, m_badge(300), 540, BAR_Y, t - a('badge'))
         else:
-            boxes = keys_row(L, t, [('EV6', 'green', a('E V 6')), ('EV9', 'green', a('E V 9'))], a('like'), size=100, gap=40)
-            cur = cur_of(t, [(a('E V 6'), 0), (a('E V 9'), 1)])
-            if cur:
+            name_key(L, t, 'M1', a('M1'), 'red', 120, hi_t=a('M1'))
+        if t >= a('supercar'):
+            pop(L, keycap('SUPERCAR', 'orange', 50, pad=16), LX + 30, IY, t - a('supercar'))
+        if t >= a('1978'):
+            pop(L, keycap('1978', 'gold', 60, pad=16), RX, IY, t - a('1978'))
+    # ---- BMW M built the V12 for the McLaren F1
+    if between(t, a('BMW M even'), a('Today')):
+        if t >= a('V12'):
+            pop(L, icon('engine', 160), LX, IY, t - a('V12'))
+            pop(L, keycap('V12', 'red', 56, pad=16), LX + 170, IY, t - a('V12'))
+        if t >= a('legendary'):
+            pop(L, icon('crown', 140), RX, IY, t - a('legendary'))
+        if t >= a('McLaren'):
+            name_key(L, t, 'McLAREN F1', a('McLaren'), 'dark', 96, hi_t=a('F1'))
+    # ---- the rule: M + number = full M car
+    if between(t, a('Today'), a('The M2')):
+        if t >= a('M plus'):
+            boxes = keys_row(L, t, [('M', 'blue', a('M plus')), ('+', 'dark', a('plus')), ('#', 'red', a('number'))], a('M plus'), size=110, gap=30)
+            if t >= a('number'):
+                counter_key(L, t, boxes[2][0], boxes[2][1], ['2', '3', '4', '5', '8', '2'], a('number'), step=0.12, style='red', size=110)
+        if t >= a('full', 1):
+            pop(L, keycap('FULL M CAR', 'gold', 60, pad=18), 540, IY + 20, t - a('full', 1))
+    # ---- M2: small coupe, best selling full M car
+    if between(t, a('The M2'), a('The M3')):
+        name_key(L, t, 'M2', a('The M2'), 'blue', 120, hi_t=a('M2'))
+        if t >= a('small'):
+            pop(L, keycap('SMALL COUPE', 'blue', 46, pad=14), LX + 40, IY, t - a('small'))
+        if t >= a('best'):
+            pop(L, icon('trophy', 150), RX, IY, t - a('best'))
+    # ---- M3 saloon, M4 coupe + convertible, M3 Touring estate
+    if between(t, a('The M3'), a('the M4')):
+        name_key(L, t, 'M3', a('The M3'), 'blue', 120, hi_t=a('M3'))
+        if t >= a('saloon'):
+            pop(L, keycap('SALOON', 'dark', 56, pad=16), 540, IY + 10, t - a('saloon'))
+    if between(t, a('the M4'), a("there's even")):
+        name_key(L, t, 'M4', a('the M4'), 'blue', 120, hi_t=a('M4'))
+        if t >= a('coupe', 2):
+            pop(L, keycap('COUPE', 'dark', 50, pad=16), LX + 20, IY + 10, t - a('coupe', 2))
+        if t >= a('convertible'):
+            pop(L, keycap('CONVERTIBLE', 'orange', 46, pad=14), RX - 70, IY + 10, t - a('convertible'))
+    if between(t, a("there's even"), a('The M5')):
+        name_key(L, t, 'M3 TOURING', a('M3', 2), 'green', 96, hi_t=a('Touring'))
+        if t >= a('estate'):
+            pop(L, keycap('ESTATE', 'green', 56, pad=16), 540, IY + 10, t - a('estate'))
+    # ---- M5: plug-in hybrid, 717 hp
+    if between(t, a('The M5'), a('The X5')):
+        name_key(L, t, 'M5', a('The M5'), 'blue', 120, hi_t=a('M5'))
+        if t >= a('plug'):
+            pop(L, icon('plug', 140), LX, IY, t - a('plug'))
+        if t >= a('hybrid'):
+            pop(L, icon('battery', 130), LX + 150, IY, t - a('hybrid'))
+        if t >= a('717'):
+            counter_key(L, t, RX - 30, IY, hp_seq(717), a('717'), step=0.025, style='yellow', size=52)
+    # ---- X5 M and X6 M: V8 super SUVs
+    if between(t, a('The X5'), a('The M8')):
+        boxes = keys_row(L, t, [('X5 M', 'orange', a('The X5')), ('X6 M', 'orange', a('X6'))], a('The X5'), size=90, gap=40)
+        cur = cur_of(t, [(a('The X5'), 0), (a('X6'), 1)])
+        if cur and t < a('are', 1):
+            circle_key(L, t, boxes, cur[1], cur[0])
+        if t >= a('V8'):
+            pop(L, keycap('V8', 'red', 60, pad=16), LX, IY, t - a('V8'))
+        if t >= a('super'):
+            pop(L, keycap('SUPER SUV', 'orange', 48, pad=14), RX - 40, IY, t - a('super'))
+    # ---- M8, X3 M and X4 M are gone
+    if between(t, a('The M8'), a('The XM')):
+        boxes = keys_row(L, t, [('M8', 'dark', a('The M8')), ('X3 M', 'dark', a('X3 M and')), ('X4 M', 'dark', a('X4'))], a('The M8'), size=80, gap=26)
+        if t >= a('gone'):
+            for i in range(3):
+                red_x(L, boxes[i][0], boxes[i][1], 50, t - a('gone') - i * 0.1, width=12)
+    # ---- XM: no non-M version, the most powerful
+    if between(t, a('The XM'), a('Competition')):
+        name_key(L, t, 'XM', a('The XM'), 'gold', 120, hi_t=a('XM'))
+        if t >= a('only', 1):
+            pop(L, keycap('ONLY M', 'gold', 52, pad=16), LX + 20, IY, t - a('only', 1))
+        if t >= a('without'):
+            pop(L, keycap('X', 'ghost', 70, pad=20), RX, IY, t - a('without'))
+            red_x(L, RX, IY, 55, t - a('without') - 0.1)
+        crown_on(L, t, a('most'), cars, 'XM')
+    # ---- Competition: used to mean more power, being killed off; full power now standard
+    if between(t, a('Competition'), a('C S')):
+        if t < a('New M'):
+            name_key(L, t, 'COMPETITION', a('Competition'), 'dark', 90, hi_t=a('Competition'))
+            if t >= a('more power'):
+                pop(L, up_arrow(130), LX, IY, t - a('more power'))
+            if t >= a('killing'):
+                red_x(L, 540, BAR_Y, 110, t - a('killing'), width=16)
+        else:
+            name_key(L, t, 'FULL POWER', a('New M'), 'gold', 90, hi_t=a('full', 3))
+            if t >= a('standard'):
+                pop(L, keycap('STANDARD', 'green', 54, pad=16), 540, IY + 10, t - a('standard'))
+    # ---- CS: lighter and faster
+    if between(t, a('C S'), a("Then there's")):
+        name_key(L, t, 'CS', a('C S'), 'red', 120, hi_t=a('C S'))
+        if t >= a('lighter'):
+            pop(L, keycap('LIGHTER', 'blue', 52, pad=16), LX + 30, IY, t - a('lighter'))
+        if t >= a('faster'):
+            pop(L, icon('gauge', 160), RX, IY, t - a('faster'))
+    # ---- M Performance: M340i, X3 M50 - fast, but not full M cars
+    if between(t, a("Then there's"), a('And M Sport')):
+        if t < a('M 340'):
+            name_key(L, t, 'M PERFORMANCE', a('Performance'), 'dark', 80, hi_t=a('Performance'))
+        else:
+            boxes = keys_row(L, t, [('M340i', 'dark', a('M 340')), ('X3 M50', 'dark', a('X3 M50'))], a('M 340'), size=84, gap=36)
+            cur = cur_of(t, [(a('M 340'), 0), (a('X3 M50'), 1)])
+            if cur and t < a('are', 2):
                 circle_key(L, t, boxes, cur[1], cur[0])
-            pop(L, icon('bolt', 110), RX, IY + 20, 1)
-    # ---- trims overview
-    if between(t, a('Then the trims'), a('L X')):
-        rows = [['LX', 'S', 'EX', 'SX'], ['SX PRESTIGE', 'X-LINE'], ['X-PRO', 'GT-LINE', 'GT']]
-        for r, row in enumerate(rows):
-            keys_row(L, t, [(l, 'ghost', 1e9) for l in row], a('trims') + r * 0.08, size=50, gap=16, y=BAR_Y - 90 + r * 100)
-    if between(t, a('L X'), a('S adds')):
-        name_key(L, t, 'LX', a('L X'), 'dark', 110, hi_t=a('L X'))
-        if t >= a('base'):
-            pop(L, stairs(0), RX, IY, t - a('base'))
-    if between(t, a('S adds'), a('E X adds')):
-        name_key(L, t, 'S', a('S adds'), 'dark', 120, hi_t=a('S adds'))
-        if t >= a('more features'):
-            pop(L, stairs(1), RX, IY, t - a('more features'))
-            pop(L, icon('sparkle', 140), LX, IY, t - a('features'))
-    if between(t, a('E X adds'), a('S X is')):
-        name_key(L, t, 'EX', a('E X adds'), 'blue', 110, hi_t=a('E X adds'))
-        if t >= a('comfort'):
-            pop(L, icon('sofa', 140), RX, IY, t - a('comfort'))
-    if between(t, a('S X is'), a('and S X')):
-        name_key(L, t, 'SX', a('S X is'), 'gold', 110, hi_t=a('S X is'))
-        if t >= a('fully', 1):
-            pop(L, stairs(2), RX, IY, t - a('fully', 1))
-    if between(t, a('and S X'), a('X Line')):
-        name_key(L, t, 'SX PRESTIGE', a('and S X'), 'gold', 90, hi_t=a('Prestige', 1))
-        crown_on(L, t, a('top'), cars, 'TELLURIDE_SX_PRESTIGE')
-    if between(t, a('X Line'), a('X Pro adds')):
-        name_key(L, t, 'X-LINE', a('X Line'), 'green', 100, hi_t=a('X Line'))
-        if t >= a('rugged'):
-            pop(L, icon('rocks', 165), LX, IY, t - a('rugged'))
-        if t >= a('all wheel'):
-            pop(L, keycap('AWD', 'green', 60, pad=16), RX, IY, t - a('all wheel'))
-    if between(t, a('X Pro adds'), a('G T Line')):
-        name_key(L, t, 'X-PRO', a('X Pro adds'), 'green', 110, hi_t=a('X Pro adds'))
-        circle_on(L, t, a('tires'), cars, 'TELLURIDE_X_PRO', 0.81, 0.73, 0.11, 0.3)
-        circle_on(L, t, a('tires') + 0.12, cars, 'TELLURIDE_X_PRO', 0.235, 0.73, 0.11, 0.3)
-        if t >= a('off', 1):
-            pop(L, icon('rocks', 165), LX, IY, t - a('off', 1))
-        if t >= a('towing'):
-            pop(L, trailer(200), RX, IY, t - a('towing'))
-    if between(t, a('G T Line'), a('while G T')):
-        name_key(L, t, 'GT-LINE', a('G T Line'), 'red', 100, hi_t=a('G T Line'))
-        if t >= a('looks'):
-            pop(L, icon('zigzag', 155), LX, IY, t - a('looks'))
-        if t >= a('only'):
-            pop(L, icon('engine', 165), RX, IY, t - a('only'))
-            red_x(L, RX, IY, 70, t - a('only') - 0.1)
-    if between(t, a('while G T'), a("Here's")):
-        name_key(L, t, 'GT', a('while G T'), 'red', 120, hi_t=a('actually'))
-        if t >= a('actually'):
-            pop(L, icon('engine', 165), LX, IY, t - a('actually'))
-        if t >= a('sporty', 2):
-            pop(L, icon('gauge', 165), RX, IY, t - a('sporty', 2))
-    if between(t, a("Here's"), a('The Telluride is')):
+            if t >= a('fast'):
+                pop(L, icon('gauge', 150), LX, IY, t - a('fast'))
+            if t >= a('not'):
+                pop(L, keycap('FULL M', 'ghost', 52, pad=16), RX - 30, IY, t - a('not'))
+                red_x(L, RX - 30, IY, 60, t - a('not') - 0.1)
+    # ---- M Sport is just a trim
+    if between(t, a('And M Sport'), a("Here's")):
+        name_key(L, t, 'M SPORT', a('And M Sport'), 'ghost', 100, hi_t=a('Sport'))
+        if t >= a('trim'):
+            pop(L, keycap('JUST A TRIM', 'dark', 52, pad=16), 540, IY + 10, t - a('trim'))
+    if between(t, a("Here's"), a('The next')):
         pop(L, icon('question', 170), 540, 420, t - a("Here's"))
-    # ---- built in Georgia; 2020 World Car of the Year; first Korean winner
-    if between(t, a('The Telluride is'), a('and in 2020')):
-        name_key(L, t, 'TELLURIDE', a('The Telluride is'), 'dark', 96)
-        if t >= a('built', 1):
-            pop(L, factory(180), LX, IY, t - a('built', 1))
-        if t >= a('Georgia', 1):
-            pop(L, keycap('GEORGIA', 'red', 50, pad=16), RX - 20, IY, t - a('Georgia', 1))
-    if between(t, a('and in 2020'), a('Kia even')):
-        if t < a('World'):
-            name_key(L, t, '2020', a('2020'), 'gold', 110, hi_t=a('2020'))
-        else:
-            name_key(L, t, 'WORLD CAR OF THE YEAR', a('World'), 'gold', 54)
-            pop(L, keycap('2020', 'gold', 46, pad=14), 540, BAR_Y - 95, t - a('World'))
-        if t >= a('Year'):
-            pop(L, icon('trophy', 130), RX, IY, t - a('Year'))
-        if t >= a('first', 1):
-            pop(L, keycap('1ST', 'red', 56, pad=16), 540, IY + 10, t - a('first', 1))
-        if t >= a('Korean'):
-            pop(L, korea_flag(150), LX, IY, t - a('Korean'))
-    # ---- Super Bowl ad about the small Georgia town
-    if between(t, a('Kia even'), a('So a')):
-        if t >= a('Super'):
-            name_key(L, t, 'SUPER BOWL', a('Super'), 'blue', 86)
-        if t >= a('ad'):
-            pop(L, screen_icon(170), LX, IY, t - a('ad'))
-        if t >= a('small', 2):
-            pop(L, icon('city', 165), RX, IY, t - a('small', 2))
-        if t >= a('Georgia', 2):
-            pop(L, keycap('GEORGIA', 'red', 44, pad=14), 540, IY + 20, t - a('Georgia', 2))
-    # ---- recap: Telluride SX Prestige X-Pro
-    if between(t, a('So a'), a('And if you')):
-        keys_row(L, t, [('TELLURIDE', 'dark', a('Telluride', 3))], a('So a'), size=64, y=BAR_Y - 95)
-        keys_row(L, t, [('SX PRESTIGE', 'gold', a('S X Prestige X', 1)), ('X-PRO', 'green', a('X Pro is'))], a('So a') + 0.1, size=64, gap=20)
-        if t >= a('biggest'):
-            pop(L, keycap('BIGGEST SUV', 'orange', 44, pad=14), 540, IY, t - a('biggest'))
-        if t >= a('fully', 2):
-            pop(L, stairs(2, 150), LX, IY + 10, t - a('fully', 2))
-        if t >= a('off', 2):
-            pop(L, icon('rocks', 165), RX, IY, t - a('off', 2))
+    # ---- next M3: electric, four motors, one per wheel
+    if between(t, a('The next'), a("But don't")):
+        name_key(L, t, 'M3', a('The next'), 'blue', 110, hi_t=a('M3', 3))
+        if t >= a('electric'):
+            pop(L, icon('bolt', 140), LX, IY, t - a('electric'))
+        if t >= a('four motors'):
+            pop(L, keycap('4 MOTORS', 'green', 50, pad=16), RX - 30, IY, t - a('four motors'))
+        circle_on(L, t, a('every wheel'), cars, 'M3_EV', 0.785, 0.72, 0.1, 0.27)
+        circle_on(L, t, a('every wheel') + 0.12, cars, 'M3_EV', 0.215, 0.72, 0.1, 0.27)
+    # ---- petrol M3 coming too
+    if between(t, a("But don't"), a('So an')):
+        if t >= a('petrol'):
+            name_key(L, t, 'M3', a('petrol'), 'blue', 110, hi_t=a('M3', 4))
+            pop(L, pump((200, 60, 50), 'P', 150), LX, IY, t - a('petrol'))
+    # ---- recap: M2 xDrive - smallest full M car, AWD for the first time
+    if between(t, a('So an'), a('And if you')):
+        keys_row(L, t, [('M2', 'blue', a('So an')), ('xDRIVE', 'green', a('x Drive'))], a('So an'), size=90, gap=30)
+        if t >= a('smallest'):
+            pop(L, keycap('SMALLEST FULL M', 'gold', 42, pad=14), 540, IY - 20, t - a('smallest'))
+        if t >= a('four wheel'):
+            pop(L, keycap('AWD', 'green', 56, pad=16), LX, IY + 40, t - a('four wheel'))
+        if t >= a('first time'):
+            pop(L, keycap('1ST TIME', 'red', 46, pad=14), RX, IY + 40, t - a('first time'))
     if a('And if you') <= t < END - 0.25:
         C.cheat_sheet(L, t - a('And if you'))
 
@@ -962,7 +826,7 @@ def main():
         rng = range(a0, a1)
         out = os.path.join(B, f'part_{i}.mp4')
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-                          '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
+                          '-c:v', 'libx264', '-preset', 'slow', '-crf', '12', '-profile:v', 'high', '-tune', 'animation', '-pix_fmt', 'yuv420p', '-x264-params', 'keyint=60:min-keyint=60', out], stdin=subprocess.PIPE)
     for fi in rng:
         p.stdin.write(render(fi / FPS, fi).tobytes())
         if fi % 300 == 0:

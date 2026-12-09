@@ -2,8 +2,9 @@
 import json, re, wave, sys
 from pocketsphinx import Decoder
 
-REP = {"Here's": "here's", "Kia's": 'kia', 'Seltos': 'sell toes', 'Sportage': 'sport age', 'Sorrento': 'sorento', 'Ki': 'key', '30,000': 'thirty thousand', 'K4': 'k four', 'K5': 'k five',
-       'SUVs': 's u v s', 'SUV': 's u v', '6': 'six', '9': 'nine', '2020': 'twenty twenty'}
+REP = {"Here's": "here's", "BMW's": "b m w's", 'BMW': 'b m w', 'M1': 'm one', 'M2': 'm two', 'M3': 'm three', 'M4': 'm four', 'M5': 'm five', 'M8': 'm eight',
+       'X5': 'x five', 'X6': 'x six', 'X3': 'x three', 'X4': 'x four', 'XM': 'x m', 'V12': 'v twelve', 'V8': 'v eight', 'F1': 'f one', 'M50': 'm fifty',
+       '340': 'three forty', '1972': 'nineteen seventy two', '1978': 'nineteen seventy eight', '717': 'seven hundred seventeen', 'SUVs': 's u v s', 'Motorsport': 'motor sport', 'supercar': 'super car', "b m w's": 'x'}
 
 
 def main(wav, script, out):
