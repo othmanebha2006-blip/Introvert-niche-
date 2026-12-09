@@ -585,12 +585,12 @@ def build():
     seg('E30_1982', a('E30', 1), a('E36'))
     seg('E36_1990', a('E36'), a('Then the legend'), swaps=[(a('compact'), 'E36_COMPACT')])
     seg('E46_1998', a('Then the legend'), a('Then the first'))
-    seg('E90_2005', a('Then the first'), a('F30'), swaps=[(a('2006'), 'E90_335I')])
+    seg('E90_2005', a('Then the first'), a('F30'), swaps=[(a('2006'), 'E92_335I_COUPE')])
     seg('F30_2012', a('F30'), a('G20', 1))
-    seg('G20_M340I', a('G20', 1), a("Here's"))
+    seg('G20_330E', a('G20', 1), a("Here's"), swaps=[(a('M'), 'G20_M340I')])
     seg('F32_4_SERIES', a('The coupe'), a('so'))
-    seg('G20_M340I', a('so'), a('So an'), swaps=[(a('estate'), 'G21_TOURING')])
-    seg('E30_1982', a('So an'), a('And if you'), swaps=[(a('and a G20'), 'G20_M340I')])
+    seg('G20_330E', a('so'), a('So an'), swaps=[(a('estate'), 'G21_TOURING')])
+    seg('E30_1982', a('So an'), a('And if you'), swaps=[(a('and a G20'), 'G20_330E')])
 
 
 # ======================================================================= scenes
@@ -742,6 +742,7 @@ def beats(L, t, cars):
             kc(L, t, 'HEAVIER', a('heavier'), 520, IY, 'dark', 44)
         elif t < a('M'):
             pop(L, icon('plug', 120), LX + 40, IY, t - a('plug', 1))
+            circle_on(L, t, a('plug', 1), cars, 'G20_330E', 0.72, 0.47, 0.07, 0.14)
             pop(L, word_lbl('+', 80), 540, IY - 10, t - a('hybrid', 1))
             pop(L, icon('battery', 120), RX - 40, IY, t - a('hybrid', 1) - 0.1)
         elif t >= a('382'):

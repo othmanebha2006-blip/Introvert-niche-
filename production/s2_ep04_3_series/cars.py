@@ -19,6 +19,8 @@ CARS = {
  'E90_2005':      dict(L=4520, H=1421, WB=2760, fo=800, r=330, name='2006 BMW E90'),
  'E90_335I':      dict(L=4520, H=1421, WB=2760, fo=800, r=335, name='2007 BMW 335i'),
  'F30_2012':      dict(L=4624, H=1429, WB=2810, fo=790, r=335, name='2013 BMW F30'),
+ 'E92_335I_COUPE': dict(L=4580, H=1395, WB=2760, fo=800, r=335, name='2007 BMW 335i Coupe'),
+ 'G20_330E':      dict(L=4709, H=1435, WB=2851, fo=800, r=340, name='2020 BMW 330e'),
  'G20_M340I':     dict(L=4709, H=1435, WB=2851, fo=800, r=345, name='2023 BMW M340i'),
  'F32_4_SERIES':  dict(L=4638, H=1362, WB=2810, fo=790, r=335, name='2014 BMW 4 Series Coupe'),
  'G21_TOURING':   dict(L=4709, H=1445, WB=2851, fo=800, r=340, name='2023 BMW 3 Series Touring'),
