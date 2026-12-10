@@ -869,6 +869,15 @@ def hp_seq(top, n=28, plus=''):
     return [f'{int(top * k / n):,} HP' for k in range(n)] + [f'{top:,}{plus} HP']
 
 
+def make_background():
+    # test (user, 10 Dec 2026): crumpled paper background from the user's reference screenshot
+    p = Image.open(os.path.join(HERE, '..', 'backgrounds', 'paper_1080x1920.png')).convert('RGB')
+    h = round(p.height * W / p.width)
+    p = p.resize((W, h), Image.LANCZOS)
+    top = (h - H) // 2
+    return p.crop((0, top, W, top + H))
+
+
 BG = None
 
 
