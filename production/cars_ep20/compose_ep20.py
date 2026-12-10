@@ -20,6 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 V.GY = GY = 820
 V.CX = CX = 540
 SC = V.SC = 0.17
+V.DIN, V.DOUT = 0.3, 0.3   # user, 10 Dec 2026: cars drive in/out faster so the video never feels slow
 BAR_Y = 300
 
 
@@ -42,6 +43,7 @@ HOOK_W = 640
 HOOK_TOP = 330
 HOOK_ZOOM = 0.3
 HOOK_ZOOM_ANCHOR = (540, 960)
+HOOK_T0 = 0.05
 HOOK_BADGES = [  # label, colours, origin on the boot (source px), row
     ('MUSTANG', ((237, 50, 45), (170, 25, 25)), (776, 437), 0),
     ('GT', ((70, 74, 82), (30, 32, 36)), (1058, 478), 0),
@@ -305,11 +307,11 @@ def people(L, t, t0, x, y):
 
 
 def hook(L, t):
-    t_brand = ph('Mustang', 1)
+    t_brand = HOOK_T0                      # user, 10 Dec 2026: badges pop right at the start of the video
     t_out = T_OUT()
     im, bb, k = hook_car()
     z = hook_zoom(min(t, t_out))
-    ax, ay = HOOK_ZOOM_ANCHOR
+    ax, ay = W / 2, HOOK_TOP + im.height / 2   # user, 10 Dec 2026: the car grows in place, centred - it does not drift up
     zim = im.resize((int(im.width * z), int(im.height * z)), Image.BICUBIC) if z > 1.001 else im
     slide = ease_in(clamp01((t - t_out) / 0.4))
     bx0 = W / 2 - im.width / 2
@@ -336,7 +338,7 @@ def hook(L, t):
             x += keys[i].width + 14
     fade = 1 - clamp01((t - t_out) / 0.35)
     for i, ((lbl, (tp, bt), org, r), kk) in enumerate(zip(HOOK_BADGES, keys)):
-        ta = t_brand + i * 0.22                       # first badge exactly on 'Chevy'
+        ta = t_brand + i * 0.22
         if t < ta:
             continue
         ox, oy = scr(org)
