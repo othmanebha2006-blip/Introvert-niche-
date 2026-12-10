@@ -11,13 +11,15 @@ no grey ghost placeholders, one car at a time driving in/out in 0.3 s, image car
 **Format B – "Every [Model] generation explained in one minute"** (one model, generation by generation, with a timeline).
 Ask which format if not told.
 
-## 1. Workflow for every episode
-1. User sends the script.
-2. Write one prompt file for ChatGPT (section 4) listing every car image the script needs, in script order, plus one rear-view image for the hook (Format A). Only cars the script mentions. Say which script line each image is for.
-3. User sends the images. Check every image: right model, generation, year details, body (2/4-door, long/short), front facing right, no badges/text. If wrong, say which and why and give a corrected prompt for that image only.
-4. User sends the character video (its audio is the voiceover).
-5. Build the video (sections 2, 3, 5–9), check frames, send the MP4.
-6. On feedback change only what was asked and re-render.
+## 1. Workflow for every episode (user update 2026-12-10: three stages)
+1. **Script:** the user sends the script (and the format A/B; ask if not given).
+2. **Prompts:** reply with ONE .txt file of ChatGPT prompts (section 4), one image per prompt, generated one by one,
+   for every car the script mentions in script order (+ the rear-view hook image for Format A), plus a list
+   "image -> script line". Nothing else is built at this stage.
+3. **Character video:** the user sends the character video (its audio is the voiceover) together with the generated
+   images; check the images (right model/generation/body, front facing RIGHT, no badges/text) and only stop to ask
+   for a corrected image if one is clearly wrong, otherwise build the video (sections 2, 3, 5-9), check frames,
+   send the MP4. On feedback change only what was asked and re-render.
 
 ## 2. Hard rules
 - Length 64–68 s, never longer than ~69 s. If a script is clearly longer (> ~230 words) warn and suggest cuts/split before building.
