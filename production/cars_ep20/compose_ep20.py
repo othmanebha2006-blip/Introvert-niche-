@@ -389,8 +389,19 @@ def name_key(L, t, label, t0, style='yellow', size=84, hi_t=None):
 
 
 def keys_row(L, t, items, t0, size=74, gap=16, y=None):
-    keys = [(l, s if t >= ton else 'ghost', size) for l, s, ton in items]
-    return bar(L, t, keys, y=BAR_Y if y is None else y, t0=t0, gap=gap)
+    """Sync rule (user, 10 Dec 2026): a key appears exactly when its word is spoken - never before (no ghost
+    placeholders of words still to come). Layout is computed for the whole row so keys never shift."""
+    yy = BAR_Y if y is None else y
+    ims = [keycap(l, s, size) for l, s, _ in items]
+    x = W / 2 - (sum(i.width for i in ims) + gap * (len(ims) - 1)) / 2
+    boxes = []
+    for (l, s, ton), im in zip(items, ims):
+        bx = (x + im.width / 2, yy, im.width, im.height)
+        if t >= ton:
+            pop(L, im, bx[0], bx[1], t - ton)
+        boxes.append(bx)
+        x += im.width + gap
+    return boxes
 
 
 def circle_key(L, t, boxes, i, t0):
@@ -445,8 +456,19 @@ def name_key(L, t, label, t0, style='yellow', size=84, hi_t=None):
 
 
 def keys_row(L, t, items, t0, size=74, gap=16, y=None):
-    keys = [(l, s if t >= ton else 'ghost', size) for l, s, ton in items]
-    return bar(L, t, keys, y=BAR_Y if y is None else y, t0=t0, gap=gap)
+    """Sync rule (user, 10 Dec 2026): a key appears exactly when its word is spoken - never before (no ghost
+    placeholders of words still to come). Layout is computed for the whole row so keys never shift."""
+    yy = BAR_Y if y is None else y
+    ims = [keycap(l, s, size) for l, s, _ in items]
+    x = W / 2 - (sum(i.width for i in ims) + gap * (len(ims) - 1)) / 2
+    boxes = []
+    for (l, s, ton), im in zip(items, ims):
+        bx = (x + im.width / 2, yy, im.width, im.height)
+        if t >= ton:
+            pop(L, im, bx[0], bx[1], t - ton)
+        boxes.append(bx)
+        x += im.width + gap
+    return boxes
 
 
 def circle_key(L, t, boxes, i, t0):
@@ -585,7 +607,7 @@ def build():
     seg('GTD', a('G T D'), a('Then the Mach'))
     seg('MACH_E_SELECT', a('Then the Mach'), a('Premium', 2))
     seg('MACH_E_PREMIUM', a('Premium', 2), a('Rally', 1))
-    seg('MACH_E_RALLY' if 'MACH_E_RALLY' in CAR_META else 'MACH_E_PREMIUM', a('Rally', 1), a('and G T'))   # TEMP until the Rally image arrives
+    seg('MACH_E_RALLY', a('Rally', 1), a('and G T'))
     seg('MACH_E_GT', a('and G T'), a("Here's"))
     seg('MACH_E_PREMIUM', a('Mach E now'), a('So a'))
     seg('GT_PREMIUM_CONVERTIBLE', a('So a'), a('And if you'))
