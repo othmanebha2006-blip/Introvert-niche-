@@ -74,20 +74,13 @@ BG_COLOR = (230, 230, 227)   # rule (28 Nov 2026): exact background of the user'
 
 
 def make_background():
-    """OLD graph-paper grid background (cars_ep1), brought back as a test (user, 8 Dec 2026):
-    #ECEDEF, thin lines every 27 px, thicker every 108 px, soft vignette, light grain."""
-    bg = Image.new('RGB', (W, H), (236, 237, 239))
-    d = ImageDraw.Draw(bg)
-    for x in range(0, W, 27): d.line([(x, 0), (x, H)], fill=(226, 228, 231), width=1)
-    for y in range(0, H, 27): d.line([(0, y), (W, y)], fill=(226, 228, 231), width=1)
-    for x in range(0, W, 108): d.line([(x, 0), (x, H)], fill=(212, 214, 218), width=2)
-    for y in range(0, H, 108): d.line([(0, y), (W, y)], fill=(212, 214, 218), width=2)
-    a = np.asarray(bg).astype(np.float32)
-    yy, xx = np.mgrid[0:H, 0:W]
-    v = 1 - 0.16 * (((xx - W / 2) / (W * 0.75)) ** 2 + ((yy - H * 0.45) / (H * 0.7)) ** 2)
-    noise = np.random.default_rng(3).normal(0, 2.2, (H, W, 1))
-    a = np.clip(a * v[..., None] + noise, 0, 255).astype(np.uint8)
-    return Image.fromarray(a)
+    """Plain flat light warm grey, measured from the reference video: same colour everywhere,
+    no grid, no vignette, no gradient - only a very faint grain (std ~1.4) so it never looks banded."""
+    rng = np.random.default_rng(3)
+    a = np.empty((H, W, 3), np.float32)
+    a[:] = BG_COLOR
+    a += rng.normal(0, 1.4, (H, W, 1))
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 
 
 # ---------------------------------------------------------------- text helpers

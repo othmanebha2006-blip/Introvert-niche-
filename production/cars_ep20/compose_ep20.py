@@ -1,5 +1,5 @@
 """Episode 20: "Every Ford Mustang explained in one minute" (Style 1, 60 fps).
-Rear-view badge hook (rules 4a) ending by ~2 s, grid background (as the Kia hit), standard encode as the hit videos.
+Rear-view badge hook (rules 4a) ending by ~2 s, flat #E6E6E3 background (user, 10 Dec 2026), standard encode as the hit videos.
 
 usage: python3 compose_ep6.py [--frames t,t,...]
 """
