@@ -29,8 +29,8 @@ def main():
         add(whoosh(0.4), s['t_out'] - 0.02, 0.35)
         for ts_, _ in s.get('swaps', []):
             add(thud(), ts_, 0.5); add(rev(0.6, 70, 280), ts_, 0.45)
-    for i in range(2):
-        add(pop(700 + 140 * i), A.HOOK_T0 + i * 0.22, 0.4)          # hook badges
+    for i in range(len(A.HOOK_BADGES)):
+        add(pop(700 + 140 * i), A.HOOK_T0 + i * A.HOOK_GAP, 0.4)          # hook badges
     for p, k in [('two', 1), ('muscle', 1), ('Mach', 1), ('fastback', 1), ('coupe', 1), ('convertible', 1), ('rear', 1), ('EcoBoost', 1),
                  ('base', 1), ('turbo', 1), ('four', 1), ('315', 1), ('GT', 1), ('classic', 1), ('V8', 1), ('480', 1), ('Add', 1), ('Premium', 1),
                  ('nicer', 1), ('R T R', 1), ('package', 1), ('EcoBoost', 2), ('parts', 1), ('faster', 1), ('Dark Horse', 1), ('track', 1),

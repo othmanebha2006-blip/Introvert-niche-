@@ -45,9 +45,12 @@ HOOK_ZOOM = 0.3
 HOOK_ZOOM_ANCHOR = (540, 960)
 HOOK_T0 = 0.05
 HOOK_BADGES = [  # label, colours, origin on the boot (source px), row
-    ('MUSTANG', ((237, 50, 45), (170, 25, 25)), (776, 437), 0),
-    ('GT', ((70, 74, 82), (30, 32, 36)), (1058, 478), 0),
+    ('FORD', ((60, 110, 210), (25, 60, 150)), (765, 632), 0),       # pops from the number plate
+    ('MUSTANG', ((237, 50, 45), (170, 25, 25)), (776, 437), 0),     # running-horse emblem
+    ('GT', ((70, 74, 82), (30, 32, 36)), (1058, 478), 0),           # GT badge
+    ('5.0 V8', ((250, 150, 40), (200, 100, 20)), (330, 845), 0),    # quad exhaust tips
 ]
+HOOK_GAP = 0.4   # user, 10 Dec 2026: four keys, one after another - not fast, not all at once
 TAIL_LIGHTS = [(320, 440), (1215, 440)]
 
 
@@ -325,7 +328,7 @@ def hook(L, t):
     for p in TAIL_LIGHTS:
         x, y = scr(p)
         glow(L, x, y, 30 * z, 0.75 + 0.25 * math.sin(t * 5))
-    keys = [hook_key(lbl, tp, bt, size=50) for lbl, (tp, bt), _, _ in HOOK_BADGES]
+    keys = [hook_key(lbl, tp, bt, size=60) for lbl, (tp, bt), _, _ in HOOK_BADGES]
     rows = {}
     for i, (_, _, _, r) in enumerate(HOOK_BADGES):
         rows.setdefault(r, []).append(i)
@@ -338,7 +341,7 @@ def hook(L, t):
             x += keys[i].width + 14
     fade = 1 - clamp01((t - t_out) / 0.35)
     for i, ((lbl, (tp, bt), org, r), kk) in enumerate(zip(HOOK_BADGES, keys)):
-        ta = t_brand + i * 0.22
+        ta = t_brand + i * HOOK_GAP
         if t < ta:
             continue
         ox, oy = scr(org)
