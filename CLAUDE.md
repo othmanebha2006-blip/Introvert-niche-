@@ -19,3 +19,8 @@
 - **Car images:** reference cars are AI image-model illustrations, not code drawings. For every new script FIRST write
   `<episode>/IMAGE_PROMPTS.md` (style prompt + one prompt per needed image, file names, edit-prompts for versions) per
   `cars/CAR_ART_GUIDE.md`, then build the video from the images with `cars/lib/img_asset.py`.
+- **GOVERNING SPEC (2026-12-10): `cars/VIDEO_ENGINE_SPEC.md`.** For every new "Every [brand] name / [model] generation
+  explained in one minute" video follow it exactly; it overrides any older rule above that contradicts it
+  (no header/tracker, 60 fps, -10 LUFS, Montserrat Black chunk captions, image cars only, 0.3 s drive in/out,
+  rear-view badge hook (A) or generation grid + timeline (B), cheat-sheet ending, 64-68 s).
+  Workflow: script -> ChatGPT prompt .txt -> check images -> character video -> MP4.

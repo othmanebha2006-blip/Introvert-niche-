@@ -1,0 +1,89 @@
+# VIDEO ENGINE SPEC (from the user, 2026-12-10) - the governing rules for every new car video
+
+This spec replaces any older rule it contradicts (BADGE_DECODED_RULES.md, REFERENCE_ANALYSIS.md, CAR_ART_GUIDE.md):
+no header / tracker / section labels, 60 fps, loudnorm -10 LUFS, Montserrat Black chunk captions with hard cuts,
+no grey ghost placeholders, one car at a time driving in/out in 0.3 s, image cars only, cheat-sheet ending,
+64-68 s length. The user's text follows verbatim.
+
+---
+## 0. The two formats
+**Format A – "Every [Brand] name explained in one minute"** (model names, trims and badges).
+**Format B – "Every [Model] generation explained in one minute"** (one model, generation by generation, with a timeline).
+Ask which format if not told.
+
+## 1. Workflow for every episode
+1. User sends the script.
+2. Write one prompt file for ChatGPT (section 4) listing every car image the script needs, in script order, plus one rear-view image for the hook (Format A). Only cars the script mentions. Say which script line each image is for.
+3. User sends the images. Check every image: right model, generation, year details, body (2/4-door, long/short), front facing right, no badges/text. If wrong, say which and why and give a corrected prompt for that image only.
+4. User sends the character video (its audio is the voiceover).
+5. Build the video (sections 2, 3, 5–9), check frames, send the MP4.
+6. On feedback change only what was asked and re-render.
+
+## 2. Hard rules
+- Length 64–68 s, never longer than ~69 s. If a script is clearly longer (> ~230 words) warn and suggest cuts/split before building.
+- Nothing outside the script: no extra figures, specs, cars, facts or filler. Suggest, never add.
+- Explain once: voice + ONE visual. No sentence cards repeating it in words. A single word only when a picture can't show it.
+- Exact sync: every image/key/icon/number/car appears on the first sound of its word. No grey ghost placeholders; reserve the layout, draw each key only from its word onset.
+- Constant motion: cars never parked (wheels turning, speed lines, road dashes). Something new every 0.5–1 s tied to the spoken word.
+- No header: no title, brand name, progress bar or section label at the top (except the Format B timeline bar).
+- No background music. Voice + soft short SFX only.
+
+## 3. Video format
+- 1080×1920, 60 fps, H.264 `-preset medium -crf 16 -pix_fmt yuv420p -tune animation`, keyframe every 60 frames, `+faststart` (~30–35 MB per minute).
+- Audio AAC 320k 48 kHz, `loudnorm I=-10:TP=-1:LRA=7`, check with ebur128 (about -10 to -11 LUFS).
+- Layout top→bottom: scene area (cars, keys, icons) top ~half; captions; character full body at the bottom, never covered.
+- Background = the one the user gives, used as is.
+
+## 4. Car images (ChatGPT prompt file)
+.txt file with this header, then one block per image:
+```
+INSTRUCTIONS FOR CHATGPT - READ FIRST
+You will generate N images for a video, ONE image per reply, in the exact order below.
+1. Start now with IMAGE 1 only. Do not ask questions, do not generate two images at once.
+2. Each time I write "next", generate the next image in the list. Never skip or repeat a number.
+3. Use the prompt of that image EXACTLY as written. Do not change the model, the year, the colour, the view or the style.
+4. All side-view images must look like ONE matching set: same drawing style, same lighting, same camera height.
+5. The front of every side-view car must face RIGHT. If it faces left, it is wrong.
+6. NO badges, NO lettering, NO numbers on the side-view cars. No text anywhere (only the rear-view hook image has its badges).
+7. Background transparent (if not possible: plain pure white). No ground, no shadow, no scenery, NO checkerboard pattern.
+8. Under each image write only: "IMAGE X of N - FILENAME.png".
+9. After the last image write "ALL N IMAGES DONE".
+```
+Side-view block:
+`Side-profile illustration of a [YEAR] [MAKE MODEL TRIM] in [real factory colour name]: [visual details identifying this exact model/trim/generation: body, lights, grille, bonnet, roof, doors, wheel size and design]. Exact real proportions and design details of this exact model year. Badges: NONE, no lettering, no logos, no numbers anywhere on the car (list the brand's badges by name). Pure side view at 0 degrees, front of the car facing RIGHT, camera level with the car, whole car in frame with both wheels fully visible. Style: realistic automotive illustration, clean thin black ink outlines, coloured-pencil and marker shading with soft hatching, white paper highlights on the body, tinted grey windows with the interior faintly visible, glossy realistic wheels. Transparent background (if not possible: plain pure white), no ground shadow, no text, blank white number plate, high detail, 2048 px wide.`
+Rear-view hook block (Format A): same style, camera exactly behind the car, level, whole car in frame, tail lights described, the real badges written out with their exact place on the boot. Choose a car whose rear badges are names the script explains (4 badges ideal).
+Different colours for consecutive cars. When two trims share a body, describe what makes each different.
+
+## 5. Pipeline
+1. Voice: extract audio from the character video (mp3 + 16 kHz mono wav).
+2. Forced alignment of the exact script to the voice (pocketsphinx or similar), word by word, with a spoken-form replacement table ("1967" → "nineteen sixty seven", "ZL1" → "z l one"). Every token must align.
+3. Refine onsets to the real energy onset so visuals never lead the voice.
+4. Tighten: silences ≥ 0.12 s → 0.04 s (0.08–0.12 s gaps between words), remap word times, keep a time map so the character video follows the same cuts (mouth stays in sync). Keep originals.
+5. Voice clarity: `highpass=f=80, equalizer 250 Hz -2 dB, equalizer 2.5 kHz +2.5 dB, deesser, acompressor ratio 2 threshold -18 dB, alimiter 0.95`.
+6. Character: extracted from the given video frame by frame through the time map, played exactly as given (no bob/shake/re-centring), full body, fixed position; extract at 30 fps, hold each frame 2 output frames.
+7. Cars: remove background (incl. checkerboard), crop, scale every car to its real length in mm, find both wheel centres/radii (hub rotational symmetry), verify with a crop strip; wheels spin around the true hub, calipers never spin.
+8. Helper `at(phrase, occurrence)` → start time of a word sequence; every visual keyed to it.
+9. Render frames in parallel chunks, concat, mux, check loudness, inspect test frames before sending.
+
+## 6. Captions
+Montserrat Black, ALL CAPS, letter spacing -5.5%, black outline ~10% of text size, solid black drop shadow down-right ~7.5%, ~76 px, one line centred above the character's head (shrink if too wide). Fill yellow #F6E824 (Format A) or red (Format B) unless told otherwise. 1–3 words per chunk (join while ≤ 11 characters), punctuation kept, new chunk after every comma/full stop. No pop animation: hard cuts; chunk disappears in a pause > 0.6 s.
+
+## 7. Cars on screen and motion
+- One car at a time, side view, front right, on a dashed road line, with speed lines; drives in from the left in 0.3 s and out to the right in 0.3 s. Next car comes in as the previous leaves.
+- Trim of the same car → swap in place (thud + rev) instead of full exit.
+- Props interact with the car: crown drops on the roof, circle drawn around a feature, red X over a car that "died", horsepower counter climbs, gauge needle sweeps, cylinders for "V8", plug for "plug-in", bolt for "electric".
+- Name keys: rounded keycaps, thick black outline, white bold letters, each its own colour (red, blue, gold, dark grey, green). The name being explained sits in a key at the top of the scene and gets a yellow hand-drawn circle at its word. Supporting words in smaller keys in a row under it, each popping on its word.
+- Numbers pop in a gold or red key on their word; horsepower/big numbers count up (~1 s).
+- "Here's the twist" → big question mark in the middle, no car.
+- Recap "So a … is …" → the cars/keys named, each circled on its word, driving on a road.
+- Ending: on "And if you want to learn more…" a cheat-sheet card: dark header "[BRAND] · CHEAT SHEET", one row per name (coloured key + 2–4 word meaning). Last frame should loop back well to the first.
+
+## 8. The hook (first ~2 s)
+Format A: frame 1 = rear-view car, big, centred in the top area, tail lights glowing. From t = 0.05 s, 4 badge keys pop off their real place on the boot with a small burst of coloured lines and fly up above the roof in two rows (2 + 2), each its own colour, ~54 px text, pop-pop-pop-pop 0.15 s apart, pop sound each. Camera pushes in slowly (~1.45×) anchored below the car. By ~2 s the car slides out and the first explanation car drives in.
+Format B: most famous generation slides in from the left on the brand word (whoosh + thud); on "generation(s) explained" it shrinks into a grid of every generation (3 per row), each popping 0.05 s apart, all driving with speed lines; by the first year (~2 s) the grid drives out right and gen 1 drives in. Timeline bar at the very top for the whole video (first year left, latest right, red fill + white knob moving over the video). Each generation gets "GEN n" key circled on its year + year in a gold key.
+
+## 9. Sound effects
+Soft, short, ~12% peak of the mix: whoosh on car enter/leave; thud + rev on swap; pop for every key/icon/badge; rev on horsepower; tyre screech on "ended/died/killed"; thud on section changes; ding on the cheat sheet. Mix with voice, then loudnorm.
+
+## 10. Deliverables
+After the script: the ChatGPT prompt file + list "image → script line". After the images: OK / wrong + corrected prompt per image. After the character video: the MP4, its length, a short list of what each part shows. Ask before changing anything not in the script or these rules.
