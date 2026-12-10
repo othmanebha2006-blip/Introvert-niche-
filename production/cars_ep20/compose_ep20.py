@@ -50,7 +50,7 @@ HOOK_BADGES = [  # label, colours, origin on the boot (source px), row
     ('GT', ((70, 74, 82), (30, 32, 36)), (1058, 478), 1),           # GT badge
     ('5.0 V8', ((250, 150, 40), (200, 100, 20)), (330, 845), 1),    # quad exhaust tips
 ]
-HOOK_GAP = 0.4   # user, 10 Dec 2026: four keys, one after another - not fast, not all at once
+HOOK_GAP = 0.15   # user, 10 Dec 2026: pop pop pop pop - each key right after the other, no wait
 TAIL_LIGHTS = [(320, 440), (1215, 440)]
 
 
