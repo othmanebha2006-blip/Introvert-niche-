@@ -761,8 +761,10 @@ def make_sfx():
             return (np.sin(2 * np.pi * 1320 * t) + 0.5 * np.sin(2 * np.pi * 2640 * t) + 0.25 * np.sin(2 * np.pi * 3960 * t)) * np.exp(-t * 4) * 0.6
         raise KeyError(kind)
 
+    GAIN = dict(rev=0.0, pop=0.5)          # user: engine "vrrr" removed, key/icon pops lowered
     for t, k in SFX:
-        x = snd(k).astype(np.float32); x /= max(1e-6, np.abs(x).max())
+        if GAIN.get(k, 1.0) == 0: continue
+        x = snd(k).astype(np.float32); x /= max(1e-6, np.abs(x).max()); x *= GAIN.get(k, 1.0)
         i = int(t * sr); out[i:i + len(x)] += x[:max(0, n - i)]
     sf.write("work/sfx.wav", out[:int(T_END * sr)], sr)
 
