@@ -10,20 +10,22 @@ PX = 0.2  # px per mm in the SVG (rendered at 2x => 0.4 px/mm)
 
 # Real dimensions (mm) and shape points. d_* are distances from the FRONT bumper.
 CARS = {
- 'BMW_2002':      dict(L=4230, H=1410, WB=2500, fo=800, r=300, name='1973 BMW 2002'),
- 'E21_1975':      dict(L=4355, H=1380, WB=2563, fo=840, r=300, name='1975 BMW E21'),
- 'E30_1982':      dict(L=4325, H=1380, WB=2570, fo=800, r=300, name='1985 BMW E30'),
- 'E36_1990':      dict(L=4433, H=1393, WB=2700, fo=780, r=310, name='1991 BMW E36'),
- 'E36_COMPACT':   dict(L=4210, H=1393, WB=2700, fo=780, r=310, name='1995 BMW E36 Compact'),
- 'E46_1998':      dict(L=4471, H=1415, WB=2725, fo=790, r=320, name='2001 BMW E46'),
- 'E90_2005':      dict(L=4520, H=1421, WB=2760, fo=800, r=330, name='2006 BMW E90'),
- 'E90_335I':      dict(L=4520, H=1421, WB=2760, fo=800, r=335, name='2007 BMW 335i'),
- 'F30_2012':      dict(L=4624, H=1429, WB=2810, fo=790, r=335, name='2013 BMW F30'),
- 'E92_335I_COUPE': dict(L=4580, H=1395, WB=2760, fo=800, r=335, name='2007 BMW 335i Coupe'),
- 'G20_330E':      dict(L=4709, H=1435, WB=2851, fo=800, r=340, name='2020 BMW 330e'),
- 'G20_M340I':     dict(L=4709, H=1435, WB=2851, fo=800, r=345, name='2023 BMW M340i'),
- 'F32_4_SERIES':  dict(L=4638, H=1362, WB=2810, fo=790, r=335, name='2014 BMW 4 Series Coupe'),
- 'G21_TOURING':   dict(L=4709, H=1445, WB=2851, fo=800, r=340, name='2023 BMW 3 Series Touring'),
+ 'CAMARO_1967': dict(L=4699, H=1306, WB=2743, fo=939, r=330, name='1967 Chevrolet Camaro'),
+ 'CAMARO_1969': dict(L=4719, H=1306, WB=2743, fo=948, r=330, name='1969 Chevrolet Camaro'),
+ 'MUSTANG_1965': dict(L=4613, H=1300, WB=2743, fo=898, r=320, name='1965 Ford Mustang'),
+ 'CAMARO_1970': dict(L=4890, H=1270, WB=2743, fo=1031, r=340, name='1970 Chevrolet Camaro'),
+ 'CAMARO_1982': dict(L=4775, H=1270, WB=2565, fo=1061, r=320, name='1982 Chevrolet Camaro'),
+ 'CAMARO_IROC_Z_1985': dict(L=4775, H=1270, WB=2565, fo=1061, r=330, name='1985 Camaro IROC-Z'),
+ 'CAMARO_1993': dict(L=4910, H=1300, WB=2568, fo=1124, r=330, name='1993 Chevrolet Camaro Z28'),
+ 'CAMARO_1998_Z28': dict(L=4910, H=1310, WB=2568, fo=1124, r=330, name='1998 Chevrolet Camaro Z28'),
+ 'CAMARO_2010_SS': dict(L=4836, H=1377, WB=2852, fo=952, r=360, name='2010 Chevrolet Camaro SS'),
+ 'CAMARO_2010_YELLOW': dict(L=4836, H=1377, WB=2852, fo=952, r=360, name='2010 Camaro (yellow)'),
+ 'CAMARO_ZL1_2012': dict(L=4836, H=1380, WB=2852, fo=952, r=360, name='2012 Camaro ZL1'),
+ 'CAMARO_2016_SS': dict(L=4784, H=1349, WB=2811, fo=947, r=355, name='2016 Chevrolet Camaro SS'),
+ 'CAMARO_ZL1_2017': dict(L=4783, H=1344, WB=2811, fo=947, r=355, name='2017 Camaro ZL1'),
+ 'CADILLAC_ATS': dict(L=4643, H=1422, WB=2775, fo=897, r=340, name='2016 Cadillac ATS'),
+ 'CHALLENGER_2023': dict(L=5027, H=1460, WB=2946, fo=999, r=360, name='2023 Dodge Challenger'),
+ 'MUSTANG_2024': dict(L=4811, H=1397, WB=2720, fo=1004, r=355, name='2024 Ford Mustang GT'),
 }
 
 

@@ -74,20 +74,12 @@ BG_COLOR = (255, 255, 255)   # Style 2: plain pure white (user's background, 6 D
 
 
 def make_background():
-    """OLD graph-paper grid background (cars_ep1), brought back as a test (user, 8 Dec 2026):
-    #ECEDEF, thin lines every 27 px, thicker every 108 px, soft vignette, light grain."""
-    bg = Image.new('RGB', (W, H), (236, 237, 239))
-    d = ImageDraw.Draw(bg)
-    for x in range(0, W, 27): d.line([(x, 0), (x, H)], fill=(226, 228, 231), width=1)
-    for y in range(0, H, 27): d.line([(0, y), (W, y)], fill=(226, 228, 231), width=1)
-    for x in range(0, W, 108): d.line([(x, 0), (x, H)], fill=(212, 214, 218), width=2)
-    for y in range(0, H, 108): d.line([(0, y), (W, y)], fill=(212, 214, 218), width=2)
-    a = np.asarray(bg).astype(np.float32)
-    yy, xx = np.mgrid[0:H, 0:W]
-    v = 1 - 0.16 * (((xx - W / 2) / (W * 0.75)) ** 2 + ((yy - H * 0.45) / (H * 0.7)) ** 2)
-    noise = np.random.default_rng(3).normal(0, 2.2, (H, W, 1))
-    a = np.clip(a * v[..., None] + noise, 0, 255).astype(np.uint8)
-    return Image.fromarray(a)
+    """Plain flat light warm grey, measured from the reference video: same colour everywhere,
+    no grid, no vignette, no gradient - only a very faint grain (std ~1.4) so it never looks banded."""
+    rng = np.random.default_rng(3)
+    a = np.empty((H, W, 3), np.float32)
+    a[:] = BG_COLOR
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 
 
 # ---------------------------------------------------------------- text helpers
@@ -707,16 +699,16 @@ def cheat_sheet(fr, tr):
     d.rounded_rectangle((4, 4, 944, 744), radius=36, fill=(255, 255, 255), outline=INK, width=6)
     d.rounded_rectangle((4, 4, 944, 104), radius=36, fill=(30, 30, 30))
     d.rectangle((4, 70, 944, 104), fill=(30, 30, 30))
-    d.text((474, 56), '3 SERIES GENERATIONS · CHEAT SHEET', font=font(FONT_MONO, 36), fill=YEL, anchor='mm')
+    d.text((474, 56), 'CAMARO GENERATIONS · CHEAT SHEET', font=font(FONT_MONO, 36), fill=YEL, anchor='mm')
     rows = [
-        (['E21'], 'red', '1975 · THE FIRST'),
-        (['E30'], 'red', '1982 · 4 DOORS · DIESEL'),
-        (['E36'], 'blue', '1990 · COMPACT 1994'),
-        (['E46'], 'gold', '1998 · 50:50 LEGEND'),
-        (['E90'], 'dark', '2005 · 335i TWIN TURBO'),
-        (['F30'], 'blue', '2012 · 2.0 TURBO 4'),
-        (['G20'], 'red', '2019 · PLUG-IN · M340i'),
-        (['4 SERIES'], 'dark', '2013 · COUPE + CABRIO'),
+        (['GEN 1'], 'red', '1967 · THE ORIGINAL'),
+        (['GEN 2'], 'blue', '1970 · LONGER + LOWER'),
+        (['GEN 3'], 'dark', '1982 · IROC-Z 1985'),
+        (['GEN 4'], 'red', '1993 · LS1 V8 305 HP'),
+        (['GAP'], 'dark', '2002-2009 · NO CAMARO'),
+        (['GEN 5'], 'blue', '2010 · ZL1 580 HP'),
+        (['GEN 6'], 'dark', '2016 · ZL1 650 HP'),
+        (['END'], 'gold', '2024 · MUSTANG ALONE'),
     ]
     y = 150
     for keys, st, lab in rows:

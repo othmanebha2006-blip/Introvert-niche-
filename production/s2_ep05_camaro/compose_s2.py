@@ -1,5 +1,5 @@
-"""Style 2, episode 4: "Every BMW 3 Series generation explained" (60 fps).
-White background, red captions, side-view hook + generation grid, timeline bar 1975-2019.
+"""Style 2, episode 5: "Every Chevrolet Camaro generation explained" (60 fps).
+White background, red captions, side-view hook + generation grid, timeline bar 1967-2024.
 """
 import math, os, random, subprocess, sys, functools
 import numpy as np
@@ -345,11 +345,12 @@ def hp_seq(top, n=28, plus=''):
     return [f'{int(top * k / n):,} HP' for k in range(n)] + [f'{top:,}{plus} HP']
 
 
+
 # ======================================================================= Style 2 HOOK
 # Rule (user, 6 Dec 2026): the brand's most popular car slides in from the left on the brand word, then on
-# "generation explained in one minute" it shrinks and every generation appears, row under row, driving.
-HERO = 'G20_M340I'
-GENS = ['E21_1975', 'E30_1982', 'E36_1990', 'E46_1998', 'E90_2005', 'F30_2012', 'G20_M340I']
+# "generation explained" it shrinks and every generation appears, row under row, driving.
+HERO = 'CAMARO_1969'
+GENS = ['CAMARO_1967', 'CAMARO_1970', 'CAMARO_1982', 'CAMARO_1993', 'CAMARO_2010_SS', 'CAMARO_2016_SS', 'CAMARO_1969']
 HERO_SC = 0.19
 GRID_SC = 0.062
 GRID = {k: ((190 + 350 * (i % 3)) if i < 6 else 540, 380 + 150 * (i // 3)) for i, k in enumerate(GENS)}
@@ -357,8 +358,8 @@ GRID = {k: ((190 + 350 * (i % 3)) if i < 6 else 540, 380 + 150 * (i // 3)) for i
 
 def hook(L, t):
     a = ph
-    t0, t_land = a('Every'), a('Series', 1) + 0.15
-    t_sh, t_out = a('generation'), a('E21') - 0.05
+    t0, t_land = a('Every'), a('Camaro', 1) + 0.15
+    t_sh, t_out = a('generation'), a('1967', 1) - 0.05
     trav = _V.CRUISE * t
     if t < t_sh:
         if t < t_land:
@@ -371,18 +372,17 @@ def hook(L, t):
         ground_line(L, t, GY)
         draw_car(L, HERO, cx, GY, HERO_SC, travel=trav + cx, t=t)
         return
-    # ---- grid of every generation, driving
     exit_p = ease_in(clamp01((t - t_out) / 0.4))
     for i, k in enumerate(GENS):
         gx, gy = GRID[k]
         if k == HERO:
-            p = ease_out(clamp01((t - t_sh) / 0.55))
+            p = ease_out(clamp01((t - t_sh) / 0.45))
             cx, y, sc = lerp(CX, gx, p), lerp(GY, gy, p), lerp(HERO_SC, GRID_SC, p)
         else:
-            ta = t_sh + 0.06 + i * 0.06
+            ta = t_sh + 0.04 + i * 0.05
             if t < ta:
                 continue
-            p = ease_out(clamp01((t - ta) / 0.45))
+            p = ease_out(clamp01((t - ta) / 0.35))
             cx, y, sc = lerp(-200, gx, p), gy, GRID_SC
         cx += exit_p * (W + 400)
         sc = round(sc, 3)
@@ -398,9 +398,7 @@ def hook(L, t):
 
 
 # ======================================================================= Style 2 TIMELINE BAR
-# Rule (user, 6 Dec 2026): simple timeline at the top, first year on the left, latest car's year on the right,
-# filling up gradually over the length of the video.
-TL_Y0, TL_Y1, TL_X0, TL_X1 = 1975, 2019, 250, 830
+TL_Y0, TL_Y1, TL_X0, TL_X1 = 1967, 2024, 250, 830
 TL_Y = 118
 TL_RED = (237, 28, 36)
 
@@ -432,15 +430,6 @@ def feat_xy(info, key, sc, fx, fy):
     return info['x0'] + pad + fx * (im.width - 2 * pad), info['y0'] + pad + fy * (im.height - 2 * pad), im.width - 2 * pad, im.height - 2 * pad
 
 
-def circle_on(L, t, t0, cars, key, fx, fy, rx, ry, col=YEL):
-    c = car_of(cars, key)
-    if not c or t < t0:
-        return
-    _, st, info = c
-    x, y, w, h = feat_xy(info, key, st['sc'], fx, fy)
-    ellipse_draw(L, x, y, rx * w, ry * h, t - t0, col=col)
-
-
 def red_x(L, x, y, s, tr, width=14):
     if tr < 0:
         return
@@ -461,108 +450,24 @@ def name_key(L, t, label, t0, style='yellow', size=84, hi_t=None):
 
 
 def keys_row(L, t, items, t0, size=74, gap=16, y=None):
-    keys = [(l, s if t >= ton else 'ghost', size) for l, s, ton in items]
-    return bar(L, t, keys, y=BAR_Y if y is None else y, t0=t0, gap=gap)
-
-
-def circle_key(L, t, boxes, i, t0):
-    if t >= t0:
-        bx = boxes[i]
-        ellipse_draw(L, bx[0], bx[1], bx[2] / 2 + 22, bx[3] / 2 + 18, t - t0)
-
-
-def ghost_behind(L, key, front_key, align='rear'):
-    Lf = CAR_META[front_key]['L'] * SC
-    Lg = CAR_META[key]['L'] * SC
-    cx = CX - Lf / 2 + Lg / 2 if align == 'rear' else CX + Lf / 2 - Lg / 2
-    draw_car(L, key, cx, GY, SC, ghost=True)
-
-
-
-
-# ======================================================================= helpers
-def feat_xy(info, key, sc, fx, fy):
-    im = _V.car_base(key, sc)
-    f = sc / C.PX_MM_RENDER
-    pad = 80 * f
-    return info['x0'] + pad + fx * (im.width - 2 * pad), info['y0'] + pad + fy * (im.height - 2 * pad), im.width - 2 * pad, im.height - 2 * pad
-
-
-def circle_on(L, t, t0, cars, key, fx, fy, rx, ry, col=YEL):
-    c = car_of(cars, key)
-    if not c or t < t0:
-        return
-    _, st, info = c
-    x, y, w, h = feat_xy(info, key, st['sc'], fx, fy)
-    ellipse_draw(L, x, y, rx * w, ry * h, t - t0, col=col)
-
-
-def red_x(L, x, y, s, tr, width=14):
-    if tr < 0:
-        return
-    d = ImageDraw.Draw(L)
-    p = ease_out(clamp01(tr / 0.25))
-    d.line([(x - s, y - s), (x - s + 2 * s * p, y - s + 2 * s * p)], fill=RED, width=width)
-    if tr > 0.12:
-        q = ease_out(clamp01((tr - 0.12) / 0.25))
-        d.line([(x + s, y - s), (x + s - 2 * s * q, y - s + 2 * s * q)], fill=RED, width=width)
-
-
-def name_key(L, t, label, t0, style='yellow', size=84, hi_t=None):
-    boxes = bar(L, t, [(label, style, size)], y=BAR_Y, t0=t0)
-    if hi_t is not None:
-        bx = boxes[0]
-        ellipse_draw(L, bx[0], bx[1], bx[2] / 2 + 26, bx[3] / 2 + 22, t - hi_t)
+    """Exact sync (user, 10 Dec 2026): reserve the layout, but draw each key only from its own word - no ghosts."""
+    yy = BAR_Y if y is None else y
+    ims = [keycap(l, s, size) for l, s, _ in items]
+    x = W / 2 - (sum(i.width for i in ims) + gap * (len(ims) - 1)) / 2
+    boxes = []
+    for (l, s, ton), im in zip(items, ims):
+        bx = (x + im.width / 2, yy, im.width, im.height)
+        if t >= ton:
+            pop(L, im, bx[0], bx[1], t - ton)
+        boxes.append(bx)
+        x += im.width + gap
     return boxes
 
 
-def keys_row(L, t, items, t0, size=74, gap=16, y=None):
-    keys = [(l, s if t >= ton else 'ghost', size) for l, s, ton in items]
-    return bar(L, t, keys, y=BAR_Y if y is None else y, t0=t0, gap=gap)
-
-
 def circle_key(L, t, boxes, i, t0):
     if t >= t0:
         bx = boxes[i]
         ellipse_draw(L, bx[0], bx[1], bx[2] / 2 + 22, bx[3] / 2 + 18, t - t0)
-
-
-def ghost_behind(L, key, front_key, align='rear'):
-    Lf = CAR_META[front_key]['L'] * SC
-    Lg = CAR_META[key]['L'] * SC
-    cx = CX - Lf / 2 + Lg / 2 if align == 'rear' else CX + Lf / 2 - Lg / 2
-    draw_car(L, key, cx, GY, SC, ghost=True)
-
-
-
-
-# ======================================================================= timeline
-def shark(w=170):
-    im, d, P = _canvas(w)
-    S = 3
-    k = lambda x, y: (x * P, y * P)
-    body = [k(0.04, 0.58), k(0.3, 0.42), k(0.44, 0.4), k(0.52, 0.12), k(0.62, 0.4), k(0.8, 0.44), k(0.9, 0.36), k(0.98, 0.26),
-            k(0.94, 0.52), k(0.98, 0.76), k(0.88, 0.66), k(0.74, 0.66), k(0.4, 0.7), k(0.16, 0.68)]
-    d.polygon(body, fill=(120, 140, 160), outline=INK, width=5 * S)
-    d.ellipse((*k(0.14, 0.5), *k(0.19, 0.55)), fill=INK)
-    for i in range(3):
-        x = 0.25 + i * 0.04
-        d.line((*k(x, 0.5), *k(x - 0.015, 0.6)), fill=INK, width=3 * S)
-    return im.resize((w, w), Image.LANCZOS)
-
-
-def digital_dash(w=210):
-    h = int(w * 0.52)
-    S = 2
-    im = Image.new('RGBA', (w * S, h * S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle((0, 0, w * S - 1, h * S - 1), radius=18 * S, fill=(22, 24, 28), outline=INK, width=5 * S)
-    d.text((w * S * 0.36, h * S * 0.5), '88', font=font(FONT_BLACK, int(h * 0.62) * S), fill=(80, 255, 140), anchor='mm')
-    for i in range(6):
-        x0 = w * S * (0.64 + i * 0.05)
-        top = h * S * (0.72 - i * 0.08)
-        d.rectangle((x0, top, x0 + w * S * 0.035, h * S * 0.8), fill=(255, 190, 40) if i < 4 else (255, 70, 60))
-    return im.resize((w, h), Image.LANCZOS)
 
 
 @functools.lru_cache(None)
@@ -570,40 +475,33 @@ def mini(key, k=0.35):
     return _V.car_base(key, SC * k)
 
 
-def crown_on(L, t, t0, cars, key, size=110):
-    c = car_of(cars, key)
-    if c and t >= t0:
-        _, st, info = c
-        drop(L, icon('crown', size), st['cx'] - 40, info['top'] - 50, t - t0, from_y=-150)
-
-
 def build():
     SEGS.clear()
     SHAKES.clear()
     a = ph
-    seg('E21_1975', a('E21'), a('E30', 1))
-    seg('E30_1982', a('E30', 1), a('E36'))
-    seg('E36_1990', a('E36'), a('Then the legend'), swaps=[(a('compact'), 'E36_COMPACT')])
-    seg('E46_1998', a('Then the legend'), a('Then the first'))
-    seg('E90_2005', a('Then the first'), a('F30'), swaps=[(a('2006'), 'E92_335I_COUPE')])
-    seg('F30_2012', a('F30'), a('G20', 1))
-    seg('G20_330E', a('G20', 1), a("Here's"), swaps=[(a('M'), 'G20_M340I')])
-    seg('F32_4_SERIES', a('The coupe'), a('so'))
-    seg('G20_330E', a('so'), a('So an'), swaps=[(a('estate'), 'G21_TOURING')])
-    seg('E30_1982', a('So an'), a('And if you'), swaps=[(a('and a G20'), 'G20_330E')])
+    seg('CAMARO_1967', a('1967', 1), a('1970'))
+    seg('CAMARO_1970', a('1970'), a('1982'))
+    seg('CAMARO_1982', a('1982'), a('1993'), swaps=[(a('IROC'), 'CAMARO_IROC_Z_1985')])
+    seg('CAMARO_1993', a('1993'), a('Then the gap'), swaps=[(a('1998'), 'CAMARO_1998_Z28')])
+    seg('CAMARO_2010_SS', a('2010'), a('Its 2012'), swaps=[(a('Bumblebee'), 'CAMARO_2010_YELLOW')])
+    seg('CAMARO_ZL1_2012', a('Its 2012'), a('2016'))
+    seg('CAMARO_2016_SS', a('2016'), a('Its 2017'), swaps=[(a('Cadillac'), 'CADILLAC_ATS')])
+    seg('CAMARO_ZL1_2017', a('Its 2017'), a("Here's"))
+    seg('CAMARO_ZL1_2017', a('The Camaro ended'), a('Even'), swaps=[(a('Dodge'), 'CHALLENGER_2023'), (a('Mustang', 2), 'MUSTANG_2024')])
+    seg('CAMARO_1967', a('So a'), a('And if you'), swaps=[(a('2017', 2), 'CAMARO_ZL1_2017')])
 
 
 # ======================================================================= scenes
 def scene_layer(t):
     L = Image.new('RGBA', (W, 1000), (0, 0, 0, 0))
     a = ph
-    if t < a('E21') + 0.5:
+    if t < a('1967', 1) + 0.5:
         hook(L, t)
-    road = between(t, a('So an'), a('And if you'))
+    road = between(t, a('So a'), a('And if you'))
     if road:
         mountains_road(L, t, GY)
     active = [s for s in SEGS if seg_state(s, t)]
-    if active and t >= a('E21'):
+    if active and t >= a('1967', 1):
         k = max(seg_state(s, t)['lines'] for s in active)
         speed_lines(L, t, 400, GY - 20, k)
         if not road:
@@ -611,12 +509,6 @@ def scene_layer(t):
     cars = draw_cars(L, t)
     beats(L, t, cars)
     return L
-
-
-def word_under(L, t, boxes, i, text, t0, col=INK, size=40):
-    if t >= t0:
-        bx = boxes[i]
-        pop(L, word_lbl(text, size, col), bx[0], bx[1] + bx[3] / 2 + 40, t - t0)
 
 
 def yr(L, t, label, t0, x, y, style='gold', size=54):
@@ -632,161 +524,159 @@ def kc(L, t, label, t0, x, y, style='dark', size=46):
 def beats(L, t, cars):
     a = ph
     LX, RX, IY = 190, 890, 450
-    # ---- E21, 1975: small rear wheel drive sedan, replaced the 02 series; 1977 six cylinder
-    if between(t, a('E21'), a('E30', 1)):
-        name_key(L, t, 'E21', a('E21'), 'red', 100, hi_t=a('E21'))
-        if t < a('and', 1):
-            yr(L, t, '1975', a('1975'), RX, IY)
-            if t < a('replaced'):
-                kc(L, t, 'SMALL', a('small'), LX, IY, 'dark', 44)
-                kc(L, t, 'RWD', a('rear', 1), 540, IY, 'blue', 46)
-            else:
-                pop(L, mini('BMW_2002', 0.5), LX + 60, IY + 10, t - a('replaced'))
-                kc(L, t, '02 SERIES', a('02'), LX + 60, IY - 90, 'dark', 40)
-                red_x(L, LX + 60, IY + 10, 70, t - a('series', 2))
+    # ---- GEN 1, 1967: the original, Chevy's answer to the Mustang
+    if between(t, a('1967', 1), a('1970')):
+        name_key(L, t, 'GEN 1', a('1967', 1), 'red', 100, hi_t=a('1967', 1))
+        yr(L, t, '1967', a('1967', 1), RX, IY)
+        if t < a('answer'):
+            kc(L, t, 'ORIGINAL', a('original', 1), LX + 20, IY, 'gold', 46)
         else:
-            yr(L, t, '1977', a('1977'), RX, IY)
-            if t >= a('six', 1):
-                pop(L, cylinders(6, 44), LX + 90, IY, t - a('six', 1))
-                kc(L, t, '6 CYL', a('cylinder', 1), 540, IY + 90, 'red', 40)
-    # ---- E30, 1982: the loved one, boxy and light, first 3 Series with four doors and a diesel; over two million built
-    if between(t, a('E30', 1), a('E36')):
-        name_key(L, t, 'E30', a('E30', 1), 'red', 100, hi_t=a('E30', 1))
-        if t < a('and', 3):
-            if t < a('boxy') and t >= a('love'):
-                pop(L, heart(130), LX, IY, t - a('love'))
+            pop(L, word_lbl('VS', 70, RED), 540, IY, t - a('answer'))
+            if t >= a('Mustang', 1):
+                pop(L, mini('MUSTANG_1965', 0.5), LX + 20, IY + 10, t - a('Mustang', 1))
+    # ---- GEN 2, 1970: longer and lower, lasted until 1981
+    if between(t, a('1970'), a('1982')):
+        name_key(L, t, 'GEN 2', a('1970'), 'blue', 100, hi_t=a('1970'))
+        if t < a('lasted'):
+            yr(L, t, '1970', a('1970'), RX, IY)
+        if t < a('lasted'):
+            kc(L, t, 'LONGER', a('longer'), LX + 10, IY, 'dark', 46)
+            kc(L, t, 'LOWER', a('lower'), 500, IY, 'dark', 46)
+        else:
+            yr(L, t, '1970', a('lasted'), LX, IY, 'gold', 54)
+            arrow_draw(L, (LX + 110, IY), (RX - 110, IY), t - a('lasted'), dur=0.5)
+            yr(L, t, '1981', a('1981'), RX, IY, 'red', 54)
+    # ---- GEN 3, 1982: started with a four cylinder; 1985 IROC-Z brought the performance back
+    if between(t, a('1982'), a('1993')):
+        if t < a('IROC'):
+            name_key(L, t, 'GEN 3', a('1982'), 'dark', 100, hi_t=a('1982'))
             yr(L, t, '1982', a('1982'), RX, IY)
-            kc(L, t, 'BOXY', a('boxy'), LX, IY, 'dark', 46)
-            kc(L, t, 'LIGHT', a('light', 1), 540, IY, 'green', 46)
-        elif t < a('Over'):
-            kc(L, t, '4 DOORS', a('four', 1), LX + 20, IY, 'blue', 46)
-            circle_on(L, t, a('door', 1), cars, 'E30_1982', 0.47, 0.5, 0.25, 0.32)
-            if t >= a('diesel'):
-                pop(L, pump((40, 44, 50), 'D', 120), RX, IY, t - a('diesel'))
+            if t >= a('four'):
+                pop(L, cylinders(4, 44), LX + 70, IY, t - a('four'))
+                kc(L, t, '4 CYL', a('cylinder'), 560, IY, 'dark', 44)
         else:
-            if t >= a('two'):
-                counter_key(L, t, 540, IY, [f'{k / 10:.1f}M' for k in range(0, 20)] + ['2,000,000+'], a('two'), step=0.03, style='gold', size=50)
-            if t >= a('built'):
-                pop(L, factory(130), LX, IY, t - a('built'))
-    # ---- E36, 1990: rounder, cheaper to build; compact hatchback in 1994
-    if between(t, a('E36'), a('Then the legend')):
-        name_key(L, t, 'E36', a('E36'), 'blue', 100, hi_t=a('E36'))
-        if t < a('compact'):
-            yr(L, t, '1990', a('1990'), RX, IY)
-            kc(L, t, 'ROUNDER', a('rounder'), LX + 20, IY, 'dark', 44)
-            kc(L, t, 'CHEAPER', a('cheaper'), 540, IY, 'green', 44)
+            name_key(L, t, 'IROC-Z', a('IROC'), 'red', 96, hi_t=a('IROC'))
+            yr(L, t, '1985', a('1985'), RX, IY)
+            if t >= a('performance'):
+                gauge(L, LX + 60, IY + 20, 85, ease_out(clamp01((t - a('performance')) / 0.6)) * 0.95)
+                kc(L, t, 'PERFORMANCE', a('performance'), 520, IY, 'red', 42)
+    # ---- GEN 4, 1993; 1998 LS1 V8, 305 hp
+    if between(t, a('1993'), a('Then the gap')):
+        if t < a('1998'):
+            name_key(L, t, 'GEN 4', a('1993'), 'red', 100, hi_t=a('1993'))
+            yr(L, t, '1993', a('1993'), RX, IY)
         else:
-            kc(L, t, 'COMPACT', a('compact'), LX + 30, IY, 'red', 46)
-            yr(L, t, '1994', a('1994'), RX, IY)
-            circle_on(L, t, a('hatchback'), cars, 'E36_COMPACT', 0.1, 0.4, 0.12, 0.35)
-    # ---- the legend: E46, 1998, smooth straight six, almost perfect 50:50
-    if between(t, a('Then the legend'), a('Then the first')):
-        if t < a('E46'):
-            crown_on(L, t, a('legend'), cars, 'E46_1998')
+            name_key(L, t, 'LS1 V8', a('LS1'), 'dark', 92, hi_t=a('LS1'))
+            yr(L, t, '1998', a('1998'), RX, IY)
+            if t >= a('V8', 1):
+                pop(L, cylinders(8, 34), LX + 110, IY, t - a('V8', 1))
+            if t >= a('305'):
+                counter_key(L, t, 620, IY, hp_seq(305), a('305'), step=0.03, style='red', size=50)
+    # ---- the gap: production ended in 2002, seven years with no Camaro
+    if between(t, a('Then the gap'), a('2010')):
+        name_key(L, t, 'THE GAP', a('gap'), 'dark', 96, hi_t=a('gap'))
+        if t < a('for seven'):
+            if t >= a('Production'):
+                pop(L, factory(170), 540, 600, t - a('Production'))
+                red_x(L, 540, 600, 90, t - a('ended', 1))
+            yr(L, t, '2002', a('2002'), RX, 450)
         else:
-            name_key(L, t, 'E46', a('E46'), 'gold', 100, hi_t=a('E46'))
-            if t < a('smooth'):
-                crown_on(L, t, a('legend'), cars, 'E46_1998')
-            if t < a('almost'):
-                yr(L, t, '1998', a('1998'), RX, IY)
-                if t >= a('straight', 1):
-                    pop(L, cylinders(6, 44), LX + 90, IY, t - a('straight', 1))
-                    kc(L, t, 'STRAIGHT 6', a('six', 2), LX + 90, IY + 90, 'red', 40)
-            else:
-                if t >= a('fifty', 1):
-                    pop(L, word_lbl('50', 84, INK), 330, IY, t - a('fifty', 1))
-                if t >= a('fifty', 2):
-                    pop(L, word_lbl('50', 84, INK), 750, IY, t - a('fifty', 2))
-                if t >= a('weight'):
-                    d = ImageDraw.Draw(L)
-                    p = ease_out(clamp01((t - a('weight')) / 0.3))
-                    d.line((540 - 300 * p, IY + 70, 540 + 300 * p, IY + 70), fill=INK, width=10)
-                    d.polygon([(540, IY + 70), (510, IY + 125), (570, IY + 125)], fill=(237, 28, 36), outline=INK)
-    # ---- first turbo: E90, 2005; 2006 335i twin turbo straight six, 300 hp
-    if between(t, a('Then the first'), a('F30')):
-        if t < a('E90'):
-            pop(L, turbo_icon(150), 540, IY, t - a('turbo', 1))
-        elif t < a('2006'):
-            name_key(L, t, 'E90', a('E90'), 'dark', 100, hi_t=a('E90'))
-            yr(L, t, '2005', a('2005'), RX, IY)
+            if t >= a('seven'):
+                counter_key(L, t, 540, 470, [f'{k} YEARS' for k in range(8)], a('seven'), step=0.05, style='gold', size=60)
+            if t >= a('no'):
+                draw_car(L, 'CAMARO_1998_Z28', CX, GY, SC, ghost=True)
+                red_x(L, CX, GY - 120, 110, t - a('no'))
+    # ---- GEN 5, 2010: retro like the 1969 car; Bumblebee in Transformers
+    if between(t, a('2010'), a('Its 2012')):
+        name_key(L, t, 'GEN 5', a('2010'), 'blue', 100, hi_t=a('2010'))
+        if t < a('and', 6):
+            yr(L, t, '2010', a('2010'), RX, IY)
+            kc(L, t, 'RETRO', a('retro'), LX, IY, 'gold', 46)
+            if t >= a('1969'):
+                pop(L, mini('CAMARO_1969', 0.5), 500, IY + 10, t - a('1969'))
+                yr(L, t, '1969', a('1969'), 500, IY - 80, 'red', 40)
         else:
-            name_key(L, t, '335i', a('335i'), 'blue', 96, hi_t=a('335i'))
-            yr(L, t, '2006', a('2006'), RX, IY)
-            if t >= a('twin'):
-                pop(L, turbo_icon(95), LX - 40, IY, t - a('twin'))
-                pop(L, turbo_icon(95), LX + 60, IY, t - a('turbo', 2))
-            if t >= a('straight', 2):
-                kc(L, t, 'STRAIGHT 6', a('straight', 2), 540, IY, 'red', 40)
-            if t >= a('300'):
-                counter_key(L, t, RX, IY + 100, hp_seq(300), a('300'), step=0.03, style='red', size=46)
-    # ---- F30, 2012: 2.0 litre turbo four cylinder as the main engine
-    if between(t, a('F30'), a('G20', 1)):
-        name_key(L, t, 'F30', a('F30'), 'blue', 100, hi_t=a('F30'))
+            if t >= a('movie'):
+                pop(L, clapper(140), LX + 10, IY, t - a('movie'))
+            if t >= a('star'):
+                pop(L, icon('sparkle', 110), 400, IY, t - a('star'))
+            kc(L, t, 'BUMBLEBEE', a('Bumblebee'), 700, IY, 'gold', 46)
+    # ---- 2012 ZL1: supercharged V8, 580 hp
+    if between(t, a('Its 2012'), a('2016')):
+        name_key(L, t, 'ZL1', a('Z L 1', 1), 'red', 100, hi_t=a('Z L 1', 1))
         yr(L, t, '2012', a('2012'), RX, IY)
-        kc(L, t, '2.0L', a('2.0'), LX, IY, 'dark', 52)
-        if t >= a('turbo', 3):
-            pop(L, turbo_icon(100), 420, IY, t - a('turbo', 3))
-        if t >= a('four', 2):
-            pop(L, cylinders(4, 40), 640, IY, t - a('four', 2))
-        if t >= a('main'):
-            kc(L, t, 'MAIN ENGINE', a('main'), 540, IY + 110, 'gold', 40)
-    # ---- G20, 2019: bigger, heavier, plug-in hybrid, M340i 382 hp
-    if between(t, a('G20', 1), a("Here's")):
-        if t < a('M'):
-            name_key(L, t, 'G20', a('G20', 1), 'red', 100, hi_t=a('G20', 1))
+        if t < a('580'):
+            kc(L, t, 'SUPERCHARGED', a('supercharged'), 480, IY, 'dark', 42)
         else:
-            name_key(L, t, 'M340i', a('M'), 'blue', 92, hi_t=a('M'))
-        if t < a('plug', 1):
-            yr(L, t, '2019', a('2019'), RX, IY)
-            kc(L, t, 'BIGGER', a('bigger'), LX, IY, 'dark', 44)
-            kc(L, t, 'HEAVIER', a('heavier'), 520, IY, 'dark', 44)
-        elif t < a('M'):
-            pop(L, icon('plug', 120), LX + 40, IY, t - a('plug', 1))
-            circle_on(L, t, a('plug', 1), cars, 'G20_330E', 0.72, 0.47, 0.07, 0.14)
-            pop(L, word_lbl('+', 80), 540, IY - 10, t - a('hybrid', 1))
-            pop(L, icon('battery', 120), RX - 40, IY, t - a('hybrid', 1) - 0.1)
-        elif t >= a('382'):
-            counter_key(L, t, 540, IY, hp_seq(382), a('382'), step=0.03, style='red', size=52)
-    if between(t, a("Here's"), a('The coupe')):
+            counter_key(L, t, 480, IY, hp_seq(580), a('580'), step=0.03, style='red', size=50)
+        kc(L, t, 'V8', a('V8', 2), LX - 50, IY, 'red', 50)
+    # ---- GEN 6, 2016: 200 lb lighter, same platform as the Cadillac ATS
+    if between(t, a('2016'), a('Its 2017')):
+        name_key(L, t, 'GEN 6', a('2016'), 'dark', 100, hi_t=a('2016'))
+        yr(L, t, '2016', a('2016'), RX, IY)
+        if t < a('built'):
+            kc(L, t, '-200 LB', a('200'), LX + 20, IY, 'green', 48)
+            kc(L, t, 'LIGHTER', a('lighter'), 500, IY, 'green', 46)
+        else:
+            kc(L, t, 'SAME PLATFORM', a('same', 1), 470, IY, 'blue', 44)
+            kc(L, t, 'CADILLAC ATS', a('Cadillac'), 540, IY + 100, 'gold', 44)
+    # ---- 2017 ZL1: 650 hp
+    if between(t, a('Its 2017'), a("Here's")):
+        name_key(L, t, 'ZL1', a('Z L 1', 2), 'red', 100, hi_t=a('Z L 1', 2))
+        yr(L, t, '2017', a('2017', 1), RX, IY)
+        if t >= a('650', 1):
+            counter_key(L, t, 480, IY, hp_seq(650), a('650', 1), step=0.03, style='red', size=56)
+    if between(t, a("Here's"), a('The Camaro ended')):
         pop(L, icon('question', 150), 540, 440, t - a("Here's"))
-    # ---- coupe and convertible left in 2013 and became the 4 Series
-    if between(t, a('The coupe'), a('so')):
-        if t < a('4'):
-            items = [('COUPE', 'red', a('coupe')), ('CONVERTIBLE', 'red', a('convertible'))]
-            boxes = keys_row(L, t, items, a('coupe'), size=60, gap=24)
-            if t >= a('left'):
-                for bx in boxes:
-                    red_x(L, bx[0], bx[1], 44, t - a('left'), width=12)
-            yr(L, t, '2013', a('2013'), RX, IY)
+    # ---- the Camaro ended in 2024, the Challenger died, the Mustang is alone
+    if between(t, a('The Camaro ended'), a('Even')):
+        if t < a('Dodge'):
+            name_key(L, t, 'CAMARO', a('Camaro', 3), 'red', 92)
+            yr(L, t, '2024', a('2024'), RX, IY)
+            c = car_of(cars, 'CAMARO_ZL1_2017')
+            if c:
+                red_x(L, c[1]['cx'], GY - 130, 120, t - a('ended', 2))
+        elif t < a('Mustang', 2):
+            name_key(L, t, 'CHALLENGER', a('Challenger'), 'gold', 88)
+            c = car_of(cars, 'CHALLENGER_2023')
+            if c:
+                red_x(L, c[1]['cx'], GY - 130, 120, t - a('died'))
+            if t >= a('same', 2):
+                yr(L, t, '2023', a('same', 2), RX, IY)
         else:
-            name_key(L, t, '4 SERIES', a('4'), 'dark', 96, hi_t=a('4'))
-            yr(L, t, '2013', a('2013'), RX, IY)
-    # ---- today's 3 Series: only the sedan and the estate
-    if between(t, a('so'), a('So an')):
-        name_key(L, t, '3 SERIES', a('so'), 'red', 92)
-        if t >= a('sedan'):
-            items = [('SEDAN', 'blue', a('sedan')), ('ESTATE', 'gold', a('estate'))]
-            boxes = keys_row(L, t, items, a('sedan'), size=54, gap=30, y=IY)
-            circle_key(L, t, boxes, 1 if t >= a('estate') else 0, a('estate') if t >= a('estate') else a('sedan'))
-    # ---- recap: E30 the light rear wheel drive classic; G20 the same recipe with a plug-in hybrid
-    if between(t, a('So an'), a('And if you')):
-        items = [('E30', 'red', a('E30', 2)), ('G20', 'blue', a('G20', 2))]
-        boxes = keys_row(L, t, items, a('So an'), size=80, gap=40)
-        cur = (a('G20', 2), 1) if t >= a('G20', 2) else ((a('E30', 2), 0) if t >= a('E30', 2) else None)
+            name_key(L, t, 'MUSTANG', a('Mustang', 2), 'blue', 92)
+            kc(L, t, 'ALONE', a('alone'), 540, IY, 'dark', 50)
+    # ---- the name: a joke aimed at Ford - a small vicious animal that eats Mustangs
+    if between(t, a('Even'), a('So a')):
+        name_key(L, t, 'CAMARO', a('name'), 'red', 96, hi_t=a('name'))
+        if t < a('because'):
+            if t >= a('joke'):
+                pop(L, word_lbl('HA HA', 70, RED), 540, 520, t - a('joke'))
+            if t >= a('Ford'):
+                arrow_draw(L, (540, 590), (540, 710), t - a('aimed'))
+                kc(L, t, 'FORD', a('Ford'), 540, 780, 'blue', 70)
+        else:
+            items = [('SMALL', 'dark', a('small')), ('VICIOUS', 'red', a('vicious')), ('ANIMAL', 'gold', a('animal'))]
+            keys_row(L, t, items, a('small'), size=50, gap=20, y=470)
+            if t >= a('eats'):
+                pop(L, mini('MUSTANG_2024', 0.6), 540, 640, t - a('eats'))
+                red_x(L, 540, 640, 100, t - a('Mustangs'))
+    # ---- recap: 1967 the original Mustang rival; 2017 ZL1 the same fight with 650 hp
+    if between(t, a('So a'), a('And if you')):
+        items = [('1967', 'red', a('1967', 2)), ('ZL1', 'blue', a('2017', 2))]
+        boxes = keys_row(L, t, items, a('So a'), size=80, gap=40)
+        cur = (a('2017', 2), 1) if t >= a('2017', 2) else ((a('1967', 2), 0) if t >= a('1967', 2) else None)
         if cur:
             circle_key(L, t, boxes, cur[1], cur[0])
-        if t < a('and a G20'):
-            kc(L, t, 'LIGHT', a('light', 2), LX, IY, 'green', 44)
-            kc(L, t, 'RWD', a('rear', 2), 540, IY, 'blue', 44)
-            kc(L, t, 'CLASSIC', a('classic'), RX - 20, IY, 'gold', 44)
+        if t < a('and a 2017'):
+            kc(L, t, 'ORIGINAL', a('original', 2), 300, IY, 'gold', 44)
+            kc(L, t, 'MUSTANG RIVAL', a('Mustang', 3), 720, IY, 'blue', 42)
         else:
-            kc(L, t, 'SAME RECIPE', a('same'), LX + 60, IY, 'dark', 42)
-            if t >= a('plug', 2):
-                pop(L, icon('plug', 120), RX - 40, IY, t - a('plug', 2))
+            kc(L, t, 'SAME FIGHT', a('same', 3), 330, IY, 'dark', 44)
+            if t >= a('650', 2):
+                counter_key(L, t, 760, IY, hp_seq(650), a('650', 2), step=0.03, style='red', size=46)
     if a('And if you') <= t < END - 0.25:
         C.cheat_sheet(L, t - a('And if you'))
-
-
 
 
 BG = None
@@ -825,7 +715,7 @@ def main():
         rng = range(a0, a1)
         out = os.path.join(B, f'part_{i}.mp4')
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-                          '-c:v', 'libx264', '-preset', 'slow', '-crf', '12', '-profile:v', 'high', '-tune', 'animation', '-pix_fmt', 'yuv420p', '-x264-params', 'keyint=60:min-keyint=60', out], stdin=subprocess.PIPE)
+                          '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-profile:v', 'high', '-tune', 'animation', '-pix_fmt', 'yuv420p', '-x264-params', 'keyint=60:min-keyint=60', out], stdin=subprocess.PIPE)
     for fi in rng:
         p.stdin.write(render(fi / FPS, fi).tobytes())
         if fi % 300 == 0:

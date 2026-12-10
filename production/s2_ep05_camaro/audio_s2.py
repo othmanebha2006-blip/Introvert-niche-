@@ -1,4 +1,4 @@
-"""Style 2 ep1 sound design keyed to the Chevrolet Corvette generations timeline."""
+"""Style 2 ep5 sound design keyed to the Chevrolet Camaro generations timeline."""
 import os, wave, subprocess
 import numpy as np
 import compose as C
@@ -30,20 +30,23 @@ def main():
         for ts_, _ in s.get('swaps', []):
             add(thud(), ts_, 0.5); add(rev(0.6, 70, 280), ts_, 0.45)
     add(whoosh(0.6), ph('Every') + 0.05, 0.5)                 # hero slides in
-    add(thud(), ph('Series', 1) + 0.15, 0.4)
+    add(thud(), ph('Camaro', 1) + 0.15, 0.4)
     for i in range(7):
-        add(pop(700 + 60 * i), ph('generation') + 0.06 + i * 0.06, 0.3)   # generation grid fills
-    add(whoosh(0.5), ph('E21') - 0.05, 0.4)
-    for p, k in [('E21', 1), ('1975', 1), ('small', 1), ('rear', 1), ('replaced', 1), ('02', 1), ('1977', 1), ('six', 1), ('E30', 1),
-                 ('love', 1), ('1982', 1), ('boxy', 1), ('light', 1), ('four', 1), ('diesel', 1), ('built', 1), ('E36', 1), ('1990', 1),
-                 ('rounder', 1), ('cheaper', 1), ('compact', 1), ('1994', 1), ('E46', 1), ('1998', 1), ('straight', 1), ('fifty', 1),
-                 ('fifty', 2), ('weight', 1), ('E90', 1), ('2005', 1), ('2006', 1), ('335i', 1), ('twin', 1), ('turbo', 2), ('straight', 2),
-                 ('F30', 1), ('2012', 1), ('2.0', 1), ('turbo', 3), ('four', 2), ('main', 1), ('G20', 1), ('2019', 1), ('bigger', 1),
-                 ('heavier', 1), ('plug', 1), ('hybrid', 1), ('M', 1), ('coupe', 1), ('convertible', 1), ('left', 1), ('2013', 1), ('4', 1),
-                 ('so', 1), ('sedan', 1), ('estate', 1), ('E30', 2), ('light', 2), ('rear', 2), ('classic', 1), ('G20', 2), ('same', 1), ('plug', 2)]:
+        add(pop(700 + 60 * i), ph('generation') + 0.04 + i * 0.05, 0.3)   # generation grid fills
+    add(whoosh(0.5), ph('1967', 1) - 0.05, 0.4)
+    for p, k in [('1967', 1), ('original', 1), ('answer', 1), ('Mustang', 1), ('1970', 1), ('longer', 1), ('lower', 1), ('lasted', 1), ('1981', 1),
+                 ('1982', 1), ('four', 1), ('cylinder', 1), ('IROC', 1), ('1985', 1), ('performance', 1), ('1993', 1), ('1998', 1), ('LS1', 1),
+                 ('V8', 1), ('gap', 1), ('Production', 1), ('ended', 1), ('2002', 1), ('seven', 1), ('no', 1), ('2010', 1), ('retro', 1),
+                 ('1969', 1), ('movie', 1), ('star', 1), ('Bumblebee', 1), ('Z L 1', 1), ('supercharged', 1), ('V8', 2), ('2016', 1),
+                 ('200', 1), ('lighter', 1), ('same', 1), ('Cadillac', 1), ('Z L 1', 2), ('2017', 1), ('Camaro', 3), ('ended', 2), ('2024', 1),
+                 ('Challenger', 1), ('died', 1), ('Mustang', 2), ('alone', 1), ('name', 1), ('joke', 1), ('Ford', 1), ('small', 1),
+                 ('vicious', 1), ('animal', 1), ('eats', 1), ('Mustangs', 1), ('1967', 2), ('original', 2), ('Mustang', 3), ('2017', 2),
+                 ('same', 3)]:
         add(pop(760 + (hash(p) % 5) * 90), ph(p, k), 0.3)
-    add(thud(), ph('Then the legend'), 0.5); add(thud(), ph('legend'), 0.45); add(thud(), ph('Then the first'), 0.5); add(thud(), ph("Here's"), 0.5)
-    add(rev(0.9, 70, 300), ph('turbo', 1), 0.45); add(rev(0.9, 80, 340), ph('300'), 0.4); add(rev(0.9, 80, 340), ph('382'), 0.4)
+    add(thud(), ph('Then the gap'), 0.5); add(thud(), ph("Here's"), 0.5); add(thud(), ph('The Camaro ended'), 0.5)
+    add(screech(), ph('ended', 1), 0.35); add(screech(), ph('died'), 0.35)
+    add(rev(0.9, 80, 340), ph('IROC'), 0.4); add(rev(0.9, 80, 340), ph('305'), 0.4); add(rev(0.9, 80, 340), ph('580'), 0.4)
+    add(rev(0.9, 80, 340), ph('650', 1), 0.4); add(rev(0.9, 80, 340), ph('650', 2), 0.4)
     add(ding(), ph('And if you'), 0.4)
     # ---- house sound rule (Nov 2026): continuous bass-heavy bed ~12 dB under the voice, light ducking,
     #      sound effects soft and short so the voice always leads
