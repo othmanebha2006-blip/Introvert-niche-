@@ -40,15 +40,15 @@ def rear_aligned(key, t0, y, sc, rear=150):
 
 # ======================================================================= HOOK (rules 4a)
 HOOK_W = 640
-HOOK_TOP = 330
-HOOK_ZOOM = 0.3
-HOOK_ZOOM_ANCHOR = (540, 960)
+HOOK_TOP = 400
+HOOK_ZOOM = 0.45
+HOOK_ZOOM_ANCHOR = (540, 920)
 HOOK_T0 = 0.05
 HOOK_BADGES = [  # label, colours, origin on the boot (source px), row
     ('FORD', ((60, 110, 210), (25, 60, 150)), (765, 632), 0),       # pops from the number plate
     ('MUSTANG', ((237, 50, 45), (170, 25, 25)), (776, 437), 0),     # running-horse emblem
-    ('GT', ((70, 74, 82), (30, 32, 36)), (1058, 478), 0),           # GT badge
-    ('5.0 V8', ((250, 150, 40), (200, 100, 20)), (330, 845), 0),    # quad exhaust tips
+    ('GT', ((70, 74, 82), (30, 32, 36)), (1058, 478), 1),           # GT badge
+    ('5.0 V8', ((250, 150, 40), (200, 100, 20)), (330, 845), 1),    # quad exhaust tips
 ]
 HOOK_GAP = 0.4   # user, 10 Dec 2026: four keys, one after another - not fast, not all at once
 TAIL_LIGHTS = [(320, 440), (1215, 440)]
@@ -314,7 +314,7 @@ def hook(L, t):
     t_out = T_OUT()
     im, bb, k = hook_car()
     z = hook_zoom(min(t, t_out))
-    ax, ay = W / 2, HOOK_TOP + im.height / 2   # user, 10 Dec 2026: the car grows in place, centred - it does not drift up
+    ax, ay = HOOK_ZOOM_ANCHOR   # as the Toyota hook the user showed (10 Dec 2026): the car grows and rises
     zim = im.resize((int(im.width * z), int(im.height * z)), Image.BICUBIC) if z > 1.001 else im
     slide = ease_in(clamp01((t - t_out) / 0.4))
     bx0 = W / 2 - im.width / 2
@@ -328,7 +328,7 @@ def hook(L, t):
     for p in TAIL_LIGHTS:
         x, y = scr(p)
         glow(L, x, y, 30 * z, 0.75 + 0.25 * math.sin(t * 5))
-    keys = [hook_key(lbl, tp, bt, size=60) for lbl, (tp, bt), _, _ in HOOK_BADGES]
+    keys = [hook_key(lbl, tp, bt, size=54) for lbl, (tp, bt), _, _ in HOOK_BADGES]
     rows = {}
     for i, (_, _, _, r) in enumerate(HOOK_BADGES):
         rows.setdefault(r, []).append(i)
