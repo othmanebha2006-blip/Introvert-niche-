@@ -692,7 +692,7 @@ def beats(L, t, cars):
                 circle_key(L, t, boxes, 2, a('Premium', 1))
         else:
             name_key(L, t, 'PREMIUM', a('Premium', 1), 'gold', 90)
-            pop(L, interior(470), 540, 500, t - a('nicer'))
+            pop(L, interior(430), 540, 485, t - a('nicer'))
     # ---- RTR: package that gives the EcoBoost parts from the faster Mustangs
     if between(t, a('R T R'), a('Dark Horse', 1)):
         name_key(L, t, 'RTR', a('R T R'), 'blue', 120, hi_t=a('R T R'))
