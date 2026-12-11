@@ -38,7 +38,7 @@ Ask which format if not told.
 - **Scene background (user rule 2026-12-11, every video from now on):** exactly like the user's reference IMG_2386:
   pale warm-grey paper (#E4E5E0) over the whole frame, faded blue-grey mountains behind the cars (two layers,
   #CED7E0 / #BBC4D2, drifting slowly), and a dark asphalt road band (#595E62) with white dashes that the tyres sit on;
-  long thin grey speed lines. Code: `cars/lib/scene_bg.py` (`draw_background`, `speed_lines`); preview `cars/lib/scene_bg_preview.png`.
+  long thin grey speed lines. **NOT in the hook:** the hook stays exactly as in the Jeep episode (plain white, rear-view car, badge keys); the mountains + road background starts with a hard cut on the exact frame the explanation starts (first word of the first explained name, when the first car drives in). Code: `cars/lib/scene_bg.py` (`draw_background`, `speed_lines`); preview `cars/lib/scene_bg_preview.png`.
 - **Sound (user feedback, Jeep ep):** no engine rev "vrrr" sound at all; key/icon pops at half volume; car whoosh unchanged.
 
 ## 4. Car images (ChatGPT prompt file)
