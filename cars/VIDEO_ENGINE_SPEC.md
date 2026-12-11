@@ -73,6 +73,10 @@ Different colours for consecutive cars. When two trims share a body, describe wh
 9. Render frames in parallel chunks, concat, mux, check loudness, inspect test frames before sending.
 
 ## 6. Captions
+**MAIN CAPTION (user rule 2026-12-11, all formats, overrides the yellow below):** exactly like `cars/reference/main_caption_reference.mov`:
+fill red **#FB3124**, Montserrat Black ALL CAPS, very tight letters, thick black outline + solid black shadow down-right,
+~80 px, hard cuts, 1-3 words, centred and sitting directly on top of the character's beanie (shadow bottom ~10-15 px above the hat).
+Preview: `cars/lib/caption_preview.png`.
 Montserrat Black, ALL CAPS, letter spacing -5.5%, black outline ~10% of text size, solid black drop shadow down-right ~7.5%, ~76 px, one line centred above the character's head (shrink if too wide). Fill yellow #F6E824 (Format A) or red (Format B) unless told otherwise. 1–3 words per chunk (join while ≤ 11 characters), punctuation kept, new chunk after every comma/full stop. No pop animation: hard cuts; chunk disappears in a pause > 0.6 s.
 
 ## 7. Cars on screen and motion
