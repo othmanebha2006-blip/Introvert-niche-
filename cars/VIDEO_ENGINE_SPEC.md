@@ -35,6 +35,11 @@ Ask which format if not told.
 - Audio AAC 320k 48 kHz, `loudnorm I=-10:TP=-1:LRA=7`, check with ebur128 (about -10 to -11 LUFS).
 - Layout top→bottom: scene area (cars, keys, icons) top ~half; captions; character full body at the bottom, never covered.
 - Background = the one the user gives, used as is.
+- **Scene background (user rule 2026-12-11, every video from now on):** exactly like the user's reference IMG_2386:
+  pale warm-grey paper (#E4E5E0) over the whole frame, faded blue-grey mountains behind the cars (two layers,
+  #CED7E0 / #BBC4D2, drifting slowly), and a dark asphalt road band (#595E62) with white dashes that the tyres sit on;
+  long thin grey speed lines. Code: `cars/lib/scene_bg.py` (`draw_background`, `speed_lines`); preview `cars/lib/scene_bg_preview.png`.
+- **Sound (user feedback, Jeep ep):** no engine rev "vrrr" sound at all; key/icon pops at half volume; car whoosh unchanged.
 
 ## 4. Car images (ChatGPT prompt file)
 .txt file with this header, then one block per image:

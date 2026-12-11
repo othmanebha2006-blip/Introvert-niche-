@@ -521,8 +521,12 @@ def draw_hook(ctx, t):
             draw_key(ctx, txt, col, x, y, 54, 0.45 + 0.55 * eo((t - t0) / 0.2))
 
 
-def frame(ctx, t):
+def BG(ctx, t):
     ctx.set_source_rgb(1, 1, 1); ctx.paint()
+
+
+def frame(ctx, t):
+    BG(ctx, t)
     # ---------------- scene
     if t < T_COMPASS + 0.1:
         draw_hook(ctx, t)
