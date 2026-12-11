@@ -36,7 +36,7 @@ Ask which format if not told.
 - Layout top→bottom: scene area (cars, keys, icons) top ~half; captions; character full body at the bottom, never covered.
 - Background = the one the user gives, used as is.
 - **Scene background (user rule 2026-12-11, every video from now on):** exactly like the user's reference IMG_2386:
-  pale warm-grey paper (#E4E5E0) over the whole frame, faded blue-grey mountains behind the cars (two layers,
+  PURE WHITE over the whole frame (user 2026-12-11: white like the hook, whole video), faded blue-grey mountains behind the cars (two layers,
   #CED7E0 / #BBC4D2, drifting slowly), and a dark asphalt road band (#595E62) with white dashes that the tyres sit on;
   long thin grey speed lines. **NOT in the hook:** the hook stays exactly as in the Jeep episode (plain white, rear-view car, badge keys); the mountains + road background starts with a hard cut on the exact frame the explanation starts (first word of the first explained name, when the first car drives in). Code: `cars/lib/scene_bg.py` (`draw_background`, `speed_lines`); preview `cars/lib/scene_bg_preview.png`.
 - **Sound (user feedback, Jeep ep):** no engine rev "vrrr" sound at all; key/icon pops at half volume; car whoosh unchanged.
@@ -75,7 +75,7 @@ Different colours for consecutive cars. When two trims share a body, describe wh
 ## 6. Captions
 **MAIN CAPTION (user rule 2026-12-11, all formats, overrides the yellow below):** exactly like `cars/reference/main_caption_reference.mov`:
 fill red **#FB3124**, Montserrat Black ALL CAPS, very tight letters, thick black outline + solid black shadow down-right,
-~80 px, hard cuts, 1-3 words, centred and sitting directly on top of the character's beanie (shadow bottom ~10-15 px above the hat).
+~70 px (user: a bit smaller), hard cuts, 1-3 words, centred above the character's beanie with a clear gap so it never touches the head (shadow bottom ~35-40 px above the hat; caption centre y=1100 with the character at scale 0.5).
 Preview: `cars/lib/caption_preview.png`.
 Montserrat Black, ALL CAPS, letter spacing -5.5%, black outline ~10% of text size, solid black drop shadow down-right ~7.5%, ~76 px, one line centred above the character's head (shrink if too wide). Fill yellow #F6E824 (Format A) or red (Format B) unless told otherwise. 1–3 words per chunk (join while ≤ 11 characters), punctuation kept, new chunk after every comma/full stop. No pop animation: hard cuts; chunk disappears in a pause > 0.6 s.
 
