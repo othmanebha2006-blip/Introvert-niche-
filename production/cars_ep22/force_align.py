@@ -2,10 +2,11 @@
 import json, re, wave, sys
 from pocketsphinx import Decoder
 
-REP = {"Here's": "here's", "Jeep's": "jeeps", 'SUV': 's u v', '392': 'three ninety two', '6.4': 'six point four', 'V8': 'v eight',
-       '470': 'four seventy', '80,000': 'eighty thousand', '4': 'four', 'x': 'x', 'e': 'e', 'Willys': 'willis', 'Moab': 'moe ab',
-       'Mojave': 'moe harvey', 'Sahara': 'sahara', 'Rubicon': 'rubicon', 'Wagoneer': 'wagon ear', 'Hemi': 'hem me', 'X': 'x',
-       'Trailhawk': 'trail hawk', 'litre': 'liter', 'Gladiator': 'gladiator', 'roader': 'road er', 'Recon': 'recon', 'Cherokee': 'cherokee', 'L': 'l'}
+REP = {"Here's": "here's", "Toyota's": "toyotas", "it's": "it's", 'SUV': 's u v', 'C': 'c', 'H': 'h', 'R': 'r', 'b': 'b', 'Z': 'z',
+       'RAV4': 'rav four'.replace('rav','raff'), '4Runner': 'four runner', '4': 'four', 'L': 'l', 'E': 'e', 'X': 'x', 'S': 's', 'G': 'g', 'T': 't', 'D': 'd',
+       '1958': 'nineteen fifty eight', 'F-150': 'f one fifty', 'Signia': 'signal', 'Trailhunter': 'trail hunter', 'overlanding': 'over landing',
+       'Capstone': 'cap stone', 'Woodland': 'woodland', 'Sequoia': 'sequoia', 'Highlander': 'highlander', 'Corolla': 'corolla',
+       'roader': 'road er', 'roaders': 'road ers', 'sportiest': 'sporty est', 'Toyota': 'toyota'}
 
 
 def main(wav, script, out):

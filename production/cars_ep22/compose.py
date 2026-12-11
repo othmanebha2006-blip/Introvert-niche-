@@ -700,17 +700,17 @@ def cheat_sheet(fr, tr):
     d.rounded_rectangle((4, 4, 944, 744), radius=36, fill=(255, 255, 255), outline=INK, width=6)
     d.rounded_rectangle((4, 4, 944, 104), radius=36, fill=(30, 30, 30))
     d.rectangle((4, 70, 944, 104), fill=(30, 30, 30))
-    d.text((474, 56), 'JEEP · CHEAT SHEET', font=font(FONT_MONO, 38), fill=YEL, anchor='mm')
+    d.text((474, 56), 'TOYOTA SUVs · CHEAT SHEET', font=font(FONT_MONO, 38), fill=YEL, anchor='mm')
     rows = [
-        (['COMPASS'], 'green', 'SMALL'),
-        (['CHEROKEE'], 'blue', 'MIDSIZE · HYBRID'),
-        (['GRAND CHEROKEE', 'L'], 'red', 'FAMILY · 3RD ROW'),
-        (['WRANGLER'], 'dark', 'CLASSIC OFF ROADER'),
-        (['GLADIATOR'], 'blue', 'WRANGLER PICKUP'),
-        (['WAGONEER'], 'gold', 'BIG LUXURY'),
-        (['WAGONEER S', 'RECON'], 'green', 'ELECTRIC'),
-        (['RUBICON'], 'red', 'HARDCORE'),
-        (['392'], 'red', 'HEMI V8 · 470 HP'),
+        (['COROLLA CROSS'], 'red', 'SMALL'),
+        (['C-HR', 'bZ'], 'green', 'ELECTRIC'),
+        (['RAV4'], 'red', 'COMPACT · HYBRID'),
+        (['HIGHLANDER'], 'blue', 'MIDSIZE 3 ROW'),
+        (['4RUNNER'], 'dark', 'BODY ON FRAME'),
+        (['SEQUOIA'], 'green', 'BIGGEST'),
+        (['SE', 'XSE'], 'red', 'SPORTY LOOK'),
+        (['WOODLAND'], 'green', 'OUTDOOR · AWD'),
+        (['TRD PRO'], 'red', 'SERIOUS OFF ROAD'),
     ]
     y = 146
     for keys, st, lab in rows:
