@@ -177,8 +177,8 @@ def car(name):
 
 def draw_car(ctx, name, cx, t, squash=0.0, spin=True):
     c = car(name)
-    bob = 1.6 * math.sin(t * 23) + 0.8 * math.sin(t * 37)
-    x0 = cx - c["w"] / 2
+    bob = round(1.6 * math.sin(t * 23) + 0.8 * math.sin(t * 37))
+    x0 = round(cx - c["w"] / 2)          # whole pixels: no bilinear blur on the car
     bottom = ROAD_Y + 4
     # ground shadow
     ctx.save(); ctx.translate(cx, ROAD_Y + 2); ctx.scale(c["w"] * 0.52, 16)
@@ -493,7 +493,7 @@ def draw_hook(ctx, t):
     g = cairo.RadialGradient(0, 0, 0, 0, 0, 1); g.add_color_stop_rgba(0, 0, 0, 0, 0.3); g.add_color_stop_rgba(1, 0, 0, 0, 0)
     ctx.set_source(g); ctx.arc(0, 0, 1, 0, 2 * math.pi); ctx.fill(); ctx.restore()
     ctx.save(); ctx.translate(x0, y0); ctx.scale(base_w, base_w); ctx.set_source_surface(R["s"], 0, 0)
-    ctx.get_source().set_filter(cairo.FILTER_GOOD); ctx.paint(); ctx.restore()
+    ctx.get_source().set_filter(cairo.FILTER_BEST); ctx.paint(); ctx.restore()
     # glowing tail lights
     glow = 0.55 + 0.25 * math.sin(t * 9)
     for fx, fy in TAIL_LIGHTS:
@@ -651,7 +651,7 @@ class CharReader:
     def __init__(self, first):
         self.idx = first
         self.p = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{first / 30:.4f}", "-i", "src/character.mp4",
-                                   "-vf", f"crop={CH_CROP[2]}:{CH_CROP[3]}:{CH_CROP[0]}:{CH_CROP[1]},scale={CH_W}:{CH_H}:flags=lanczos",
+                                   "-vf", f"crop={CH_CROP[2]}:{CH_CROP[3]}:{CH_CROP[0]}:{CH_CROP[1]},hqdn3d=1.5:1.5:3:3,scale={CH_W}:{CH_H}:flags=lanczos+accurate_rnd+full_chroma_int:in_color_matrix=bt709,unsharp=5:5:0.5:5:5:0",
                                    "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE)
         self.cur = self._read()
 
@@ -686,8 +686,9 @@ def run_chunk(i, n):
     surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); ctx = cairo.Context(surf)
     reader = CharReader(char_index(f0 / FPS))
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{W}x{H}", "-r", str(FPS),
-                            "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-tune", "animation",
-                            "-pix_fmt", "yuv420p", "-g", "60", "-keyint_min", "60", "-sc_threshold", "0",
+                            "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p",
+                            "-c:v", "libx264", "-preset", "slow", "-crf", "10", "-tune", "animation", "-profile:v", "high",
+                            "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-g", "60", "-keyint_min", "60", "-sc_threshold", "0",
                             f"work/chunk_{i:02d}.mp4"], stdin=subprocess.PIPE)
     for f in range(f0, f1):
         buf = render_frame(surf, ctx, f / FPS, reader)

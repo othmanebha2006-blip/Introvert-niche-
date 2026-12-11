@@ -19,7 +19,13 @@ Do not change the look below unless the user explicitly asks:
 - **Character:** the user's clip, crop (0,330,1080,1520), scale 0.5, bottom-centre (x 270, y H-772), whitened with LUT v*255/246.
 - **Sound:** whoosh on cars (unchanged), pops at half volume, NO rev sound, thud on swaps/gone names, screech on "gone/ended", ding on the cheat sheet; SFX at 0.12 x voice peak.
 - **Audio master:** voice clarity chain, then `acompressor=threshold=-20dB:ratio=3:attack=3:release=60:makeup=2,volume=9dB,alimiter=limit=0.85:attack=1:release=30:level=false,loudnorm=I=-10:TP=-1:LRA=7`, AAC 320k 48 kHz.
-- **Video:** 1080x1920, 60 fps, libx264 crf 16 tune animation, 4 parallel chunks.
+- **Video:** 1080x1920, 60 fps, 4 parallel chunks.
+- **QUALITY (user rule 2026-12-11: nothing may lose quality; before/after `cars/reference/quality_before_after.png`):**
+  - Car cutouts (`prep_images.py`): soft anti-aliased 2 px edge with alpha from the distance to white + colour un-mixed from white (no jagged steps, no white halo). Resize only once, with Lanczos, from the full-size image.
+  - Every image is drawn at WHOLE pixel positions (car x0 and bob rounded) so cairo never blurs it with bilinear sub-pixel sampling; scaled images (hook rear) use FILTER_BEST.
+  - Character: light denoise of the source compression (hqdn3d 1.5), Lanczos downscale with bt709 + accurate rounding, light unsharp; multiplied onto white (no keying, so no edge loss). Ask the user to export the character video at the highest quality (it came at only ~0.9 Mbit/s).
+  - Encoder: RGB -> YUV with the bt709 matrix (accurate_rnd + full_chroma_int) and bt709 tags, libx264 preset slow, crf 10, tune animation, profile high.
+  - Vectors (background, keys, captions) are always drawn in code at full 1080x1920, never scaled bitmaps.
 
 ---
 ## 0. The two formats

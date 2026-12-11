@@ -22,10 +22,18 @@ def cut(path):
         edge = np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]]); edge = edge[edge > 0]
         bg = np.isin(lab, edge)
         bg = nd.binary_opening(bg, iterations=1) | (bg & ~nd.binary_dilation(~bg, iterations=2))
-        alpha = np.where(bg, 0, 255).astype(np.uint8)
-        # soften the edge 1 px and remove halo
-        er = nd.binary_erosion(alpha > 0, iterations=1)
-        alpha = np.where(er, 255, np.where(alpha > 0, 150, 0)).astype(np.uint8)
+        # soft anti-aliased edge: 2 px band on the car side gets alpha from how far it is from white,
+        # then the colour is "un-mixed" from white so there is no light halo and no jagged edge
+        fg = ~bg
+        band = fg & ~nd.binary_erosion(fg, iterations=2)
+        dark = 1.0 - rgb.min(2) / 255.0
+        ref = np.maximum(nd.grey_erosion(np.where(fg, -dark, 0), size=7) * -1, 0.25)   # local car darkness
+        af = np.where(fg, 1.0, 0.0)
+        af[band] = np.clip(dark[band] / ref[band], 0.35, 1.0)
+        rgbf = rgb.astype(np.float32)
+        un = np.clip((rgbf - 255.0 * (1 - af[..., None])) / np.maximum(af[..., None], 1e-3), 0, 255)
+        rgba[..., :3] = np.where(band[..., None], un, rgbf).astype(np.uint8)
+        alpha = (af * 255 + 0.5).astype(np.uint8)
     # keep only the largest blob (+ anything big attached)
     lab, n = nd.label(alpha > 30)
     if n > 1:
