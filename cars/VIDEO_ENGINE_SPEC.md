@@ -6,6 +6,22 @@ no grey ghost placeholders, one car at a time driving in/out in 0.3 s, image car
 64-68 s length. The user's text follows verbatim.
 
 ---
+
+## LOCKED STYLE (user approved 2026-12-11: "Wow, save the style")
+**Reference result: `videos/cars_ep12_nissan_models.mp4`. Code template: `cars/nissan_ep12/render.py`** (+ `audio.py`, `prep_images.py`, `sheet.py`).
+Every new episode copies this folder, then changes only the script data (CARS, GROUPS, COUNTERS, props, HOOK_KEYS, CHEAT rows, LEN_MM).
+Do not change the look below unless the user explicitly asks:
+- **Hook:** plain white, rear-view car (REAR_W 720), push-in 1 -> 1.45, glowing tail lights, 4 badge keys fly to two rows (y 112 / 222) 0.15 s apart with a pop each; the rear slides out right at first name - 0.22 s.
+- **Scene background (from the first explained name, hard cut):** pure white frame, faded blue-grey parallax mountains + asphalt road with white scrolling dashes behind the cars (`cars/lib/scene_bg.py`), speed lines.
+- **Cars:** AI images, cut out, real length in mm (PPM 0.175), spinning rims, drive in/out 0.3 s, trims swap in place with a squash bump + thud.
+- **Keys:** rounded coloured keycaps at the top, yellow hand-drawn circle on the current main key, sub keys pop on their word; counters count up in gold/red keys; props (crown, plug, bolt, cylinders, red X); big "?" for the twist; cheat-sheet card at the end.
+- **Main caption:** red #FB3124 Montserrat Black ALL CAPS, black outline + shadow, size 70, centre y 1100, hard cuts, 1-3 words, never touching the beanie.
+- **Character:** the user's clip, crop (0,330,1080,1520), scale 0.5, bottom-centre (x 270, y H-772), whitened with LUT v*255/246.
+- **Sound:** whoosh on cars (unchanged), pops at half volume, NO rev sound, thud on swaps/gone names, screech on "gone/ended", ding on the cheat sheet; SFX at 0.12 x voice peak.
+- **Audio master:** voice clarity chain, then `acompressor=threshold=-20dB:ratio=3:attack=3:release=60:makeup=2,volume=9dB,alimiter=limit=0.85:attack=1:release=30:level=false,loudnorm=I=-10:TP=-1:LRA=7`, AAC 320k 48 kHz.
+- **Video:** 1080x1920, 60 fps, libx264 crf 16 tune animation, 4 parallel chunks.
+
+---
 ## 0. The two formats
 **Format A – "Every [Brand] name explained in one minute"** (model names, trims and badges).
 **Format B – "Every [Model] generation explained in one minute"** (one model, generation by generation, with a timeline).
