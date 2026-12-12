@@ -763,10 +763,11 @@ def beats(L, t, cars):
                 pop(L, icon('bolt', 90), LX + 40, IY, t - a('electric'))
                 kc(L, t, 'ELECTRIC', a('electric'), 560, IY, 'green', 54)
         else:
-            kc(L, t, 'RANGE EXTENDER', a('range'), 540, IY - 10, 'green', 48)
-            if t >= a('gas'):
-                pop(L, pump(size=110), LX + 30, IY + 110, t - a('gas'))
-                kc(L, t, 'GAS GENERATOR', a('gas'), 600, IY + 110, 'dark', 46)
+            if t < a('gas'):
+                kc(L, t, 'RANGE EXTENDER', a('range'), 540, IY, 'green', 52)
+            else:
+                pop(L, pump(size=100), LX + 30, IY, t - a('gas'))
+                kc(L, t, 'GAS GENERATOR', a('gas'), 600, IY, 'dark', 50)
     # ---- Dakota
     if between(t, a('And Dakota'), a("Here's")):
         name_key(L, t, 'DAKOTA', a('Dakota'), 'blue', 96, hi_t=a('Dakota'))
