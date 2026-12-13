@@ -3,8 +3,9 @@ OL='#17121c'
 FONT="Montserrat"
 def ease(x): x=max(0.0,min(1.0,x)); return x*x*(3-2*x)
 def eout(x): x=max(0.0,min(1.0,x)); return 1-(1-x)**3
-def popk(t,t0,dur=0.28):
+def popk(t,t0,dur=0.18):
     """scale for pop-in with overshoot; 0 before t0"""
+    t0-=0.04
     if t<t0: return 0
     x=(t-t0)/dur
     if x>=1: return 1
@@ -25,6 +26,7 @@ def tw(text,size,w=0.64):
 STY={'white':('#ffffff',OL),'yellow':('#f2d350',OL),'red':('#e8504f','#ffffff'),'slate':('#3b4766','#ffffff'),
      'pink':('#ff8fb1','#ffffff'),'green':('#57c27a','#ffffff'),'mint':('#bdf0d6',OL)}
 def sticker(x,y,text,t,t0,style='white',size=26,rot=0,anchor='c',t1=None):
+    size=size*0.7
     k=popk(t,t0)
     if k<=0: return ''
     if t1 is not None and t>t1:
@@ -53,7 +55,8 @@ def wrap(text,size,maxw):
     lines.append(cur); return lines
 
 def bubble(x,y,text,t,t0,size=26,maxw=300,tail='down-left',t1=None,think=False,fill='#ffffff'):
-    k=popk(t,t0,0.25)
+    size=size*0.78; maxw=maxw*0.85
+    k=popk(t,t0,0.2)
     if k<=0: return ''
     if t1 is not None and t>t1:
         k*=max(0,1-(t-t1)/0.15)
@@ -104,7 +107,7 @@ def check_stamp(x,y,t,t0,text='NOPE',col='#e8504f'):
     if t<t0: return ''
     x0=(t-t0)/0.18
     k=1 if x0>=1 else 1.8-0.8*eout(x0)
-    return (f'<g transform="translate({x} {y}) rotate(-14) scale({k:.3f})" opacity="{min(1,x0*2):.2f}"><rect x="-110" y="-42" width="220" height="84" rx="12" fill="none" stroke="{col}" stroke-width="9"/>'
+    return (f'<g transform="translate({x} {y}) rotate(-14) scale({0.6*k:.3f})" opacity="{min(1,x0*2):.2f}"><rect x="-110" y="-42" width="220" height="84" rx="12" fill="none" stroke="{col}" stroke-width="9"/>'
             f'<text x="0" y="20" font-family="{FONT}" font-weight="900" font-size="56" fill="{col}" text-anchor="middle">{text}</text></g>')
 
 def cross(x,y,w,h,t,t0,col='#e8504f'):
