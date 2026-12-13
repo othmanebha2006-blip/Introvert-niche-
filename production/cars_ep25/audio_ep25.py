@@ -31,7 +31,7 @@ def main():
             add(thud(), ts_, 0.5); add(rev(0.6, 70, 280), ts_, 0.45)
     for i in range(len(A.HOOK_BADGES)):
         add(pop(700 + 140 * i), A.HOOK_T0 + i * A.HOOK_GAP, 0.4)          # hook badges
-    for p, k in [('Volvo', 2), ('Latin', 1), ('I', 1), ('ball', 1), ('iron', 1), ('symbol', 1), ('code', 1), ('X C', 1), ('Cross', 1),
+    for p, k in [('Volvo', 2), ('Latin', 1), ('I', 1), ('ball', 1), ('iron', 1), ('logo', 1), ('code', 1), ('X C', 1), ('Cross', 1),
                  ('engine', 1), ('E X', 1), ('fully', 1), ('size', 1), ('40', 1), ('small', 1), ('midsize', 1), ('big', 1), ('XC40', 1),
                  ('EX40', 1), ('same', 1), ('gas', 1), ('electric', 2), ('twins', 1), ('badge', 1), ('B5', 1), ('B6', 1), ('mild', 1),
                  ('bigger', 1), ('more', 1), ('T8', 1), ('plug', 1), ('charge', 1), ('Recharge', 1), ('trims', 1), ('Core', 1), ('base', 1),

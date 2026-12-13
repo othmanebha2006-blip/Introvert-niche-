@@ -734,15 +734,15 @@ def beats(L, t, cars):
     LX, RX, IY = 190, 890, 405
     # ---- the name and the logo
     if between(t, T_OUT(), a('Now the code')):
-        name_key(L, t, 'VOLVO', a('Volvo', 2), 'blue', 100, hi_t=a('Volvo', 2))
         if t < a('And the logo'):
+            name_key(L, t, 'VOLVO', a('Volvo', 2), 'blue', 100, hi_t=a('Volvo', 2))
             kc(L, t, 'LATIN', a('Latin'), LX + 30, IY, 'dark', 48)
             kc(L, t, 'I ROLL', a('I'), 620, IY, 'gold', 56)
             if t >= a('ball'):
                 bearing(L, 880, IY + 20, t, a('ball'), r=70)
         else:
-            kc(L, t, 'IRON', a('iron'), 720, IY, 'dark', 56)
-            iron_mark(L, LX + 120, IY - 30, t, a('symbol'), r=55)
+            iron_mark(L, 470, 320, t, a('logo'), r=75)
+            kc(L, t, 'IRON', a('iron'), 800, IY - 20, 'dark', 60)
     # ---- the code
     if between(t, a('Now the code'), a('E X')):
         if t < a('X C'):
