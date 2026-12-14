@@ -109,15 +109,15 @@ def eye(cx,flip,look=0,closed=False):
     cid=f'e{cx}'
     s+=f'<clipPath id="{cid}"><path d="{almond}"/></clipPath><path d="{almond}" fill="#fff"/>'
     ix=cx+look
-    s+=(f'<g clip-path="url(#{cid})"><circle cx="{ix}" cy="462" r="26" fill="{IRIS}"/>'
-        f'<circle cx="{ix}" cy="470" r="18" fill="#6f8fbd" opacity=".55"/>'
-        f'<circle cx="{ix}" cy="458" r="12" fill="#141320"/>'
-        f'<circle cx="{ix+8*k}" cy="450" r="7" fill="#fff"/>'
-        +(f'<rect x="{cx-70}" y="380" width="140" height="68" fill="{SKIN}"/>' if HOOD else '')+'</g>')
+    s+=(f'<g clip-path="url(#{cid})"><circle cx="{ix}" cy="454" r="26" fill="{IRIS}"/>'
+        f'<circle cx="{ix}" cy="462" r="18" fill="#6f8fbd" opacity=".55"/>'
+        f'<circle cx="{ix}" cy="451" r="12" fill="#141320"/>'
+        f'<circle cx="{ix+8*k}" cy="441" r="7" fill="#fff"/>'
+        +(f'<rect x="{cx-70}" y="380" width="140" height="50" fill="{SKIN}"/>' if HOOD else '')+'</g>')
     # heavy hooded upper lid
     lid=f'M{cx-56} 448 Q{cx-12} 414 {cx+56} 436' if not flip else f'M{cx+56} 448 Q{cx+12} 414 {cx-56} 436'
     if HOOD:
-        lid=f'M{cx-56} 452 Q{cx} 438 {cx+56} 446' if not flip else f'M{cx+56} 452 Q{cx} 438 {cx-56} 446'
+        lid=f'M{cx-56} 446 Q{cx-6} 416 {cx+56} 436' if not flip else f'M{cx+56} 446 Q{cx+6} 416 {cx-56} 436'
     s+=f'<path d="{lid}" fill="none" stroke="{OL}" stroke-width="15" stroke-linecap="round"/>'
     if not HOOD: s+=f'<path d="M{cx-48} 428 Q{cx} 408 {cx+48} 422" fill="none" stroke="#d9a888" stroke-width="5" stroke-linecap="round" transform="{"" if not flip else f"translate({2*cx},0) scale(-1,1)"}"/>'
     # outer lash flicks

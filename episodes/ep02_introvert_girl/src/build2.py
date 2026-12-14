@@ -51,51 +51,59 @@ def you(t,**kw): return C.you(t,blink=kw.pop('blink',blink(t,1.9)),**kw)
 # ---------------- reel ----------------
 REEL=['sofia','valentina','lily','nora','mia']
 def reel_scene(t,t0,t_land,final,panel_bg):
-    """vertical slot reel of full characters, x centre 360"""
-    cx=372; top=200; bot=FEET+30; card=780
+    """vertical slot reel of full characters in the right half"""
+    cx=432; top=200; bot=FEET+30; card=780
     order=[n for n in REEL if n!=final]
     seq=[]
     for i in range(14): seq.append(order[i%len(order)])
     seq.append(final)
     D=card*(len(seq)-1)
+    f=lambda u:1-(1-u)**3.2
     if t<t0: pos=0; speed=0
     elif t<t_land:
         u=(t-t0)/(t_land-t0)
-        f=lambda u:1-(1-u)**3.2
-        pos=D*f(u); speed=D*(f(min(1,u+1/30/(t_land-t0)))-f(u))
+        pos=D*f(u); speed=D*(f(min(1,u+1/60/(t_land-t0)))-f(u))
     else:
         pos=D; speed=0
     over=0
     if t>=t_land:
         dt=t-t_land; over=-38*math.sin(dt*16)*math.exp(-dt*7)
-    s=f'<clipPath id="rc"><rect x="{cx-170}" y="{top}" width="340" height="{bot-top}"/></clipPath>'
-    blur=min(26,speed*0.55)
-    s+=f'<filter id="mb" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="0 {blur:.1f}"/></filter>'
+    s=f'<clipPath id="rc"><path d="M{SPL_T+4} {top} L576 {top} L576 {bot} L{SPL_B+4} {bot} Z"/></clipPath>'
+    blur=min(7,speed*0.045)
+    s+=f'<filter id="mb" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="0 {blur:.1f}"/></filter>'
     s+='<g clip-path="url(#rc)">'
-    g=''
-    for i,n in enumerate(seq):
-        yy=FEET+i*(-card)+pos+over   # cards move downward
-        if yy<top-60 or yy-card*0.95>bot+600: continue
-        landed = t>=t_land and n==final and i==len(seq)-1
-        fig=G.girl(n,t,blink=blink(t,0.3),mouth_='smile' if not landed else ('grin' if t<t_land+0.8 else 'smile'),
-                   armR='wave' if landed and t<t_land+1.4 else 'down',happy=landed and t<t_land+0.7)
-        g+=B.shadow(cx,yy,70,0.2)+place(fig,cx,yy,GS)
-    s+=f'<g filter="url(#mb)">{g}</g>' if blur>0.5 else g
+    def figs(off):
+        g=''
+        for i,n in enumerate(seq):
+            yy=FEET+i*(-card)+pos+over+off
+            if yy<top-60 or yy-card*0.95>bot+600: continue
+            landed = t>=t_land and n==final and i==len(seq)-1
+            fig=G.girl(n,t,blink=blink(t,0.3),mouth_='smile' if not landed else ('grin' if t<t_land+0.8 else 'smile'),
+                       armR='wave' if landed and t<t_land+1.4 else 'down',happy=landed and t<t_land+0.7)
+            g+=B.shadow(cx,yy,70,0.2)+place(fig,cx,yy,GS)
+        return g
+    if speed>2:
+        # shutter-style motion trail: faded ghosts behind the motion + light vertical blur
+        for k,op in ((0.66,0.22),(0.33,0.38)):
+            s+=f'<g opacity="{op}" filter="url(#mb)">{figs(-speed*k)}</g>'
+        s+=f'<g filter="url(#mb)">{figs(0)}</g>' if blur>0.6 else figs(0)
+    else:
+        s+=figs(0)
     s+='</g>'
-    # landing flash
     if t_land<=t<t_land+0.45:
         p=(t-t_land)/0.45
-        s+=f'<circle cx="{cx}" cy="560" r="{60+300*p:.0f}" fill="none" stroke="#fff" stroke-width="{18*(1-p):.1f}" opacity="{1-p:.2f}"/>'
-        s+=f'<rect x="{cx-170}" y="{top}" width="340" height="{bot-top}" fill="#fff" opacity="{0.55*(1-p):.2f}"/>'
+        s+=f'<circle cx="{cx}" cy="560" r="{60+260*p:.0f}" fill="none" stroke="#fff" stroke-width="{18*(1-p):.1f}" opacity="{1-p:.2f}"/>'
+        s+=f'<path d="M{SPL_T+4} {top} L576 {top} L576 {bot} L{SPL_B+4} {bot} Z" fill="#fff" opacity="{0.55*(1-p):.2f}"/>'
         for i in range(8):
-            a=i*math.pi/4; r=80+190*eout(p)
+            a=i*math.pi/4; r=70+150*eout(p)
             s+=sparkle(cx+math.cos(a)*r,560+math.sin(a)*r*1.3,1.1*(1-p)+0.3,1-p)
     return s
 
+SPL_T=300; SPL_B=276
 def split_bg(t,right):
     s=right
-    s+=f'<clipPath id="lp"><path d="M0 0 L262 0 L212 1024 L0 1024 Z"/></clipPath><g clip-path="url(#lp)">{B.pinstripe(t=t)}</g>'
-    s+=f'<path d="M262 0 L212 1024" stroke="{OL}" stroke-width="8"/><path d="M262 0 L212 1024" stroke="#fff" stroke-width="3" stroke-dasharray="14 10"/>'
+    s+=f'<clipPath id="lp"><path d="M0 0 L{SPL_T} 0 L{SPL_B} 1024 L0 1024 Z"/></clipPath><g clip-path="url(#lp)">{B.pinstripe(t=t)}</g>'
+    s+=f'<path d="M{SPL_T} 0 L{SPL_B} 1024" stroke="{OL}" stroke-width="8"/><path d="M{SPL_T} 0 L{SPL_B} 1024" stroke="#fff" stroke-width="3" stroke-dasharray="14 10"/>'
     return s
 
 def S_hook(t):
@@ -103,11 +111,11 @@ def S_hook(t):
     k=popk(t,0.03,0.3)
     if k>0:
         y=you(t,mouth='smirk',armL='pocket',look=8)
-        s+=f'<g transform="translate(118 {FEET}) scale({k:.3f}) translate(-118 {-FEET})">'+B.shadow(118,FEET,80)+place(y,118,FEET,GY)+'</g>'
+        s+=f'<g transform="translate(144 {FEET}) scale({k:.3f}) translate(-144 {-FEET})">'+B.shadow(144,FEET,80)+place(y,144,FEET,GY)+'</g>'
     s+=reel_scene(t,T('dating')+0.1,T('an',2)-0.06,'mia',None)
     s+=title(288,215,'WHAT IF?',t,0.12,70)
-    s+=sticker(118,318,'YOU',t,0.2,'slate',26)
-    s+=sticker(372,318,'INTROVERT 🎧',t,T('introvert'),'yellow',26,rot=-3)
+    s+=sticker(144,318,'YOU',t,0.2,'slate',26)
+    s+=sticker(424,318,'INTROVERT 🎧',t,T('introvert'),'yellow',26,rot=-3)
     return s
 
 def S_profile(t):
@@ -454,10 +462,10 @@ def S_cta(t):
     tf=T('follow for more'); tw2=T('what if you were',tf); tr=T('a rich girl')
     s=split_bg(t,B.gingham('#fff2d6','#ffe3a8'))
     y=you(t,mouth='smirk',armL='pocket',armR='point' if tf<=t<tw2 else 'down',look=8,wink=(tr+0.3<=t<tr+0.7))
-    s+=B.shadow(118,FEET,80)+place(y,118,FEET,GY)
+    s+=B.shadow(144,FEET,80)+place(y,144,FEET,GY)
     s+=reel_scene(t,T('dating',tf)+0.1,tr-0.06,'valentina',None)
     s+=title(288,215,'FOLLOW FOR MORE',t,tf,44,'#ffffff',-3)
-    s+=sticker(372,318,'RICH GIRL 💎',t,T('rich girl'),'yellow',26,rot=-3)
+    s+=sticker(424,318,'RICH GIRL 💎',t,T('rich girl'),'yellow',26,rot=-3)
     return s
 
 SCENES=[
@@ -474,7 +482,7 @@ def frame(t):
     s=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">{SCENES[idx][1](t)}'
     s+=caption(t)
     dc=t-CUTS[idx]
-    if idx>0 and dc<5/30: s+=f'<rect width="{W}" height="{H}" fill="#fff" opacity="{1-dc/(5/30):.2f}"/>'
+    if idx>0 and dc<0.16: s+=f'<rect width="{W}" height="{H}" fill="#fff" opacity="{1-dc/0.16:.2f}"/>'
     if t>END-0.5: s+=f'<rect width="{W}" height="{H}" fill="#000" opacity="{min(1,(t-(END-0.5))/0.5):.2f}"/>'
     return s+'</svg>'
 

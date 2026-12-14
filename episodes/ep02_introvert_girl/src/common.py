@@ -15,7 +15,9 @@ def T(phrase,after=0.0,end=False):
     raise KeyError(phrase)
 
 def env(t):
-    i=int(t*30); return ENV[i] if 0<=i<len(ENV) else 0
+    x=t*30; i=int(x); fr=x-i
+    if not (0<=i<len(ENV)): return 0
+    j=min(i+1,len(ENV)-1); return ENV[i]*(1-fr)+ENV[j]*fr
 
 def talkamt(t,spans):
     for a,b in spans:

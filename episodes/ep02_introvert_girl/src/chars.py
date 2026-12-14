@@ -83,7 +83,7 @@ def mouth_you(m, open_amt=0):
     return ''  # smirk drawn by anim
 
 def you(t=0, blink=False, mouth='smirk', talk=0, look=0, armL='pocket', armR='down', itemL=None, itemR=None,
-        walk=None, brow=4, wink=False, tilt=-2, sad=False, sit=False, lean=0):
+        walk=None, brow=8, wink=False, tilt=0, sad=False, sit=False, lean=0):
     breath=math.sin(2*math.pi*t/2.6)
     by=-3*breath + (-10*abs(math.sin(walk)) if walk is not None else 0)
     bag,shirt=anim.torso(0)
