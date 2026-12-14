@@ -15,7 +15,7 @@ Do not change the look below unless the user explicitly asks:
 - **Scene background (from the first explained name, hard cut):** pure white frame, faded blue-grey parallax mountains + asphalt road with white scrolling dashes behind the cars (`cars/lib/scene_bg.py`), speed lines.
 - **Cars:** AI images, cut out, real length in mm (PPM 0.175), spinning rims, drive in/out 0.3 s, trims swap in place with a squash bump + thud.
 - **Keys:** rounded coloured keycaps at the top, yellow hand-drawn circle on the current main key, sub keys pop on their word; counters count up in gold/red keys; props (crown, plug, bolt, cylinders, red X); big "?" for the twist; cheat-sheet card at the end.
-- **Main caption:** red #FB3124 Montserrat Black ALL CAPS, black outline + shadow, size 70, centre y 1100, hard cuts, 1-3 words, never touching the beanie.
+- **Main caption:** YELLOW #F6E824 (user 2026-12-14, replaces the red #FB3124) Montserrat Black ALL CAPS, black outline + shadow, size 70, centre y 1100, hard cuts, 1-3 words, never touching the beanie.
 - **Character:** the user's clip, crop (0,330,1080,1520), scale 0.5, bottom-centre (x 270, y H-772), whitened with LUT v*255/246.
 - **Sound:** whoosh on cars (unchanged), pops at half volume, NO rev sound, thud on swaps/gone names, screech on "gone/ended", ding on the cheat sheet; SFX at 0.12 x voice peak.
 - **Audio master:** voice clarity chain, then `acompressor=threshold=-20dB:ratio=3:attack=3:release=60:makeup=2,volume=9dB,alimiter=limit=0.85:attack=1:release=30:level=false,loudnorm=I=-10:TP=-1:LRA=7`, AAC 320k 48 kHz.
@@ -95,8 +95,8 @@ Different colours for consecutive cars. When two trims share a body, describe wh
 9. Render frames in parallel chunks, concat, mux, check loudness, inspect test frames before sending.
 
 ## 6. Captions
-**MAIN CAPTION (user rule 2026-12-11, all formats, overrides the yellow below):** exactly like `cars/reference/main_caption_reference.mov`:
-fill red **#FB3124**, Montserrat Black ALL CAPS, very tight letters, thick black outline + solid black shadow down-right,
+**MAIN CAPTION (user rule 2026-12-11, colour changed 2026-12-14):** exactly like `cars/reference/main_caption_reference.mov` (shape, outline, shadow, size, position) but
+fill YELLOW **#F6E824** (user 2026-12-14: "change the caption color to yellow, the old one"; the red #FB3124 is no longer used), Montserrat Black ALL CAPS, very tight letters, thick black outline + solid black shadow down-right,
 ~70 px (user: a bit smaller), hard cuts, 1-3 words, centred above the character's beanie with a clear gap so it never touches the head (shadow bottom ~35-40 px above the hat; caption centre y=1100 with the character at scale 0.5).
 Preview: `cars/lib/caption_preview.png`.
 Montserrat Black, ALL CAPS, letter spacing -5.5%, black outline ~10% of text size, solid black drop shadow down-right ~7.5%, ~76 px, one line centred above the character's head (shrink if too wide). Fill yellow #F6E824 (Format A) or red (Format B) unless told otherwise. 1–3 words per chunk (join while ≤ 11 characters), punctuation kept, new chunk after every comma/full stop. No pop animation: hard cuts; chunk disappears in a pause > 0.6 s.

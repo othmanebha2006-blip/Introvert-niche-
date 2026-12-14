@@ -629,7 +629,7 @@ def frame(ctx, t):
     if t >= T_CHEAT:
         cheat_sheet(ctx, t - T_CHEAT)
     cap = caption_at(t)
-    if cap: caption_text(ctx, cap, 540, CAP_Y, size=CAP_SIZE, fill=CAP_RED)
+    if cap: caption_text(ctx, cap, 540, CAP_Y, size=CAP_SIZE, fill=YELLOW)      # user 2026-12-14: yellow #F6E824
 
 
 CHEAT_TITLE = "F-150 · CHEAT SHEET"
