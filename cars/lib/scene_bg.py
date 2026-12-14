@@ -9,7 +9,7 @@ draw_background(ctx, t, W, H, road_y)   whole frame: paper colour + mountains + 
 import math, random
 import cairo
 
-PAPER = (1.0, 1.0, 1.0)          # user 2026-12-11: pure white like the hook, whole video
+PAPER = (230 / 255, 230 / 255, 227 / 255)   # user 2026-12-14: light grey #E6E6E3 (IMG_2548), hook + scene
 MTN_BACK = (206 / 255, 215 / 255, 224 / 255)
 MTN_FRONT = (187 / 255, 196 / 255, 210 / 255)
 MTN_FOOT = (176 / 255, 184 / 255, 197 / 255)

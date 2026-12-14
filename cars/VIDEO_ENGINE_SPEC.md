@@ -11,8 +11,8 @@ no grey ghost placeholders, one car at a time driving in/out in 0.3 s, image car
 **Reference result: `videos/cars_ep12_nissan_models.mp4`. Code template: `cars/nissan_ep12/render.py`** (+ `audio.py`, `prep_images.py`, `sheet.py`).
 Every new episode copies this folder, then changes only the script data (CARS, GROUPS, COUNTERS, props, HOOK_KEYS, CHEAT rows, LEN_MM).
 Do not change the look below unless the user explicitly asks:
-- **Hook:** plain white, rear-view car (REAR_W 720), push-in 1 -> 1.45, glowing tail lights, 4 badge keys fly to two rows (y 112 / 222) 0.15 s apart with a pop each; the rear slides out right at first name - 0.22 s.
-- **Scene background (from the first explained name, hard cut):** pure white frame, faded blue-grey parallax mountains + asphalt road with white scrolling dashes behind the cars (`cars/lib/scene_bg.py`), speed lines.
+- **Hook:** plain light grey #E6E6E3 (user 2026-12-14, was white), rear-view car (REAR_W 720), push-in 1 -> 1.45, glowing tail lights, 4 badge keys fly to two rows (y 112 / 222) 0.15 s apart with a pop each; the rear slides out right at first name - 0.22 s.
+- **Scene background (from the first explained name, hard cut):** light grey #E6E6E3 frame (user 2026-12-14, `PAPER` in scene_bg.py), faded blue-grey parallax mountains + asphalt road with white scrolling dashes behind the cars (`cars/lib/scene_bg.py`), speed lines.
 - **Cars:** AI images, cut out, real length in mm (PPM 0.175), spinning rims, drive in/out 0.3 s, trims swap in place with a squash bump + thud.
 - **Keys:** rounded coloured keycaps at the top, yellow hand-drawn circle on the current main key, sub keys pop on their word; counters count up in gold/red keys; props (crown, plug, bolt, cylinders, red X); big "?" for the twist; cheat-sheet card at the end.
 - **Main caption:** YELLOW #F6E824 (user 2026-12-14, replaces the red #FB3124) Montserrat Black ALL CAPS, black outline + shadow, size 70, centre y 1100, hard cuts, 1-3 words, never touching the beanie.
@@ -58,7 +58,7 @@ Ask which format if not told.
 - Layout top→bottom: scene area (cars, keys, icons) top ~half; captions; character full body at the bottom, never covered.
 - Background = the one the user gives, used as is.
 - **Scene background (user rule 2026-12-11, every video from now on):** exactly like the user's reference IMG_2386:
-  PURE WHITE over the whole frame (user 2026-12-11: white like the hook, whole video), faded blue-grey mountains behind the cars (two layers,
+  LIGHT GREY #E6E6E3 over the whole frame (user 2026-12-14, replaces the 2026-12-11 white), same in the hook, faded blue-grey mountains behind the cars (two layers,
   #CED7E0 / #BBC4D2, drifting slowly), and a dark asphalt road band (#595E62) with white dashes that the tyres sit on;
   long thin grey speed lines. **NOT in the hook:** the hook stays exactly as in the Jeep episode (plain white, rear-view car, badge keys); the mountains + road background starts with a hard cut on the exact frame the explanation starts (first word of the first explained name, when the first car drives in). Code: `cars/lib/scene_bg.py` (`draw_background`, `speed_lines`); preview `cars/lib/scene_bg_preview.png`.
 - **Sound (user feedback, Jeep ep):** no engine rev "vrrr" sound at all; key/icon pops at half volume; car whoosh unchanged.

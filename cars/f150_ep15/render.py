@@ -328,7 +328,7 @@ def burst(ctx, x, y, dt, color, n=8, seed=3):
 
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
-from scene_bg import draw_background, speed_lines          # user rules 2026-12-11: white + mountains + asphalt road
+from scene_bg import draw_background, speed_lines, PAPER          # user rules 2026-12-11: white + mountains + asphalt road
 CAP_Y, CAP_SIZE, CAP_RED = 1100, 70, (0xFB / 255, 0x31 / 255, 0x24 / 255)   # main caption rule
 
 
@@ -554,7 +554,7 @@ def draw_hook(ctx, t):
 
 def BG(ctx, t):
     if t < T_COMPASS:
-        ctx.set_source_rgb(1, 1, 1); ctx.paint()
+        ctx.set_source_rgb(*PAPER); ctx.paint()                # user 2026-12-14: grey #E6E6E3
     else:
         draw_background(ctx, t, W, H, ROAD_Y + 4)
 

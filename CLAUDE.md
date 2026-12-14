@@ -25,4 +25,4 @@
   rear-view badge hook (A) or generation grid + timeline (B), cheat-sheet ending, 64-68 s).
   Workflow: script -> ChatGPT prompt .txt -> check images -> character video -> MP4.
   **LOCKED STYLE (2026-12-11):** reference `videos/cars_ep12_nissan_models.mp4`, template code `cars/nissan_ep12/`
-  (white hook, white scene with faded mountains + road, yellow #F6E824 caption (since 2026-12-14), no rev sound). Copy it for every new episode; see the spec's LOCKED STYLE section.
+  (light grey #E6E6E3 background in hook + scene (since 2026-12-14, was white), faded mountains + road, yellow #F6E824 caption (since 2026-12-14), no rev sound). Copy it for every new episode; see the spec's LOCKED STYLE section.
