@@ -765,9 +765,11 @@ def beats(L, t, cars):
             kc(L, t, 'SAME TRUCK', a('same'), 540, IY, 'dark', 54)
     if between(t, a('X L T'), a('Lariat', 1)):
         name_key(L, t, 'XLT', a('X L T'), 'blue', 110, hi_t=a('X L T'))
-        kc(L, t, 'EVERYDAY COMFORT', a('everyday'), 540, IY, 'blue', 50)
-        if t >= a('most', 1):
-            kc(L, t, 'MOST PEOPLE', a('most', 1), 540, IY + 95, 'dark', 44)
+        if t < a('most', 1):
+            kc(L, t, 'EVERYDAY COMFORT', a('everyday'), 540, IY, 'blue', 50)
+        else:
+            kc(L, t, 'COMFORT', a('most', 1), LX + 90, IY, 'blue', 50)
+            kc(L, t, 'MOST PEOPLE', a('most', 1), 700, IY, 'dark', 50)
     if between(t, a('Lariat', 1), a('King Ranch', 1)):
         name_key(L, t, 'LARIAT', a('Lariat', 1), 'gold', 100, hi_t=a('Lariat', 1))
         if t < a('and a lariat'):
@@ -811,7 +813,7 @@ def beats(L, t, cars):
             kc(L, t, 'DESERT RACER', a('desert'), 540, IY, 'gold', 54)
         else:
             kc(L, t, 'LONG TRAVEL SUSPENSION', a('long'), 540, IY, 'red', 44)
-            circle_on(L, t, a('suspension'), cars, 'RAPTOR', 0.82, 0.52, 0.07, 0.14)
+            circle_on(L, t, a('suspension'), cars, 'RAPTOR', 0.83, 0.42, 0.06, 0.12)
     if between(t, a('And Raptor R'), a('Then the stuff')):
         keys_row(L, t, [('RAPTOR', 'red', a('Raptor', 2)), ('R', 'dark', a('R'))], a('Raptor', 2), size=96, gap=22)
         if t < a('720'):
@@ -840,7 +842,7 @@ def beats(L, t, cars):
     # ---- under the hood
     if between(t, a('Under'), a("here's")):
         boxes = keys_row(L, t, [('ECOBOOST', 'blue', a('Eco')), ('COYOTE', 'gold', a('Coyote')), ('POWERBOOST', 'green', a('Power', 1))],
-                         a('Eco'), size=56, gap=14)
+                         a('Eco'), size=44, gap=10)
         cur = cur_of(t, [(a('Eco'), 0), (a('Coyote'), 1), (a('Power', 1), 2)])
         if not cur:
             pop(L, icon('engine', 180), 540, BAR_Y, t - a('hood'))
@@ -859,14 +861,15 @@ def beats(L, t, cars):
         pop(L, icon('question', 220), 540, 400, t - a("here's"))
     # ---- the twist: the real King Ranch
     if between(t, a('King Ranch', 2), a('So an')):
-        name_key(L, t, 'KING RANCH', a('King Ranch', 2), 'gold', 90, hi_t=a('King Ranch', 2))
+        if t < a('bigger', 2) or t >= a('The ranch'):
+            name_key(L, t, 'KING RANCH', a('King Ranch', 2), 'gold', 90, hi_t=a('King Ranch', 2))
         if t < a('bigger', 2):
             kc(L, t, 'REAL RANCH', a('real'), LX + 80, IY, 'dark', 50)
             kc(L, t, 'TEXAS', a('Texas'), 720, IY, 'red', 54)
         elif t < a('The ranch'):
-            kc(L, t, 'BIGGER THAN', a('bigger', 2), 540, IY, 'gold', 50)
-            kc(L, t, 'RHODE ISLAND', a('Rhode'), LX + 90, IY + 95, 'blue', 44)
-            kc(L, t, 'LUXEMBOURG', a('Luxembourg'), 760, IY + 95, 'red', 44)
+            kc(L, t, 'BIGGER THAN', a('bigger', 2), 540, BAR_Y, 'gold', 80)
+            kc(L, t, 'RHODE ISLAND', a('Rhode'), LX + 110, IY, 'blue', 46)
+            kc(L, t, 'LUXEMBOURG', a('Luxembourg'), 770, IY, 'red', 46)
         else:
             kc(L, t, 'OWN FORD FLEET', a('fleet'), 540, IY, 'blue', 52)
     # ---- recap
