@@ -62,7 +62,6 @@ def reel_ticks(t0,tl,ncards=14,card=780):
     add(sfx,boom(0.35),tl); add(sfx,chime([79,83,86,91],0.06,0.05),tl)
 reel_ticks(T('dating')+0.1,T('a rich girl')-0.06)
 reel_ticks(T('dating',T('follow for more'))+0.1,T('your best friend')-0.06)
-add(sfx,whoosh(0.35,0.12),T("let's find out")-0.05)
 # receipt printer + cash register
 def printer(d):
     n=int(d*SR); tt=np.arange(n)/SR

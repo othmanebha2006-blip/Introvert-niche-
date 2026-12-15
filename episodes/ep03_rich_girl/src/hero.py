@@ -102,29 +102,19 @@ HOOD=False
 def eye(cx,flip,look=0,closed=False):
     k=-1 if flip else 1
     if closed:
-        return f'<path d="M{cx-52} 456 Q{cx} 486 {cx+52} 456" fill="none" stroke="{OL}" stroke-width="10" stroke-linecap="round"/>'
-    s=''
-    almond=f'M{cx-54} 446 Q{cx-10} 420 {cx+54} 440 Q{cx+40} 486 {cx} 488 Q{cx-40} 486 {cx-54} 446 Z'
-    if flip: almond=f'M{cx+54} 446 Q{cx+10} 420 {cx-54} 440 Q{cx-40} 486 {cx} 488 Q{cx+40} 486 {cx+54} 446 Z'
+        return f'<path d="M{cx-48} 458 Q{cx} 430 {cx+48} 458" fill="none" stroke="{OL}" stroke-width="10" stroke-linecap="round"/>'
+    oval=f'M{cx-46} 456 Q{cx-44} 412 {cx} 410 Q{cx+44} 412 {cx+46} 456 Q{cx+42} 496 {cx} 498 Q{cx-42} 496 {cx-46} 456 Z'
     cid=f'e{cx}'
-    s+=f'<clipPath id="{cid}"><path d="{almond}"/></clipPath><path d="{almond}" fill="#fff"/>'
-    ix=cx+look
-    s+=(f'<g clip-path="url(#{cid})"><circle cx="{ix}" cy="454" r="26" fill="{IRIS}"/>'
-        f'<circle cx="{ix}" cy="462" r="18" fill="#6f8fbd" opacity=".55"/>'
-        f'<circle cx="{ix}" cy="451" r="12" fill="#141320"/>'
-        f'<circle cx="{ix+9*k}" cy="441" r="9" fill="#fff"/><circle cx="{ix-11*k}" cy="466" r="4.5" fill="#fff"/>'
-        +(f'<rect x="{cx-70}" y="380" width="140" height="50" fill="{SKIN}"/>' if HOOD else '')+'</g>')
-    # heavy hooded upper lid
-    lid=f'M{cx-56} 448 Q{cx-12} 414 {cx+56} 436' if not flip else f'M{cx+56} 448 Q{cx+12} 414 {cx-56} 436'
-    if HOOD:
-        lid=f'M{cx-56} 446 Q{cx-6} 416 {cx+56} 436' if not flip else f'M{cx+56} 446 Q{cx+6} 416 {cx-56} 436'
-    s+=f'<path d="{lid}" fill="none" stroke="{OL}" stroke-width="15" stroke-linecap="round"/>'
-    if not HOOD: s+=f'<path d="M{cx-48} 428 Q{cx} 408 {cx+48} 422" fill="none" stroke="#d9a888" stroke-width="5" stroke-linecap="round" transform="{"" if not flip else f"translate({2*cx},0) scale(-1,1)"}"/>'
-    # outer lash flicks
-    ox=cx-56 if not flip else cx+56
-    s+=f'<path d="M{ox} 446 L{ox-22*k} 436 M{ox+2*k} 452 L{ox-20*k} 456" stroke="{OL}" stroke-width="5" stroke-linecap="round"/>'
-    # lower lid hints
-    s+=f'<path d="M{cx-18} 488 L{cx-6} 490 M{cx+20} 486 L{cx+30} 482" stroke="#b98a77" stroke-width="4" stroke-linecap="round"/>'
+    s=f'<clipPath id="{cid}"><path d="{oval}"/></clipPath><path d="{oval}" fill="#fff"/>'
+    ix=cx+look*0.8
+    s+=(f'<g clip-path="url(#{cid})"><circle cx="{ix}" cy="458" r="31" fill="{IRIS}"/>'
+        f'<circle cx="{ix}" cy="468" r="21" fill="#6f8fbd" opacity=".45"/>'
+        f'<circle cx="{ix}" cy="456" r="14" fill="#141320"/>'
+        f'<circle cx="{ix+10*k}" cy="442" r="11" fill="#fff"/><circle cx="{ix-11*k}" cy="472" r="5" fill="#fff"/></g>')
+    s+=f'<path d="{oval}" fill="none" stroke="{OL}" stroke-width="4"/>'
+    s+=f'<path d="M{cx-50} 452 Q{cx-40} 404 {cx} 402 Q{cx+40} 404 {cx+50} 448" fill="none" stroke="{OL}" stroke-width="11" stroke-linecap="round"/>'
+    ox=cx-48 if not flip else cx+48
+    s+=f'<path d="M{ox} 440 L{ox-16*k} 428" stroke="{OL}" stroke-width="6" stroke-linecap="round"/>'
     return s
 
 def features(expr):

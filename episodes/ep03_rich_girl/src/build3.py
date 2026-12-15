@@ -393,12 +393,10 @@ def S_hook(t):
     k=popk(t,0.03,0.3)
     inner=''
     if k>0:
-        y=you(t,mouth='smirk' if t<tl+0.4 else 'grin',armL='pocket',look=8 if t<tz else 10)
+        y=you(t,mouth='smile' if t<tl+0.4 else 'grin',armL='pocket',look=8 if t<tz else 10)
         inner+=f'<g transform="translate(144 {FEET}) scale({k:.3f}) translate(-144 {-FEET})">'+B.shadow(144,FEET,80)+place(y,144,FEET,GY)+'</g>'
     inner+=reel_scene(t,T('dating')+0.1,tl,'valentina')
-    z=1.0
-    if t>=tz: z=1+0.22*eout((t-tz)/0.35)
-    s+=cam(inner,t,z,420,600) if z>1.001 else inner
+    s+=inner
     s+=title(288,215,'WHAT IF?',t,0.12,70)
     s+=sticker(144,318,'YOU',t,0.2,'slate',26,t1=tz-0.05)
     s+=sticker(424,318,'RICH GIRL 💎',t,T('rich'),'yellow',26,rot=-3)
@@ -431,7 +429,7 @@ def S_car(t):
     s+=B.shadow(cx,FEET+10,200,0.3)+convertible(cx,FEET-34,CS)
     if t<arrive and t>tp:
         for i in range(4): s+=f'<path d="M{cx-230-i*30} {FEET-60+i*12} l-40 0" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>'
-    y=you(t,mouth='o' if arrive<=t<arrive+0.8 else 'smirk',armL='pocket',look=-12)
+    y=you(t,mouth='o' if arrive<=t<arrive+0.8 else 'smile',armL='pocket',look=-12)
     s+=B.shadow(450,FEET,75)+place(y,450,FEET,GY)
     s+=sticker(288,175,'FIRST DATE 💋',t,T('first date'),'yellow',24,rot=-2)
     s+=sticker(max(140,cx-40),330,'WHITE CONVERTIBLE 🤍',t,tc,'white',18,rot=3)
@@ -444,7 +442,7 @@ def S_rooftop(t):
           armR='hold' if t<tw else 'down',itemR='coffee' if False else None)
     s+=B.shadow(140,FEET,80)+place(v,140,FEET,GS)
     reach=t>=tw
-    y=you(t,mouth='flat' if reach and t<ts else ('smile' if t>=tq else 'smirk'),armL='pocket',armR='hold' if reach else 'down',itemR='wallet' if reach else None,look=-10)
+    y=you(t,mouth='flat' if reach and t<ts else ('smile' if t>=tq else 'smile'),armL='pocket',armR='hold' if reach else 'down',itemR='wallet' if reach else None,look=-10)
     s+=B.shadow(436,FEET,80)+place(y,436,FEET,GY)
     s+=dinner_table(288,700,t)
     # moth from wallet
@@ -482,7 +480,7 @@ def S_paris(t):
     s=paris_bg(t)
     tl=T('just for lunch'); tr=T('receipt',T('just for lunch')); tf=T('fourteen thousand')
     v=val(t,mouth_='smile',look=10,armR='hold',itemR='coffee',happy=t<tl+0.6)
-    y=you(t,mouth='o' if tf<=t<tf+1.0 else 'smirk',armL='pocket',look=-10)
+    y=you(t,mouth='o' if tf<=t<tf+1.0 else 'smile',armL='pocket',look=-10)
     s+=B.shadow(140,FEET,80)+place(v,140,FEET,GS)+B.shadow(436,FEET,80)+place(y,436,FEET,GY)
     s+=sticker(288,175,'JUST FOR LUNCH 🥐',t,tl,'white',22,rot=2,t1=tr-0.05)
     s+=receipt(288,190,t,tr,[('Private jet ✈','$12,450'),('Paris lunch 🥐','$1,380'),('Tip','$170'),('Jet fuel','incl.')],14000,tf)
@@ -493,12 +491,12 @@ def S_flight(t):
     tb=T('bored'); tc=T('checks her phone')
     bored=t>=tb
     inner_v=G.girl('valentina',t,blink=blink(t,0.7),sit=True,mouth_='flat' if bored else 'closed',tired=bored,look=6,armR='hold',itemR='phone')
-    inner_y=C.you(t,blink=blink(t,1.9),sit=True,mouth='flat',armL='down',look=-12,tilt=-2)
+    inner_y=C.you(t,blink=blink(t,1.9),sit=True,mouth='smile',armL='down',look=-12,tilt=0)
     s+=seat(170,FEET)+place(inner_v,170,FEET,GS)
     s+=seat(420,FEET)+place(inner_y,420,FEET,GY)
     # phone glow + notifications
     if t>=tc:
-        s+=f'<ellipse cx="150" cy="560" rx="70" ry="50" fill="#8fd3ff" opacity="{0.15+0.05*math.sin(t*6):.2f}"/>'
+        s+=f'<ellipse cx="170" cy="660" rx="60" ry="42" fill="#8fd3ff" opacity="{0.15+0.05*math.sin(t*6):.2f}"/>'
         for i in range(4):
             t0=tc+0.3+i*0.45
             if t>=t0:
@@ -514,7 +512,7 @@ def S_ask(t):
     vt=talkamt(t,[(tq,T('it',tn,True))])
     v=val(t,mouth_='talk' if vt is not None else 'smile',talk=vt or 0,look=10,armR='hold' if tw-0.2<t<ty else 'down',itemR=None)
     yt=talkamt(t,[(ty,T('driver',tnd,True))])
-    y=you(t,mouth='talk' if yt is not None else 'smirk',talk=yt or 0,armL='pocket',look=-10,armR='point' if ty<=t<tnc else 'down')
+    y=you(t,mouth='talk' if yt is not None else 'smile',talk=yt or 0,armL='pocket',look=-10,armR='point' if ty<=t<tnc else 'down')
     s+=B.shadow(150,FEET,80)+place(v,150,FEET,GS)+B.shadow(430,FEET,80)+place(y,430,FEET,GY)
     s+=sticker(288,175,'THIRD DATE 💍',t,T('third date'),'yellow',24,rot=-2,t1=ty-0.05)
     s+=icon_badge(220,300,t,tw,'⌚',gone=ty)
@@ -655,7 +653,7 @@ def S_dad(t):
 def S_box(t):
     s=door_bg(t)
     tw=T('a week later'); tb=T('tiny box'); th=T('heart stops'); ti=T('inside'); tp=T('bus pass'); tnt=T('note'); tg=T('gerald',tnt)
-    y=you(t,mouth='o' if th<=t<ti else ('grin' if t>=tp else 'smirk'),armL='pocket',look=-12,brow=14 if th<=t<ti+0.6 else 8)
+    y=you(t,mouth='o' if th<=t<ti else ('grin' if t>=tp else 'smile'),armL='pocket',look=-12,brow=20 if th<=t<ti+0.6 else 14)
     s+=B.shadow(436,FEET,80)+place(y,436,FEET,GY)
     if t>=tb:
         k=popk(t,tb,0.3)
@@ -673,7 +671,7 @@ def S_box(t):
 def S_cta(t):
     tf=T('follow for more'); tw2=T('what if you were',tf); tr=T('your best friend')
     s=split_bg(t,B.gingham('#e9f6ee','#d3efde'))
-    y=you(t,mouth='smirk',armL='pocket',armR='point' if tf<=t<tw2 else 'down',look=8,wink=(tr+0.3<=t<tr+0.7))
+    y=you(t,mouth='smile',armL='pocket',armR='point' if tf<=t<tw2 else 'down',look=8,wink=(tr+0.3<=t<tr+0.7))
     s+=B.shadow(144,FEET,80)+place(y,144,FEET,GY)
     s+=reel_scene(t,T('dating',tf)+0.1,tr-0.06,'lily')
     s+=title(288,215,'FOLLOW FOR MORE',t,tf,44,'#ffffff',-3)

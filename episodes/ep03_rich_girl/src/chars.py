@@ -110,7 +110,7 @@ def mouth_you(m, open_amt=0):
     return ''  # smirk drawn by anim
 
 def you(t=0, blink=False, mouth='smirk', talk=0, look=0, armL='pocket', armR='down', itemL=None, itemR=None,
-        walk=None, brow=8, wink=False, tilt=0, sad=False, sit=False, lean=0):
+        walk=None, brow=14, wink=False, tilt=0, sad=False, sit=False, lean=0):
     breath=math.sin(2*math.pi*t/2.6)
     by=-3*breath + (-10*abs(math.sin(walk)) if walk is not None else 0)
     bag,shirt=anim.torso(0)
@@ -158,20 +158,20 @@ def s_mouth(m,open_amt=0):
 def s_eye(cx,flip,look=0,closed=False,happy=False):
     k=-1 if flip else 1
     if closed or happy:
-        d=f'M{cx-48} 462 Q{cx} {430 if happy else 488} {cx+48} 462'
-        lash=f'M{cx+44*(-k)} 460 L{cx+62*(-k)} 450'
+        d=f'M{cx-46} 466 Q{cx} {426 if happy else 490} {cx+46} 466'
+        lash=f'M{cx+42*(-k)} 462 L{cx+60*(-k)} 450'
         return f'<path d="{d}" fill="none" stroke="{OL}" stroke-width="10" stroke-linecap="round"/><path d="{lash}" stroke="{OL}" stroke-width="6" stroke-linecap="round"/>'
-    almond=f'M{cx-50} 456 Q{cx-6} 418 {cx+50} 448 Q{cx+36} 494 {cx} 494 Q{cx-40} 492 {cx-50} 456 Z'
-    if flip: almond=f'M{cx+50} 456 Q{cx+6} 418 {cx-50} 448 Q{cx-36} 494 {cx} 494 Q{cx+40} 492 {cx+50} 456 Z'
+    oval=f'M{cx-46} 462 Q{cx-44} 414 {cx} 412 Q{cx+44} 414 {cx+46} 462 Q{cx+42} 506 {cx} 508 Q{cx-42} 506 {cx-46} 462 Z'
     cid=f's{cx}'
-    ix=cx+look
-    s=f'<clipPath id="{cid}"><path d="{almond}"/></clipPath><path d="{almond}" fill="#fff"/>'
-    s+=(f'<g clip-path="url(#{cid})"><circle cx="{ix}" cy="464" r="28" fill="#6a3b26"/><circle cx="{ix}" cy="472" r="18" fill="#9a6040" opacity=".6"/>'
-        f'<circle cx="{ix}" cy="462" r="13" fill="#1a1012"/><circle cx="{ix+9*k}" cy="451" r="10" fill="#fff"/><circle cx="{ix-11*k}" cy="476" r="5" fill="#fff"/><path d="M{ix-22} 478 Q{ix} 492 {ix+22} 478" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="5"/></g>')
-    lid=f'M{cx-54} 458 Q{cx-6} 414 {cx+54} 446' if not flip else f'M{cx+54} 458 Q{cx+6} 414 {cx-54} 446'
-    s+=f'<path d="{lid}" fill="none" stroke="{OL}" stroke-width="12" stroke-linecap="round"/>'
-    ox=cx-54 if not flip else cx+54
-    s+=f'<path d="M{ox} 456 L{ox-24*k} 442 M{ox+4*k} 448 L{ox-18*k} 428 M{ox+14*k} 442 L{ox+2*k} 422" stroke="{OL}" stroke-width="6" stroke-linecap="round"/>'
+    ix=cx+look*0.8
+    s=f'<clipPath id="{cid}"><path d="{oval}"/></clipPath><path d="{oval}" fill="#fff"/>'
+    s+=(f'<g clip-path="url(#{cid})"><circle cx="{ix}" cy="464" r="33" fill="#6a3b26"/><circle cx="{ix}" cy="476" r="22" fill="#9a6040" opacity=".55"/>'
+        f'<circle cx="{ix}" cy="462" r="15" fill="#1a1012"/><circle cx="{ix+10*k}" cy="447" r="12" fill="#fff"/><circle cx="{ix-12*k}" cy="480" r="5.5" fill="#fff"/>'
+        f'<path d="M{ix-24} 484 Q{ix} 498 {ix+24} 484" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="5"/></g>')
+    s+=f'<path d="{oval}" fill="none" stroke="{OL}" stroke-width="4"/>'
+    s+=f'<path d="M{cx-52} 456 Q{cx-42} 404 {cx} 402 Q{cx+42} 404 {cx+52} 452" fill="none" stroke="{OL}" stroke-width="11" stroke-linecap="round"/>'
+    ox=cx-50 if not flip else cx+50
+    s+=f'<path d="M{ox} 446 L{ox-20*k} 432 M{ox+6*k} 432 L{ox-10*k} 416" stroke="{OL}" stroke-width="6" stroke-linecap="round"/>'
     return s
 
 def sofia_head(blink=False,mouth='closed',talk=0,look=0,happy=False,brow=0):
