@@ -26,7 +26,7 @@ The CTAs chain the episodes in a loop: 1 → 2 → 3 → 4 → 5 → 1.
 
 ## 1. What if you were dating... an older woman? (Sofia, 34)
 ```
-What if you were dating... an older woman?
+What if you were dating... an older woman? Let's find out.
 Her name is Sofia. She's thirty-four. Sharp blazer, red lipstick, and a planner she actually uses. Every Sunday night, she plans the whole week... including your dates.
 On your first date, you show up ten minutes late. She's already there. She already ordered... your drink. She remembered it from your profile.
 She doesn't play games. She doesn't wait three hours to text back. She texts, "Had fun. Let's do it again Friday."
@@ -48,7 +48,7 @@ Follow for more. What if you were dating... an introvert girl?
 
 ## 2. What if you were dating... an introvert girl? (Mia, 23) — ⭐ recommended first
 ```
-What if you were dating... an introvert girl?
+What if you were dating... an introvert girl? Let's find out.
 Her name is Mia. She's twenty-three. Oversized hoodie, headphones always on, and a book in every bag she owns. Her favorite place in the world? Home.
 On your first date, you plan a loud party. She smiles... and asks if you'd rather walk to the bookstore instead. You do. You talk for four hours. She says more to you than she's said to anyone all month.
 She doesn't send voice notes. She doesn't call without warning. She sends long texts... whole paragraphs... about the song that reminded her of you.
@@ -70,7 +70,7 @@ Follow for more. What if you were dating... a rich girl?
 
 ## 3. What if you were dating... a rich girl? (Valentina, 25)
 ```
-What if you were dating... a rich girl?
+What if you were dating... a rich girl? Let's find out.
 Her name is Valentina. She's twenty-five. Designer bag, perfect hair, and a car that costs more than your whole apartment building.
 On your first date, you take her to your favorite cheap taco spot. You're nervous. She orders three. She says it's the best date she's had in years.
 She doesn't flex. She doesn't care what you drive. She splits the bill... and when you're broke, she pays and never brings it up again.
@@ -92,7 +92,7 @@ Follow for more. What if you were dating... your best friend?
 
 ## 4. What if you were dating... your best friend? (Lily, 22)
 ```
-What if you were dating... your best friend?
+What if you were dating... your best friend? Let's find out.
 Her name is Lily. She's twenty-two. Messy bun, your old hoodie that she "borrowed" years ago, and a laugh you can hear from three rooms away.
 You've known her since you were eight. On your first real date, you both get dressed up... look at each other... and can't stop laughing for ten minutes straight.
 She doesn't need to impress you. She's seen you at your worst. She doesn't ask how your day was. She already knows from your face.
@@ -114,7 +114,7 @@ Follow for more. What if you were dating... a girl who's way taller than you?
 
 ## 5. What if you were dating... a girl who's way taller than you? (Nora, 24)
 ```
-What if you were dating... a girl who's way taller than you?
+What if you were dating... a girl who's way taller than you? Let's find out.
 Her name is Nora. She's twenty-four. Six foot one. Volleyball player, sneakers only, and she has never once needed help reaching the top shelf.
 On your first date, she shows up in heels. Taller than you by a full head. She looks down and says, "Is this a problem?" You say, "Only for my neck."
 She doesn't hide her height. She doesn't slouch for anyone. She opens jars, carries the groceries, and handles every spider in your apartment.
