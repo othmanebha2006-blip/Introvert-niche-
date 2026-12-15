@@ -11,6 +11,17 @@ def bubble(x,y,text,t,t0,*a,**k):
 def place(svg,x,y,sc): return C.place(svg,x,y,sc)
 def val(t,**kw): return G.girl('valentina',t,blink=kw.pop('blink',blink(t,0.7)),**kw)
 def you(t,**kw): return C.you(t,blink=kw.pop('blink',blink(t,1.9)),**kw)
+def gz(t,keys,tr=0.14):
+    """gaze timeline: keys=[(t0,(lx,ly)),...] sorted; quick eased eye moves"""
+    cur=keys[0][1]
+    for i in range(1,len(keys)):
+        t0,g=keys[i]
+        if t>=t0:
+            p=ease((t-t0)/tr); prev=cur
+            cur=(prev[0]+(g[0]-prev[0])*p, prev[1]+(g[1]-prev[1])*p)
+    return cur
+VIEW=(0,0); TO_R=(13,0); TO_L=(-13,0)
+
 def talking_mouth(t,spans):
     a=talkamt(t,spans)
     return ('talk',a) if a is not None else (None,0)
@@ -41,8 +52,8 @@ def reel_scene(t,t0,t_land,final):
             if yy<top-60 or yy-card*0.95>bot+600: continue
             landed = t>=t_land and n==final and i==len(seq)-1
             fig=G.girl(n,t,blink=blink(t,0.3),mouth_='smile' if not landed else ('grin' if t<t_land+0.8 else 'smile'),
-                       armR='wave' if landed and t<t_land+1.4 else 'down',happy=landed and t<t_land+0.7)
-            g+=B.shadow(cx,yy,70,0.2)+place(fig,cx,yy,GS)
+                       armR='wave' if landed and t<t_land+1.4 else 'down',happy=landed and t<t_land+0.7,look=gz(t,[(0,VIEW),(t_land+1.0,TO_L),(t_land+2.2,VIEW)]) if landed else 0)
+            g+=B.shadow(cx,yy,70,0.2)+(act(place(fig,cx,yy,GS),cx,yy,t,[('hop',t_land+0.05,0.35)]) if landed else place(fig,cx,yy,GS))
         return g
     if speed>2:
         for k,op in ((0.66,0.22),(0.33,0.38)):
@@ -385,6 +396,91 @@ def card_ui(x,y,t,t0,lines,style='pass',sc=1.0,rot=-3):
             s+=f'<text x="-112" y="{-44+i*32}" font-family="Montserrat" font-style="italic" font-weight="700" font-size="19" fill="#3a2a50">{esc(l)}</text>'
     return s+'</g>'
 
+
+# ---------------- acting: body moves, head tilts, emotes ----------------
+def kf(t,keys,tr=0.25):
+    cur=keys[0][1]
+    for t0,v in keys[1:]:
+        if t>=t0: p=ease((t-t0)/tr); cur=cur+(v-cur)*p
+    return cur
+def act(svg,x,y,t,moves=(),idle=0.7):
+    dy=0; rot=idle*math.sin(t*1.4+x*0.05); sx=sy=1.0
+    for mv in moves:
+        kind,t0,dur=mv[0],mv[1],mv[2]; a=mv[3] if len(mv)>3 else 1
+        p=(t-t0)/dur
+        if kind=='lean':
+            if p>=0: rot+=a*ease(p)
+            continue
+        if kind=='slump':
+            if p>=0: e=ease(p); dy+=7*e*a; sy*=1-0.03*e*a; rot+=2*e*a
+            continue
+        if p<0: continue
+        if kind=='hop':
+            if p<1: dy-=30*a*math.sin(math.pi*p); sy*=1+0.04*math.sin(math.pi*p)
+            elif p<1.3: q=(p-1)/0.3; sy*=1-0.06*math.sin(math.pi*q); sx*=1+0.04*math.sin(math.pi*q)
+        elif kind=='laugh' and p<1:
+            fade=1-ease((p-0.75)/0.25); rot+=2.2*a*math.sin(t*26)*fade; dy-=4*abs(math.sin(t*13))*fade
+        elif kind=='flinch' and p<1:
+            e=eout(p/0.18) if p<0.18 else 1-ease((p-0.18)/0.82)
+            rot+=-6*a*e; sy*=1-0.05*e; dy+=4*e
+        elif kind=='nod' and p<1:
+            dy+=6*math.sin(p*math.pi*4)*(1-p)
+        elif kind=='bounce' and p<1:
+            dy-=9*abs(math.sin(p*math.pi*4))*(1-p*0.5)
+        elif kind=='shiver' and p<1:
+            rot+=1.5*math.sin(t*60)*(1-p)
+    return f'<g transform="translate({x:.1f} {y+dy:.1f}) rotate({rot:.2f}) scale({sx:.3f} {sy:.3f}) translate({-x:.1f} {-y:.1f})">{svg}</g>'
+def headtop(x,feet,sc): return (x, feet-(1960-120)*sc)
+def emote(kind,x,y,t,t0,dur=1.3,side=1):
+    if t<t0 or t>t0+dur: return ''
+    p=(t-t0)/dur; k=popk(t,t0,0.18); fade=1-ease((p-0.8)/0.2)
+    s=f'<g transform="translate({x:.1f} {y:.1f})" opacity="{fade:.2f}">'
+    if kind in ('!','!!'):
+        n=2 if kind=='!!' else 1
+        sh=2*math.sin(t*40) if p<0.3 else 0
+        s+=f'<g transform="translate({sh:.1f} 0) scale({k:.3f})">'
+        for i in range(n):
+            xx=(i-(n-1)/2)*22
+            s+=f'<text x="{xx}" y="0" font-family="Montserrat" font-weight="900" font-size="46" fill="#ff4b5c" stroke="{OL}" stroke-width="7" paint-order="stroke" text-anchor="middle">!</text>'
+        for a in (-60,-20,20,60):
+            r0=34; r1=46+6*math.sin(t*20)
+            ca,sa=math.cos(math.radians(a-90)),math.sin(math.radians(a-90))
+            s+=f'<path d="M{ca*r0:.1f} {-16+sa*r0:.1f} L{ca*r1:.1f} {-16+sa*r1:.1f}" stroke="{OL}" stroke-width="4" stroke-linecap="round"/>'
+        s+='</g>'
+    elif kind=='?':
+        wob=8*math.sin(t*6)
+        s+=f'<g transform="rotate({wob:.1f}) scale({k:.3f})"><text x="0" y="0" font-family="Montserrat" font-weight="900" font-size="44" fill="#4f8dff" stroke="{OL}" stroke-width="7" paint-order="stroke" text-anchor="middle">?</text></g>'
+    elif kind=='sweat':
+        yy=18*ease(p/0.7)
+        s+=f'<g transform="translate({side*4} {yy:.1f}) scale({k:.3f})"><path d="M0 -22 Q14 -2 10 8 Q6 18 0 18 Q-6 18 -10 8 Q-14 -2 0 -22 Z" fill="#8fd3ff" stroke="{OL}" stroke-width="3.5"/><path d="M-4 0 Q-5 8 -1 12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>'
+    elif kind=='hearts':
+        for i in range(3):
+            q=(p*1.4-i*0.18)
+            if 0<q<1: s+=heart(side*(i*14-10)+8*math.sin(q*6+i),-q*60,0.8+0.2*i,op=1-q)
+    elif kind=='sparkle':
+        for i,(dx,dy) in enumerate(((-26,0),(10,-24),(30,6))):
+            tw_=0.5+0.5*math.sin(t*12+i*2)
+            s+=sparkle(dx*side,dy,(0.5+0.5*tw_)*k,1)
+    elif kind=='dots':
+        for i in range(3):
+            if p*3.2>i+0.2: s+=f'<circle cx="{i*16-16}" cy="0" r="6" fill="#ffffff" stroke="{OL}" stroke-width="3"/>'
+    elif kind=='lines':
+        for i,a in enumerate((-40,0,40)):
+            ca,sa=math.cos(math.radians(a)),math.sin(math.radians(a))
+            r0=6+4*math.sin(t*20); 
+            s+=f'<path d="M{side*(r0)*ca:.1f} {r0*sa:.1f} L{side*(r0+18)*ca:.1f} {(r0+18)*sa:.1f}" stroke="{OL}" stroke-width="4" stroke-linecap="round" transform="scale({k:.3f})"/>'
+    elif kind=='blush':
+        s+=f'<g opacity="{0.7*k:.2f}"><ellipse cx="-37" cy="0" rx="15" ry="7" fill="#ff7a93"/><ellipse cx="37" cy="0" rx="15" ry="7" fill="#ff7a93"/></g>'
+    return s+'</g>'
+EMO=set()
+def EM(kind,x,feet,sc,t,t0,dur=1.3,side=1):
+    EMO.add((kind,round(t0,3)))
+    hx,hy=headtop(x,feet,sc)
+    if kind=='sweat': return emote(kind,x+side*52,hy+120,t,t0,dur,side)
+    if kind=='blush': return emote(kind,x,feet-(1960-540)*sc,t,t0,dur,side)
+    if kind=='lines': return emote(kind,x+side*62,hy+50,t,t0,dur,side)
+    return emote(kind,x+side*48,hy-6,t,t0,dur,side)
+
 # ---------------- scenes ----------------
 GY=0.28; GS=0.27
 def S_hook(t):
@@ -393,8 +489,10 @@ def S_hook(t):
     k=popk(t,0.03,0.3)
     inner=''
     if k>0:
-        y=you(t,mouth='smile' if t<tl+0.4 else 'grin',armL='pocket',look=8 if t<tz else 10)
-        inner+=f'<g transform="translate(144 {FEET}) scale({k:.3f}) translate(-144 {-FEET})">'+B.shadow(144,FEET,80)+place(y,144,FEET,GY)+'</g>'
+        y=you(t,mouth='smile' if t<tl+0.4 else 'grin',armL='pocket',look=gz(t,[(0,VIEW),(T('dating')+0.2,TO_R),(tz,VIEW)]))
+        y=you(t,mouth='smile' if t<tl+0.4 else 'grin',armL='pocket',look=gz(t,[(0,VIEW),(T('dating')+0.2,TO_R),(tz,VIEW)]),tilt=kf(t,[(0,0),(T('dating')+0.2,4),(tl,0),(tz,-5),(tz+0.8,0)]),brow=kf(t,[(0,14),(tl,22),(tl+0.8,14)]))
+        inner+=f'<g transform="translate(144 {FEET}) scale({k:.3f}) translate(-144 {-FEET})">'+B.shadow(144,FEET,80)+act(place(y,144,FEET,GY),144,FEET,t,[('hop',tl,0.35),('nod',tz,0.6)])+'</g>'
+        inner+=EM('!',144,FEET,GY,t,tl,1.0)
     inner+=reel_scene(t,T('dating')+0.1,tl,'valentina')
     s+=inner
     s+=title(288,215,'WHAT IF?',t,0.12,70)
@@ -406,8 +504,8 @@ def S_profile(t):
     s=B.diag('#fff0d1','#ffe6b8',off=t*18)+B.floor(840,'#f2d49b')
     tn=T('her name'); te=T('and every date'); tr=T('receipt')
     x=288 if t<te else 288-118*ease((t-te)/0.5)
-    v=val(t,mouth_='smile',happy=(tn<t<T('valentina')+0.6),armR='wave' if tn-0.1<t<T('twenty-four')+0.3 else 'down',look=0 if t<tr else 10)
-    s+=B.shadow(x,FEET,100)+place(v,x,FEET,GS)
+    v=val(t,mouth_='smile',happy=(tn<t<T('valentina')+0.6),armR='wave' if tn-0.1<t<T('twenty-four')+0.3 else 'down',armL='hip' if t>=tr else 'down',look=gz(t,[(0,VIEW),(tr-0.1,(13,-9))]),tilt=kf(t,[(0,0),(T('twenty-four'),7),(te,0),(tr,-4)]))
+    s+=B.shadow(x,FEET,100)+act(place(v,x,FEET,GS),x,FEET,t,[('hop',T('valentina'),0.35),('bounce',tr,0.8)])+EM('sparkle',x,FEET,GS,t,T('valentina'),1.2)+EM('sparkle',x,FEET,GS,t,tr+0.1,1.4)
     s+=B.rays(x,560,'#ffffff',0.18,t) if t<te else ''
     s+=sticker(x,190,'VALENTINA 💎',t,T('valentina'),'slate',32,t1=te-0.05)
     s+=sticker(x,240,'24 YEARS OLD ✓',t,T('twenty-four'),'white',24,rot=-2,t1=te-0.05)
@@ -422,15 +520,15 @@ def S_car(t):
     if t<tp: cx=-320
     else: cx=-320+(220+320)*eout(min(1,(t-tp)/(arrive-tp)))
     bounce=2*math.sin(t*20) if t<arrive else 0
-    v=val(t,mouth_='smile' if t<tc else 'grin',armR='wave' if t>=arrive else 'down',look=12,armL='down')
+    v=val(t,mouth_='smile' if t<tc else 'grin',armR='wave' if t>=arrive else 'down',look=gz(t,[(0,(13,-2)),(arrive,(13,0)),(tc+0.9,VIEW)]),armL='down',tilt=kf(t,[(0,0),(arrive,6)]))
     CS=1.12; ctop=FEET-34-96*CS
     s+=f'<clipPath id="carclip"><rect x="-400" y="0" width="1400" height="{ctop+30:.0f}"/></clipPath>'
-    s+=f'<g clip-path="url(#carclip)"><g transform="translate(0 {bounce:.1f})">'+place(v,cx-40,ctop+30+178,GS)+'</g></g>'
+    s+=f'<g clip-path="url(#carclip)"><g transform="translate(0 {bounce:.1f})">'+act(place(v,cx-40,ctop+30+178,GS),cx-40,ctop+208,t,[('laugh',arrive,0.7,0.6)])+'</g></g>'
     s+=B.shadow(cx,FEET+10,200,0.3)+convertible(cx,FEET-34,CS)
     if t<arrive and t>tp:
         for i in range(4): s+=f'<path d="M{cx-230-i*30} {FEET-60+i*12} l-40 0" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>'
-    y=you(t,mouth='o' if arrive<=t<arrive+0.8 else 'smile',armL='pocket',look=-12)
-    s+=B.shadow(450,FEET,75)+place(y,450,FEET,GY)
+    y=you(t,mouth='o' if arrive<=t<arrive+0.8 else 'smile',armL='pocket',look=gz(t,[(0,VIEW),(tp+0.2,(-13,2)),(arrive,TO_L)]))
+    s+=B.shadow(450,FEET,75)+act(place(y,450,FEET,GY),450,FEET,t,[('flinch',arrive,0.8,-1)])+EM('!',450,FEET,GY,t,arrive,1.0,-1)+EM('hearts',cx-40,ctop+208,GS,t,arrive+0.4,1.4)
     s+=sticker(288,175,'FIRST DATE 💋',t,T('first date'),'yellow',24,rot=-2)
     s+=sticker(max(140,cx-40),330,'WHITE CONVERTIBLE 🤍',t,tc,'white',18,rot=3)
     return s
@@ -438,12 +536,12 @@ def S_car(t):
 def S_rooftop(t):
     s=rooftop_bg(t)
     tr=T('receipt',T('rooftop')); tn=T('nine hundred'); tw=T('you reach'); twl=T('wallet'); ts=T('she smiles'); tq=T("that's cute")
-    v=val(t,mouth_='talk' if tq-0.05<=t<=T('cute',tq,True)+0.05 else ('smile' if t>=ts else 'closed'),talk=min(1,env(t)*1.2),happy=ts<=t<tq,look=10,
-          armR='hold' if t<tw else 'down',itemR='coffee' if False else None)
-    s+=B.shadow(140,FEET,80)+place(v,140,FEET,GS)
+    v=val(t,mouth_='talk' if tq-0.05<=t<=T('cute',tq,True)+0.05 else ('smile' if t>=ts else 'smile'),talk=min(1,env(t)*1.2),happy=ts<=t<tq,look=gz(t,[(0,TO_R),(tr,(11,-10)),(tw,(12,4)),(ts,TO_R)]),
+          armR='hold' if t<tw else 'down',armL='hip' if t>=tq else 'down',itemR='coffee' if False else None,tilt=kf(t,[(0,0),(ts,5),(tq,8)]))
+    s+=B.shadow(140,FEET,80)+act(place(v,140,FEET,GS),140,FEET,t,[('laugh',ts,0.7,0.7),('lean',tq,0.3,2)])+EM('blush',140,FEET,GS,t,ts,2.4)
     reach=t>=tw
-    y=you(t,mouth='flat' if reach and t<ts else ('smile' if t>=tq else 'smile'),armL='pocket',armR='hold' if reach else 'down',itemR='wallet' if reach else None,look=-10)
-    s+=B.shadow(436,FEET,80)+place(y,436,FEET,GY)
+    y=you(t,mouth='o' if tn<=t<tn+0.9 else ('flat' if reach and t<ts else 'smile'),armL='pocket',armR='hold' if reach else 'down',itemR='wallet' if reach else None,brow=kf(t,[(0,14),(tn,24),(tn+1.0,14)]),tilt=kf(t,[(0,0),(tn,-4),(tw,3),(tq,-4)]),look=gz(t,[(0,TO_L),(tr,(-11,-10)),(tw,(9,9)),(twl+0.25,(-8,-10)),(twl+1.0,(-12,-8)),(ts,TO_L)]))
+    s+=B.shadow(436,FEET,80)+act(place(y,436,FEET,GY),436,FEET,t,[('flinch',tn,0.9,-1),('shiver',twl+0.2,0.8)])+EM('!!',436,FEET,GY,t,tn,1.1,-1)+EM('sweat',436,FEET,GY,t,tw+0.2,1.6,1)+EM('sweat',436,FEET,GY,t,twl+0.5,1.4,-1)
     s+=dinner_table(288,700,t)
     # moth from wallet
     if t>=twl:
@@ -479,9 +577,10 @@ def S_jet(t):
 def S_paris(t):
     s=paris_bg(t)
     tl=T('just for lunch'); tr=T('receipt',T('just for lunch')); tf=T('fourteen thousand')
-    v=val(t,mouth_='smile',look=10,armR='hold',itemR='coffee',happy=t<tl+0.6)
-    y=you(t,mouth='o' if tf<=t<tf+1.0 else 'smile',armL='pocket',look=-10)
-    s+=B.shadow(140,FEET,80)+place(v,140,FEET,GS)+B.shadow(436,FEET,80)+place(y,436,FEET,GY)
+    v=val(t,mouth_='smile',look=gz(t,[(0,TO_R),(tl,VIEW),(tr,(11,-10)),(tf+0.5,TO_R)]),armR='hold',itemR='coffee',happy=t<tl+0.6,tilt=kf(t,[(0,0),(tl,6),(tr,0),(tf+0.4,5)]))
+    y=you(t,mouth='o' if tf<=t<tf+1.0 else 'smile',armL='pocket',brow=kf(t,[(0,14),(tf,26),(tf+1.1,14)]),look=gz(t,[(0,TO_L),(tr,(-11,-10)),(tf,VIEW),(tf+1.2,TO_L)]))
+    s+=B.shadow(140,FEET,80)+act(place(v,140,FEET,GS),140,FEET,t,[('bounce',tl,0.9)])+B.shadow(436,FEET,80)+act(place(y,436,FEET,GY),436,FEET,t,[('flinch',tf,1.0,-1.3)])
+    s+=EM('!!',436,FEET,GY,t,tf,1.2,-1)+EM('sweat',436,FEET,GY,t,tf+0.3,1.4,1)+EM('sparkle',140,FEET,GS,t,tl,1.2)
     s+=sticker(288,175,'JUST FOR LUNCH 🥐',t,tl,'white',22,rot=2,t1=tr-0.05)
     s+=receipt(288,190,t,tr,[('Private jet ✈','$12,450'),('Paris lunch 🥐','$1,380'),('Tip','$170'),('Jet fuel','incl.')],14000,tf)
     return s
@@ -490,10 +589,11 @@ def S_flight(t):
     s=cabin_bg(t)
     tb=T('bored'); tc=T('checks her phone')
     bored=t>=tb
-    inner_v=G.girl('valentina',t,blink=blink(t,0.7),sit=True,mouth_='flat' if bored else 'closed',tired=bored,look=6,armR='hold',itemR='phone')
-    inner_y=C.you(t,blink=blink(t,1.9),sit=True,mouth='smile',armL='down',look=-12,tilt=0)
-    s+=seat(170,FEET)+place(inner_v,170,FEET,GS)
-    s+=seat(420,FEET)+place(inner_y,420,FEET,GY)
+    inner_v=G.girl('valentina',t,blink=blink(t,0.7),sit=True,mouth_='flat' if bored else 'smile',tired=bored,look=gz(t,[(0,(8,12))]),tilt=kf(t,[(0,2),(tb,-6)]),armR='hold',itemR='phone')
+    inner_y=C.you(t,blink=blink(t,1.9),sit=True,mouth='smile' if t<tb else 'flat',armL='down',look=gz(t,[(0,TO_L),(tc+0.3,(-10,8)),(tb,VIEW)]),tilt=kf(t,[(0,0),(tc+0.3,-5),(tb,4)]))
+    s+=seat(170,FEET)+act(place(inner_v,170,FEET,GS),170,FEET,t,[('slump',tb,0.5)],idle=0.3)
+    s+=seat(420,FEET)+act(place(inner_y,420,FEET,GY),420,FEET,t,[],idle=0.4)
+    s+=EM('dots',170,FEET+140,GS,t,tb,2.0,1)+EM('?',420,FEET+140,GY,t,tb+0.2,1.4,-1)
     # phone glow + notifications
     if t>=tc:
         s+=f'<ellipse cx="170" cy="660" rx="60" ry="42" fill="#8fd3ff" opacity="{0.15+0.05*math.sin(t*6):.2f}"/>'
@@ -510,10 +610,11 @@ def S_ask(t):
     s=mansion_bg(t)
     tq=T('what do you want'); tw=T('watch'); tc=T('car',tw); tn=T('name it'); ty=T('your saturday'); tnc=T('no card'); tnd=T('no driver')
     vt=talkamt(t,[(tq,T('it',tn,True))])
-    v=val(t,mouth_='talk' if vt is not None else 'smile',talk=vt or 0,look=10,armR='hold' if tw-0.2<t<ty else 'down',itemR=None)
+    v=val(t,mouth_='talk' if vt is not None else 'smile',talk=vt or 0,look=gz(t,[(0,TO_R),(tw,(10,-9)),(tc,(13,-11)),(tn,TO_R)]),armR='hold' if tw-0.2<t<tc else ('wave' if tc<=t<ty else 'down'),armL='hip' if tw<=t<ty else 'down',itemR=None,brow=kf(t,[(0,4),(tw,10),(ty,16),(tnc,8)]),tilt=kf(t,[(0,0),(tq,5),(tw,-4),(tc,5),(tn,-3),(ty,6)]))
     yt=talkamt(t,[(ty,T('driver',tnd,True))])
-    y=you(t,mouth='talk' if yt is not None else 'smile',talk=yt or 0,armL='pocket',look=-10,armR='point' if ty<=t<tnc else 'down')
-    s+=B.shadow(150,FEET,80)+place(v,150,FEET,GS)+B.shadow(430,FEET,80)+place(y,430,FEET,GY)
+    y=you(t,mouth='talk' if yt is not None else 'smile',talk=yt or 0,armL='pocket',look=gz(t,[(0,TO_L),(tw,(-13,-9)),(tc,(-10,-12)),(tn,(-5,-10)),(ty-0.2,TO_L)]),armR='point' if ty<=t<tnc else 'down',tilt=(5*math.sin((t-tnc)*12) if tnc<=t<T('driver',tnd,True)+0.2 else kf(t,[(0,0),(tw,-4),(ty,3)])))
+    s+=B.shadow(150,FEET,80)+act(place(v,150,FEET,GS),150,FEET,t,[('bounce',tw,0.5),('bounce',tc,0.5),('bounce',tn,0.6),('flinch',ty+0.1,0.8,1)])+B.shadow(430,FEET,80)+act(place(y,430,FEET,GY),430,FEET,t,[('lean',ty-0.1,0.3,-2.5)])
+    s+=EM('?',150,FEET,GS,t,ty+0.2,1.4,1)+EM('lines',430,FEET,GY,t,ty,0.8,1)
     s+=sticker(288,175,'THIRD DATE 💍',t,T('third date'),'yellow',24,rot=-2,t1=ty-0.05)
     s+=icon_badge(220,300,t,tw,'⌚',gone=ty)
     s+=icon_badge(300,260,t,tc,'🚗',gone=ty+0.08)
@@ -530,9 +631,10 @@ def S_stare(t):
     s=mansion_bg(t)
     ts=T('she stares'); tn=T('nobody has ever')
     z=zoomk(t,ts-0.1,None,1.5,ramp=0.8)
-    v=val(t,mouth_='o' if t<tn+0.8 else 'smile',look=10,brow=12 if t<tn+0.8 else 4,happy=t>=T('that',tn)+0.2)
-    y=you(t,mouth='smile',armL='pocket',look=-10)
-    inner=B.shadow(150,FEET,80)+place(v,150,FEET,GS)+B.shadow(430,FEET,80)+place(y,430,FEET,GY)
+    v=val(t,mouth_='o' if t<tn+0.8 else 'smile',look=gz(t,[(0,TO_R),(tn,(-6,8)),(T('that',tn)-0.2,TO_R)]),brow=12 if t<tn+0.8 else 4,happy=t>=T('that',tn)+0.2,tilt=kf(t,[(0,0),(tn,-6),(T('that',tn),7)]))
+    y=you(t,mouth='smile',armL='pocket',look=TO_L)
+    inner=B.shadow(150,FEET,80)+act(place(v,150,FEET,GS),150,FEET,t,[('flinch',ts,0.7,1),('hop',T('that',tn)+0.1,0.35)])+EM('!',150,FEET,GS,t,ts,1.0,1)+EM('blush',150,FEET,GS,t,tn,3.0)+EM('hearts',150,FEET,GS,t,T('that',tn),1.5,1)
+    inner+=B.shadow(430,FEET,80)+act(place(y,430,FEET,GY),430,FEET,t,[('nod',tn+0.3,0.6)])
     s+=cam(inner,t,z,170,520)
     if t>=tn:
         p=(t-tn)
@@ -549,9 +651,10 @@ def S_bus(t):
     hx,hy=C._rot(612,1284,612,1035,-166)
     px=170+(hx-389)*GS
     inner=pole(px)
-    v=val(t,mouth_='grin' if t>=th else 'smile',happy=t>=trc,look=8,armR='up' if t>=th-0.3 else 'down',armL='down')
-    y=you(t,mouth='smile',armL='pocket',look=-10)
-    inner+=place(v,170,FEET,GS)+place(y,420,FEET,GY)
+    v=val(t,mouth_='grin' if t>=th else 'smile',happy=t>=trc,look=gz(t,[(0,VIEW),(tnv,(0,-11)),(tnv+0.5,(-13,-5)),(tnv+1.0,(13,-5)),(th,(8,-12)),(trc-0.1,TO_R)]),armR='up' if t>=th-0.3 else 'down',armL='wave' if trc<=t<trc+1.2 else 'down',tilt=kf(t,[(0,0),(tnv,-5),(tnv+0.5,5),(th,0),(trc,7)]))
+    y=you(t,mouth='grin' if t>=trc else 'smile',armL='pocket',look=gz(t,[(0,TO_L),(th,(-12,-6)),(trc,TO_L)]),tilt=kf(t,[(0,0),(tnv,-4),(trc,-6)]))
+    inner+=act(place(v,170,FEET,GS),170,FEET,t,[('hop',tb,0.35),('bounce',tnv,1.2),('laugh',trc,1.6)])+act(place(y,420,FEET,GY),420,FEET,t,[('laugh',trc+0.2,1.3,0.7)])
+    inner+=EM('sparkle',170,FEET,GS,t,tb,1.3)+EM('lines',170,FEET,GS,t,tnv,1.2,-1)+EM('hearts',170,FEET,GS,t,trc+0.3,1.5)
     s+=f'<g transform="rotate({sway:.2f} 288 {FEET})">{inner}</g>'
     if t>=trc:
         for i in range(3):
@@ -569,10 +672,11 @@ def S_tacos(t):
     s=taco_bg(t)
     td=T('two-dollar'); tsd=T('sauce drips'); tdc=T("she doesn't even care")
     stained=t>=tsd+0.45
-    v=val(t,mouth_='grin' if t>=tdc else ('o' if stained else 'smile'),happy=t>=tdc+0.3,look=8,armR='hold',itemR='taco',
+    v=val(t,mouth_='grin' if t>=tdc else ('o' if stained else 'smile'),happy=t>=tdc+0.3,look=gz(t,[(0,(10,6)),(tsd,(9,4)),(tsd+0.25,(3,13)),(tdc,TO_R)]),armR='hold',itemR='taco',tilt=kf(t,[(0,0),(td,5),(tsd,0),(tdc,8)]),brow=kf(t,[(0,4),(tsd+0.45,14),(tdc,6)]),
           extra_front=splat() if stained else '')
-    y=you(t,mouth='grin' if t>=tdc else 'smile',armL='pocket',armR='hold',itemR='taco',look=-10)
-    s+=B.shadow(200,FEET,80)+place(v,200,FEET,GS)+B.shadow(436,FEET,80)+place(y,436,FEET,GY)
+    y=you(t,mouth='grin' if t>=tdc else 'smile',armL='pocket',armR='hold',itemR='taco',look=gz(t,[(0,VIEW),(td+0.3,(10,6)),(tsd+0.2,(-12,6)),(tdc,TO_L)]))
+    s+=B.shadow(200,FEET,80)+act(place(v,200,FEET,GS),200,FEET,t,[('bounce',td,0.8),('flinch',tsd+0.45,0.7,1),('laugh',tdc,1.4)])+B.shadow(436,FEET,80)+act(place(y,436,FEET,GY),436,FEET,t,[('flinch',tsd+0.45,0.6,-0.6),('laugh',tdc+0.15,1.2,0.8)])
+    s+=EM('!',200,FEET,GS,t,tsd+0.45,0.9,1)+EM('sweat',436,FEET,GY,t,tsd+0.5,1.0,-1)+EM('lines',200,FEET,GS,t,tdc,1.2,-1)
     if tsd<=t<tsd+0.45:
         p=(t-tsd)/0.45
         hx,hy=C._rot(612,1284,612,1035,150)
@@ -590,9 +694,10 @@ def S_ducks(t):
     tf=T('you feed'); tn=T('a name'); tg=T('gerald'); tfav=T('her favorite')
     for (dx,dy,cr,fl) in ((250,690,False,False),(300,710,tg<=t,True),(340,680,False,False)):
         s+=duck(dx,dy,0.8,t,crown=cr and t>=tg,flip=fl)
-    v=val(t,mouth_='grin' if t>=tn else 'smile',happy=t>=tfav,look=10,armR='point' if T('she gives')<=t<tfav else 'down')
-    y=you(t,mouth='smile',armL='pocket',armR='hold' if tf<=t<tf+1.4 else 'down',look=-12)
-    s+=B.shadow(130,FEET,80)+place(v,130,FEET,GS)+B.shadow(446,FEET,80)+place(y,446,FEET,GY)
+    v=val(t,mouth_='grin' if t>=tn else 'smile',happy=t>=tfav,look=gz(t,[(0,(13,8)),(tfav,TO_R)]),armR='point' if T('she gives')<=t<tfav else 'down',armL='wave' if T('ducks')<=t<T('ducks')+1.2 else 'down',tilt=kf(t,[(0,0),(tn,6),(tg,-5),(tfav,7)]))
+    y=you(t,mouth='grin' if t>=tg else 'smile',armL='pocket',armR='hold' if tf<=t<tf+1.4 else 'down',look=gz(t,[(0,TO_L),(tf,(-13,9)),(tfav,TO_L)]),tilt=kf(t,[(0,0),(tg,-6)]))
+    s+=B.shadow(130,FEET,80)+act(place(v,130,FEET,GS),130,FEET,t,[('hop',T('ducks'),0.35),('bounce',tn,1.0),('hop',tg,0.35)])+B.shadow(446,FEET,80)+act(place(y,446,FEET,GY),446,FEET,t,[('laugh',tg+0.2,1.0,0.6)])
+    s+=EM('hearts',130,FEET,GS,t,tg,1.6,1)+EM('sparkle',130,FEET,GS,t,T('ducks'),1.0)
     if t>=tf+0.2:
         for i in range(6):
             p=((t-tf-0.2)*0.9+i/6)%1
@@ -608,9 +713,10 @@ def S_ducks(t):
 def S_total(t):
     s=park_bg(t,1.0)
     tr=T('receipt',T('her favorite')); te=T('eleven dollars'); tc=T('cents'); tnv=T('never touched'); tph=T('her phone',tnv)
-    v=val(t,mouth_='grin' if t>=tc else 'smile',happy=t>=tc,look=10)
-    y=you(t,mouth='smile',armL='pocket',look=-10)
-    s+=B.shadow(140,FEET,80)+place(v,140,FEET,GS)+B.shadow(436,FEET,80)+place(y,436,FEET,GY)
+    v=val(t,mouth_='grin' if t>=tc else 'smile',happy=tc<=t<tnv,armR='wave' if tc<=t<tc+1.0 else 'down',tilt=kf(t,[(0,0),(tc,7),(tnv,0),(tph,6)]),look=gz(t,[(0,(11,-10)),(tc+0.4,TO_R),(tnv,(13,-7)),(tph+0.6,TO_R)]))
+    y=you(t,mouth='grin' if te<=t<tnv else 'smile',armL='pocket',armR='hip' if te<=t<tnv else 'down',tilt=kf(t,[(0,0),(te,-4),(tnv,0)]),look=gz(t,[(0,(-11,-10)),(tc+0.4,TO_L),(tnv,(-13,-7)),(tph+0.6,TO_L)]))
+    s+=B.shadow(140,FEET,80)+act(place(v,140,FEET,GS),140,FEET,t,[('hop',tc,0.35),('hop',tc+0.45,0.3,0.6)])+B.shadow(436,FEET,80)+act(place(y,436,FEET,GY),436,FEET,t,[('nod',te,0.7)])
+    s+=EM('hearts',140,FEET,GS,t,tc+0.1,1.6,1)+EM('sparkle',436,FEET,GY,t,te+0.2,1.2,-1)+EM('blush',140,FEET,GS,t,tph,2.5)
     s+=receipt(288,180,t,tr,[('Bus x2 🚌','$5.50'),('Tacos x2 🌮','$4.00'),('Bread 🦆','$2.00')],11.50,te,cents=True,stamp='BEST DATE ♥',t_stamp=tc,t_out=tnv-0.1,header='DATE #3 ♦ SAT ☀')
     if t>=tnv:
         k=popk(t,tnv,0.25)
@@ -626,9 +732,10 @@ def S_night(t):
     te_end=T('me',te,True); ty_end=T('saturday',ty,True)
     vt=talkamt(t,[(te,te_end),(ty,ty_end)])
     z=zoomk(t,te-0.3,None,1.35,ramp=1.2)
-    bv=G.girl('valentina',t,blink=blink(t,0.7),sit=True,lean=8 if t>=ty else 0,mouth_='talk' if vt is not None else 'smile',talk=vt or 0,look=12,happy=t>ty_end)
+    bv=G.girl('valentina',t,blink=blink(t,0.7),sit=True,lean=8 if t>=ty else 0,mouth_='talk' if vt is not None else 'smile',talk=vt or 0,look=gz(t,[(0,TO_R),(tq,(5,11)),(te-0.3,TO_R)]),happy=t>ty_end,tilt=kf(t,[(0,2),(tq,-7),(te-0.3,2),(ty,8)]))
     by=C.you(t,blink=blink(t,1.9) or (t>=ty_end+0.2 and t<ty_end+0.8),sit=True,mouth='smile',armL='down',look=-12,tilt=-3)
-    inner=bench(290,FEET)+place(bv,210,FEET,GS)+place(by,380,FEET,GY)
+    inner=bench(290,FEET)+act(place(bv,210,FEET,GS),210,FEET,t,[('slump',tq,0.6,0.8),('slump',te-0.3,0.5,-0.8)],idle=0.3)+act(place(by,380,FEET,GY),380,FEET,t,[('lean',ty_end,0.6,-2)],idle=0.3)
+    inner+=EM('dots',210,FEET+140,GS,t,tq+0.2,1.0,1)+EM('blush',380,FEET+140,GY,t,ty_end,3.0)+EM('blush',210,FEET+140,GS,t,ty,3.0)
     s+=cam(inner,t,z,290,640)
     s+=sticker(288,175,'🌙 THAT NIGHT',t,T('that night'),'slate',22,rot=-2,t1=te-0.35)
     s+=bubble(250,300,'Everyone wants something from me.',t,te,24,260,'down-left',t1=ty-0.05)
@@ -639,8 +746,9 @@ def S_night(t):
 def S_dad(t):
     s=B.diag('#e7e9ff','#f2f3ff',off=t*15)+B.floor(840,'#cfd3f2')
     td=T('her dad texts'); tw=T('who is this boy'); tst=T('she types'); to=T('the only one')
-    v=val(t,mouth_='smile' if t>=to else 'closed',look=12,armR='hold',itemR='phone',happy=t>=T('anything')+0.2)
-    s+=B.shadow(150,FEET,80)+place(v,150,FEET,GS)
+    v=val(t,mouth_='o' if tw<=t<tst else ('talk' if False else 'smile'),look=gz(t,[(0,VIEW),(td,(11,6)),(T('anything')+0.3,VIEW)]),armR='hold',itemR='phone',happy=t>=T('anything')+0.2,brow=kf(t,[(0,4),(tw,16),(tst,4)]),tilt=kf(t,[(0,0),(tw,-5),(tst,4),(T('anything'),7)]))
+    s+=B.shadow(150,FEET,80)+act(place(v,150,FEET,GS),150,FEET,t,[('flinch',tw,0.7,1),('nod',to,0.6),('hop',T('anything')+0.15,0.35)])
+    s+=EM('!',150,FEET,GS,t,tw,0.9,1)+EM('sweat',150,FEET,GS,t,tw+0.3,1.3,-1)+EM('hearts',150,FEET,GS,t,T('anything')+0.15,1.5,1)
     msgs=[(tw,'Who is this boy? 🤨','in')]
     if t>=to: msgs.append((to,'The only one who never asked for anything. ♥','out','Read ✓✓'))
     s+=phone_ui(385,460,0.56,t,msgs,header='Dad 👔',k=popk(t,td,0.2))
@@ -653,8 +761,9 @@ def S_dad(t):
 def S_box(t):
     s=door_bg(t)
     tw=T('a week later'); tb=T('tiny box'); th=T('heart stops'); ti=T('inside'); tp=T('bus pass'); tnt=T('note'); tg=T('gerald',tnt)
-    y=you(t,mouth='o' if th<=t<ti else ('grin' if t>=tp else 'smile'),armL='pocket',look=-12,brow=20 if th<=t<ti+0.6 else 14)
-    s+=B.shadow(436,FEET,80)+place(y,436,FEET,GY)
+    y=you(t,mouth='o' if th<=t<ti else ('grin' if t>=tp else 'smile'),armL='pocket',look=gz(t,[(0,VIEW),(tb,(-13,11)),(th,VIEW),(ti,(-13,10)),(tp,(-13,-6)),(tnt,(-13,2)),(tg,VIEW)]),brow=20 if th<=t<ti+0.6 else 14,tilt=kf(t,[(0,0),(tb,-5),(th,0),(tnt,-6),(tg,4)]))
+    s+=B.shadow(436,FEET,80)+act(place(y,436,FEET,GY),436,FEET,t,[('lean',tb,0.3,-3),('lean',th,0.3,3),('flinch',th,0.8,-1),('lean',ti,0.3,-3),('hop',tp,0.35),('lean',tp,0.3,3),('laugh',tg,1.2,0.7)])
+    s+=EM('?',436,FEET,GY,t,tb+0.1,1.2,-1)+EM('sparkle',436,FEET,GY,t,tp,1.3,-1)+EM('blush',436,FEET,GY,t,tnt,4.0)+EM('hearts',436,FEET,GY,t,tg,1.6,-1)
     if t>=tb:
         k=popk(t,tb,0.3)
         s+=f'<g transform="translate(185 712) scale({k:.3f})">'+gift(0,0,t,ti)+'</g>'
@@ -671,8 +780,8 @@ def S_box(t):
 def S_cta(t):
     tf=T('follow for more'); tw2=T('what if you were',tf); tr=T('your best friend')
     s=split_bg(t,B.gingham('#e9f6ee','#d3efde'))
-    y=you(t,mouth='smile',armL='pocket',armR='point' if tf<=t<tw2 else 'down',look=8,wink=(tr+0.3<=t<tr+0.7))
-    s+=B.shadow(144,FEET,80)+place(y,144,FEET,GY)
+    y=you(t,mouth='smile',armL='pocket',armR='point' if tf<=t<tw2 else 'down',look=gz(t,[(0,VIEW),(T('dating',tf)+0.2,TO_R),(tr,VIEW)]),wink=(tr+0.3<=t<tr+0.7))
+    s+=B.shadow(144,FEET,80)+act(place(y,144,FEET,GY),144,FEET,t,[('bounce',tf,0.7),('hop',tr-0.06,0.35)])+EM('!',144,FEET,GY,t,tr-0.06,1.0)
     s+=reel_scene(t,T('dating',tf)+0.1,tr-0.06,'lily')
     s+=title(288,215,'FOLLOW FOR MORE',t,tf,44,'#ffffff',-3)
     s+=sticker(424,318,'BEST FRIEND 🤝',t,T('best',tr),'yellow',26,rot=-3)
@@ -707,7 +816,7 @@ if __name__=='__main__':
     elif sys.argv[1]=='pops':
         i=0
         while i/20<END: frame(i/20); i+=1
-        json.dump(sorted(POPS),open('pops.json','w'))
+        json.dump(sorted(POPS),open('pops.json','w')); json.dump(sorted(EMO),open('emotes.json','w'))
         print(len(POPS))
     elif sys.argv[1]=='cuts':
         print([round(c,2) for c in CUTS], END)

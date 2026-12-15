@@ -163,11 +163,12 @@ def s_eye(cx,flip,look=0,closed=False,happy=False):
         return f'<path d="{d}" fill="none" stroke="{OL}" stroke-width="10" stroke-linecap="round"/><path d="{lash}" stroke="{OL}" stroke-width="6" stroke-linecap="round"/>'
     oval=f'M{cx-46} 462 Q{cx-44} 414 {cx} 412 Q{cx+44} 414 {cx+46} 462 Q{cx+42} 506 {cx} 508 Q{cx-42} 506 {cx-46} 462 Z'
     cid=f's{cx}'
-    ix=cx+look*0.8
+    lx,ly=look if isinstance(look,tuple) else (look,0)
+    ix=cx+lx*1.15; iy=ly*1.1
     s=f'<clipPath id="{cid}"><path d="{oval}"/></clipPath><path d="{oval}" fill="#fff"/>'
-    s+=(f'<g clip-path="url(#{cid})"><circle cx="{ix}" cy="464" r="33" fill="#6a3b26"/><circle cx="{ix}" cy="476" r="22" fill="#9a6040" opacity=".55"/>'
+    s+=(f'<g clip-path="url(#{cid})"><g transform="translate(0 {iy:.1f})"><circle cx="{ix}" cy="464" r="33" fill="#6a3b26"/><circle cx="{ix}" cy="476" r="22" fill="#9a6040" opacity=".55"/>'
         f'<circle cx="{ix}" cy="462" r="15" fill="#1a1012"/><circle cx="{ix+10*k}" cy="447" r="12" fill="#fff"/><circle cx="{ix-12*k}" cy="480" r="5.5" fill="#fff"/>'
-        f'<path d="M{ix-24} 484 Q{ix} 498 {ix+24} 484" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="5"/></g>')
+        f'<path d="M{ix-24} 484 Q{ix} 498 {ix+24} 484" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="5"/></g></g>')
     s+=f'<path d="{oval}" fill="none" stroke="{OL}" stroke-width="4"/>'
     s+=f'<path d="M{cx-52} 456 Q{cx-42} 404 {cx} 402 Q{cx+42} 404 {cx+52} 452" fill="none" stroke="{OL}" stroke-width="11" stroke-linecap="round"/>'
     ox=cx-50 if not flip else cx+50

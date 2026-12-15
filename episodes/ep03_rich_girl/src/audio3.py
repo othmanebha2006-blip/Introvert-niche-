@@ -136,6 +136,18 @@ add(sfx,thud(0.2),T('tiny box'))
 add(sfx,chime([79,83,86,91,95],0.06,0.05),T('inside'))
 add(sfx,chime([84,88,91],0.05,0.06),T('bus pass'))
 add(sfx,whoosh(0.25,0.06),T('note'))
+# emotion sfx
+def chirp(f0,f1,d=0.12,g=0.05):
+    n=int(d*SR); q=np.arange(n)/SR; f=f0+(f1-f0)*q/d
+    return g*np.sin(2*np.pi*np.cumsum(f)/SR)*np.minimum(1,q*200)*np.exp(-q*14)
+for kind,t0 in json.load(open('emotes.json')):
+    if kind in ('!','!!'): add(sfx,chirp(700,1500,0.1,0.05),t0); 
+    if kind=='!!': add(sfx,chirp(800,1700,0.1,0.045),t0+0.1)
+    if kind=='?': add(sfx,chirp(500,800,0.18,0.04),t0)
+    if kind=='sweat': add(sfx,chirp(900,400,0.14,0.035),t0)
+    if kind=='hearts': add(sfx,chime([84,88],0.03,0.07,8),t0)
+    if kind=='sparkle': add(sfx,chime([96,100],0.025,0.05,10),t0)
+    if kind=='blush': add(sfx,chirp(600,900,0.2,0.02),t0)
 fi=int((DUR-0.6)*SR); mix=0.5*mus+sfx; mix[fi:]*=np.linspace(1,0,N-fi)
 mix=np.clip(mix,-1,1); mix=np.stack([mix,mix],1)
 with wave.open('bed.wav','wb') as w:
