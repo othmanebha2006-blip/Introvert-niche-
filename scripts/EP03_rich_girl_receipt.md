@@ -3,7 +3,7 @@
 **Hook device:** a RECEIPT that prints on screen next to Valentina and grows with every date. The expensive dates print huge numbers. The date she loves most costs almost nothing. Viewers keep watching to see the total.
 
 ```
-What if you were dating... a rich girl?
+What if you were dating... a rich girl? Let's find out.
 Her name is Valentina. She's twenty-four. And every date with her comes with a receipt.
 First date. She picks you up in a white convertible. Rooftop dinner. Receipt: nine hundred dollars.
 You reach for your wallet. She smiles. "That's cute."
@@ -29,6 +29,7 @@ Follow for more. What if you were dating... your best friend?
 ## Visual beats (for the edit)
 | Line | On screen |
 |---|---|
+| "Let's find out." | Quick zoom-in on Valentina after the reel lands, whoosh |
 | "comes with a receipt" | Small paper receipt slides in beside her (not over faces) with a printer sound |
 | Convertible / rooftop | White convertible pulls up; rooftop with city lights; receipt prints **$900** (cash-register ding) |
 | "That's cute." | Your open wallet with a moth flying out; she waves it away |
