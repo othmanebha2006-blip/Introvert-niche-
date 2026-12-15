@@ -106,12 +106,11 @@ def eye(cx,flip,look=0,closed=False):
     oval=f'M{cx-46} 456 Q{cx-44} 412 {cx} 410 Q{cx+44} 412 {cx+46} 456 Q{cx+42} 496 {cx} 498 Q{cx-42} 496 {cx-46} 456 Z'
     cid=f'e{cx}'
     s=f'<clipPath id="{cid}"><path d="{oval}"/></clipPath><path d="{oval}" fill="#fff"/>'
-    lx,ly=look if isinstance(look,tuple) else (look,0)
-    ix=cx+lx*1.15; iy=ly*1.1
-    s+=(f'<g clip-path="url(#{cid})"><g transform="translate(0 {iy:.1f})"><circle cx="{ix}" cy="458" r="31" fill="{IRIS}"/>'
+    ix=cx+look*0.8
+    s+=(f'<g clip-path="url(#{cid})"><circle cx="{ix}" cy="458" r="31" fill="{IRIS}"/>'
         f'<circle cx="{ix}" cy="468" r="21" fill="#6f8fbd" opacity=".45"/>'
         f'<circle cx="{ix}" cy="456" r="14" fill="#141320"/>'
-        f'<circle cx="{ix+10*k}" cy="442" r="11" fill="#fff"/><circle cx="{ix-11*k}" cy="472" r="5" fill="#fff"/></g></g>')
+        f'<circle cx="{ix+10*k}" cy="442" r="11" fill="#fff"/><circle cx="{ix-11*k}" cy="472" r="5" fill="#fff"/></g>')
     s+=f'<path d="{oval}" fill="none" stroke="{OL}" stroke-width="4"/>'
     s+=f'<path d="M{cx-50} 452 Q{cx-40} 404 {cx} 402 Q{cx+40} 404 {cx+50} 448" fill="none" stroke="{OL}" stroke-width="11" stroke-linecap="round"/>'
     ox=cx-48 if not flip else cx+48
