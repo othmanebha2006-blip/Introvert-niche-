@@ -42,7 +42,7 @@ def reel_scene(t,t0,t_land,final):
             landed = t>=t_land and n==final and i==len(seq)-1
             fig=G.girl(n,t,blink=blink(t,0.3),mouth_='smile' if not landed else ('grin' if t<t_land+0.8 else 'smile'),
                        armR='wave' if landed and t<t_land+1.4 else 'down',happy=landed and t<t_land+0.7)
-            g+=B.shadow(cx,yy,70,0.2)+place(fig,cx,yy,GS)
+            g+=B.shadow(cx,yy,70,0.2)+place(fig,cx,yy,GN if n=="nora" else GS)
         return g
     if speed>2:
         for k,op in ((0.66,0.22),(0.33,0.38)):
@@ -390,6 +390,7 @@ def card_ui(x,y,t,t0,lines,style='pass',sc=1.0,rot=-3):
 GY=0.28; GS=0.27; GN=0.305
 REEL[:]=['sofia','valentina','lily','nora','mia','zoe']
 G.CFG['zoe']=dict(G.CFG['mia'],hair='#7a1f2e',hl='#b03a52',topc='#e8455a',top2='#c23246',headphones=False,lip='#c62a3d',earring=True,iris='#3a5a2a',botc='#2b2d3d')
+G.CFG['nora']=dict(G.CFG['nora'],skin='#f9dcc8',sh='#eab89c',hair='#e2b36a',hl='#f6d79a',style='wavy',lip='#d45a72',iris='#3b7bc4',earring=True)
 G.CFG['nora_w']=dict(G.CFG['nora'],topc='#ffffff',top2='#e6e2f0',botc='#ffffff',shoe='heel',shoec='#f4f4f4')
 G.CFG['nora_j']=dict(G.CFG['nora'],topc='#2f6fd6',top2='#e8455a')
 def nora(t,**kw):
