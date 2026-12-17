@@ -170,13 +170,13 @@ def car(name):
         mid = cols[:, int(sm.width * 0.3):int(sm.width * 0.7)]
         roof = int(np.argmax(mid.any(1)))
         _CAR[name] = dict(s=to_surface(a), w=sm.width, h=sm.height, k=k, roof=roof,
-                          wheels=[(x * k, y * k, r * k) for x, y, r in WHEELS[name]])
+                          wheels=[(w[0] * k, w[1] * k, (w[3] * 0.97 if len(w) > 3 else w[2] * 0.66) * k) for w in WHEELS[name]])
     return _CAR[name]
 
 
 def draw_car(ctx, name, cx, t, squash=0.0, spin=True):
     c = car(name)
-    bob = round(1.6 * math.sin(t * 23) + 0.8 * math.sin(t * 37))
+    bob = 0                              # user 2026-12-17: no bounce, the car must glide straight and smooth
     x0 = round(cx - c["w"] / 2)          # whole pixels: no bilinear blur on the car
     bottom = ROAD_Y + 4
     # ground shadow
@@ -192,7 +192,7 @@ def draw_car(ctx, name, cx, t, squash=0.0, spin=True):
     if spin:
         ang = t * 9.0
         for wx, wy, r in c["wheels"]:
-            rr = r * 0.66
+            rr = r                               # exact rim radius, spun about the measured axle (tools/center_wheels.py)
             X, Y = x0 + wx, y0 + wy
             # paint the tyre/rim area un-bobbed then the spinning rim
             for j, (da, al) in enumerate(((0, 1.0), (-0.12, 0.35), (-0.24, 0.18))):
@@ -701,7 +701,7 @@ def frame(ctx, t):
         if n == "aventador" and T_4 <= t < T_BADGES:                            # driven wheels glow
             for k, (wx, wy, r) in enumerate(c["wheels"]):
                 if t < T_2 or k == 0:
-                    glow(ctx, x0 + wx, y0 + wy, r, t, GREEN if t < T_2 else ORANGE)
+                    glow(ctx, x0 + wx, y0 + wy, r * 1.32, t, GREEN if t < T_2 else ORANGE)
         if n == "lanzador" and t >= T_ZERO:
             red_x(ctx, cx, y0 + c["h"] * 0.5, 150, (t - T_ZERO) / 0.25)
         if n == "urus" and t >= T_PLUG and t >= T_EVERY:
