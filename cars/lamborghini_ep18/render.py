@@ -410,14 +410,24 @@ for gi, g in enumerate(GROUPS):
         if x[0] not in ("?", "CHEAT") and not (gi == 12 and x[0] == "SV"): sfx(x[2], "pop")
 sfx(T_CRAZY, "thud"); sfx(T_CHEAT, "ding")
 COUNTERS = []
-for t in (T_COMPASS, T_ISNT + 0.1, T_LP + 0.2, T_4, T_2, T_ZERO, T_PLUG, T_TURBO): sfx(t, "pop")
+for t in (T_LP + 0.2, T_4, T_2, T_ZERO, T_PLUG, T_TURBO): sfx(t, "pop")
 
-# hook (no rear image received): Aventador SVJ side view, AVENTADOR / LP 770-4 / SVJ pop off the car
-HOOK_KEYS = [("AVENTADOR", RED, (0.55, 0.55), (0, 112)), ("LP 770-4", BLUE, (0.28, 0.45), (-150, 222)),
-             ("SVJ", GREEN, (0.08, 0.12), (170, 222))]
+# hook: Aventador SVJ rear, AVENTADOR / LP 770-4 / SVJ pop off the badges
+HOOK_KEYS = [("AVENTADOR", RED, (0.16, 0.62), (0, 112)), ("LP 770-4", BLUE, (0.85, 0.56), (-150, 222)),
+             ("SVJ", GREEN, (0.84, 0.64), (170, 222))]
 for i in range(3): sfx(0.05 + 0.15 * i, "pop")
 REAR_W = 640
-TAIL_LIGHTS = ((0.04, 0.36),)
+TAIL_LIGHTS = ((0.18, 0.40), (0.82, 0.40))
+
+
+CONVOY = ["huracan", "temerario", "aventador_svj", "urus", "huracan_sto", "revuelto"]
+CONVOY_S, CONVOY_GAP = 0.6, 50
+
+
+def convoy_x(t):
+    """front x of the first car: enters from the left at T_COMPASS, the last car leaves on the right at T_REV"""
+    total = sum(car(n)["w"] * CONVOY_S + CONVOY_GAP for n in CONVOY)
+    return -20 + (W + total + 40) * (t - T_COMPASS) / (T_REV - T_COMPASS)
 
 
 def bull(ctx, cx, cy, s):
@@ -661,6 +671,16 @@ def frame(ctx, t):
     if t < T_COMPASS + 0.1:
         draw_hook(ctx, t)
     drawn = car_state(t) if t >= T_COMPASS else []
+    if T_COMPASS <= t < T_REV:                                                  # "every Lamborghini": the whole line-up drives past
+        x = convoy_x(t)
+        for n in CONVOY:
+            c = car(n); w = c["w"] * CONVOY_S
+            cxx = x - w / 2
+            if -w < cxx < W + w:
+                ctx.save(); ctx.translate(cxx, ROAD_Y + 4); ctx.scale(CONVOY_S, CONVOY_S); ctx.translate(-cxx, -(ROAD_Y + 4))
+                speed_lines(ctx, t, cxx - c["w"] / 2, ROAD_Y - c["h"], c["w"], c["h"])
+                draw_car(ctx, n, cxx, t); ctx.restore()
+            x -= w + CONVOY_GAP
     for n, cx, sq in drawn:
         c = car(n)
         speed_lines(ctx, t, cx - c["w"] / 2, ROAD_Y - c["h"], c["w"], c["h"])
@@ -668,9 +688,6 @@ def frame(ctx, t):
     cur = drawn[-1] if drawn else None
     if cur:
         n, cx, _ = cur; c = car(n); x0 = round(cx - c["w"] / 2); y0 = ROAD_Y + 4 - c["h"]
-        if n == "urus" and T_ISNT <= t < T_CODES:                               # not a bull
-            bull(ctx, cx + c["w"] * 0.28, y0 - 70, 0.75 * pop_scale(t - T_ISNT, 0.22))
-            red_x(ctx, cx + c["w"] * 0.28, y0 - 70, 95, (t - T_ISNT - 0.45) / 0.25)
         if n == "aventador" and T_LP <= t < T_NUM:                              # engine lengthwise behind the seats
             ex = x0 + c["w"] * 0.3
             cylinders(ctx, ex, y0 - 30, 0.55 * pop_scale(t - T_LP - 0.2), int(clamp((t - T_LP - 0.2) / 0.6) * 12), per_bank=6)
@@ -691,8 +708,6 @@ def frame(ctx, t):
             plug(ctx, cx + c["w"] * 0.3, y0 - 70, 0.75 * pop_scale(t - T_PLUG))
         if n == "temerario" and t >= T_TURBO and t >= T_TEM2:
             turbo(ctx, cx + c["w"] * 0.28, y0 - 60, 0.85 * pop_scale(t - T_TURBO))
-    if T_COMPASS <= t < T_REV:                                                  # fighting bull
-        bull(ctx, 540, 700, 1.25 * pop_scale(t - T_COMPASS, 0.25))
     if T_CRAZY <= t < T_LANZ:
         s = pop_scale(t - T_CRAZY, 0.25)
         ctx.save(); ctx.translate(540, 660 + 10 * math.sin(t * 6)); ctx.rotate(0.06 * math.sin(t * 4)); ctx.scale(s, s)
