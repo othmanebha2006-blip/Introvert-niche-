@@ -817,9 +817,9 @@ def caption_at(t):
 
 # ------------------------------------------------------------------------------------------------ character
 def char_src(t):
-    for s0, s1, d0 in TM:
-        if t < d0 + (s1 - s0) + 1e-6:
-            return s0 + max(0.0, t - d0)
+    for s0, s1, d0, sp in TM:                       # sp: voice tempo-up factor (character sped up the same)
+        if t < d0 + (s1 - s0) / sp + 1e-6:
+            return s0 + max(0.0, t - d0) * sp
     return TM[-1][1]
 
 

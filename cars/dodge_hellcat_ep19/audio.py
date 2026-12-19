@@ -67,7 +67,8 @@ for i in range(len(toks)):
     if i and S[i] < S[i - 1] + 0.03: S[i] = S[i - 1] + 0.03
 
 # ---- 4. tighten silences --------------------------------------------------------------------------------
-quiet = db < thr
+quiet = db < peak - 30                 # user 2026-12-19: cut pauses harder
+SPEED = 1.12                           # user 2026-12-19: smooth and fast (tempo up, pitch kept)
 gaps = []; k = 0
 while k < len(quiet):
     if quiet[k]:
@@ -87,8 +88,8 @@ for g0, g1 in gaps:
     # sentence end? (token ending . ? ! before the gap)
     prev = [t for t, s in zip(toks, S) if s < g0]
     end_sent = bool(prev) and prev[-1][-1] in ".?!"
-    target = 0.14 if end_sent else 0.06
-    if L >= 0.12 and L > target:
+    target = 0.10 if end_sent else 0.04
+    if L >= 0.08 and L > target:
         mid = g0 + target / 2
         segs.append((pos, mid)); pos = g1 - target / 2
 if pos is not None: segs.append((pos, dur))
@@ -118,11 +119,13 @@ for s0, s1, _ in TM:
 d = 0.0
 for k, (s0, s1, _) in enumerate(TM):
     TM[k][2] = round(d, 4); d += (s1 - s0) - (xf / SR if k < len(TM) - 1 else 0)
-sf.write("work/voice_tight.wav", out, SR)
-words = [dict(w=t, s=round(s2d(s), 3), e=round(s2d(e), 3)) for t, s, e in zip(toks, S, E)]
+sf.write("work/voice_tight1.wav", out, SR)
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "work/voice_tight1.wav", "-af", f"atempo={SPEED}", "-ar", str(SR), "work/voice_tight.wav"], check=True)
+words = [dict(w=t, s=round(s2d(s) / SPEED, 3), e=round(s2d(e) / SPEED, 3)) for t, s, e in zip(toks, S, E)]
+for k in range(len(TM)): TM[k] = [TM[k][0], TM[k][1], round(TM[k][2] / SPEED, 4), SPEED]
 json.dump(words, open("work/words.json", "w"), indent=0)
 json.dump(TM, open("work/timemap.json", "w"))
-print(f"{dur:.2f}s -> {len(out)/SR:.2f}s, {len(TM)} segments")
+print(f"{dur:.2f}s -> {len(out)/SR/SPEED:.2f}s, {len(TM)} segments")
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "work/voice_tight.wav", "-af",
                 "highpass=f=80,equalizer=f=250:t=q:w=1:g=-2,equalizer=f=2500:t=q:w=1:g=2.5,deesser,"
                 "acompressor=ratio=2:threshold=-18dB:attack=5:release=80,alimiter=limit=0.95",
