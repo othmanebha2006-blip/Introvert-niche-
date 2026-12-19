@@ -716,7 +716,7 @@ def scene_layer(t):
     a = ph
     if t < T_OUT() + 0.45:
         hook(L, t)
-    road = between(t, a('So an'), a('And if you'))
+    road = T_OUT() <= t < a('And if you')   # user, 19 Dec 2026: faded mountains + asphalt road under every car
     if road:
         mountains_road(L, t, GY)
     active = [s for s in SEGS if seg_state(s, t)]
