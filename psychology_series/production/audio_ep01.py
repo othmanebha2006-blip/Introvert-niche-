@@ -137,7 +137,7 @@ def build():
     at(64.4, whoosh(0.5, 300, 1200, 0.15)); at(T('sure') - 0.1, chime(1046, 0.22)); at(T('sure'), chime(1568, 0.12))
     at(T('comment') - 0.1, pop(700)); at(T('caught', 1) - 0.05, type_clicks(0.6, 16) * 0.7)
     at(T('caught', 1) + 0.75, whoosh(0.3, 800, 4000, 0.2))
-    for i in range(5): at(T('caught', 1) + 0.85 + i * 0.28, pop(900 + i * 80), 0.6)
+    for i in range(5): at(T('caught', 1) + 0.9 + i * 0.16, pop(900 + i * 80), 0.6)
     sfx = hp(sfx, 60)
     mus = music(n / SR); mus = np.pad(mus, (0, max(0, n - len(mus))))[:n]
     v = np.zeros(n); v[:min(n, len(voice))] = voice[:n]
