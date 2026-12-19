@@ -336,6 +336,7 @@ def burst(ctx, x, y, dt, color, n=8, seed=3):
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
 from scene_bg import draw_background, speed_lines, PAPER          # user rules 2026-12-11: white + mountains + asphalt road
+KEY_Y1, KEY_Y2 = 290, 425          # user 2026-12-19: keys lower so the TikTok search bar does not cover them (was 185 / 330)
 CAP_Y, CAP_SIZE, CAP_RED = 1100, 70, (0xFB / 255, 0x31 / 255, 0x24 / 255)   # main caption rule
 
 
@@ -416,8 +417,8 @@ sfx(T_TWIST, "thud"); sfx(T_CHEAT, "ding")
 for t in (T_SUPER, T_EYE, T_DRAG, T_E85, T_ENDED, T_SIX, T_ELEC): sfx(t + 0.05, "pop")
 
 # hook: Challenger SRT Hellcat rear; SRT / HELLCAT / JAILBREAK pop off the badges
-HOOK_KEYS = [("SRT", RED, (0.76, 0.33), (-190, 112)), ("HELLCAT", ORANGE, (0.84, 0.33), (130, 112)),
-             ("JAILBREAK", PURPLE, (0.5, 0.44), (0, 232))]
+HOOK_KEYS = [("SRT", RED, (0.76, 0.33), (-190, 232)), ("HELLCAT", ORANGE, (0.84, 0.33), (130, 232)),
+             ("JAILBREAK", PURPLE, (0.5, 0.44), (0, 352))]
 for i in range(3): sfx(0.05 + 0.15 * i, "pop")
 REAR_W = 640
 TAIL_LIGHTS = ((0.24, 0.44), (0.76, 0.44))
@@ -641,7 +642,7 @@ def car_state(t):
 def draw_group_keys(ctx, g, t):
     if g["main"][0][0] == "CHEAT": return
     last = max((x[2] for x in g["main"] if x[2] <= t), default=None)
-    for row, size, y in ((g["main"], g["size"], 185), (g["sub"], g["ssize"], 330)):
+    for row, size, y in ((g["main"], g["size"], KEY_Y1), (g["sub"], g["ssize"], KEY_Y2)):
         if not row or row[0][0] == "?": continue
         gap = 26
         sizes = [key_size(ctx, x[0], size)[0] for x in row]
@@ -661,7 +662,7 @@ def draw_hook(ctx, t):
     R = rear()
     t_out = T_COMPASS - 0.22
     zoom = 1 + 0.45 * eo(min(t, t_out) / t_out) if t < t_out else 1.45
-    zoom = 1 + 0.45 * (min(t, t_out) / t_out) ** 0.8
+    zoom = 1 + 0.3 * (min(t, t_out) / t_out) ** 0.8
     base_w = REAR_W / (R["w"]) * zoom          # surface is 1.5x REAR_W
     sx = 0
     if t > t_out: sx = (W / 2 + REAR_W * zoom / 2 + 40) * ei((t - t_out) / 0.3)
@@ -710,7 +711,7 @@ def frame(ctx, t):
     for n, cx, sq in drawn:
         c = car(n)
         if n == "hellcat_plane":                                                # the WW2 fighter flies, it does not drive
-            y0 = ROAD_Y - 150 - c["h"] + 10 * math.sin(t * 2.6)
+            y0 = ROAD_Y - 105 - c["h"] + 8 * math.sin(t * 2.6)
             ctx.save(); ctx.translate(cx, ROAD_Y + 2); ctx.scale(c["w"] * 0.4, 12)
             g = cairo.RadialGradient(0, 0, 0, 0, 0, 1); g.add_color_stop_rgba(0, 0, 0, 0, 0.16); g.add_color_stop_rgba(1, 0, 0, 0, 0)
             ctx.set_source(g); ctx.arc(0, 0, 1, 0, 2 * math.pi); ctx.fill(); ctx.restore()
@@ -727,9 +728,9 @@ def frame(ctx, t):
         if n == "challenger_redeye" and t >= T_EYE:
             cat_eye(ctx, cx, y0 - 95, 0.75 * pop_scale(t - T_EYE, 0.25), t)
         if n == "challenger_demon" and t >= T_DRAG:
-            drag_tree(ctx, cx, y0 - 205, 0.55 * pop_scale(t - T_DRAG), t - T_DRAG)
+            drag_tree(ctx, cx - 330, y0 - 120, 0.5 * pop_scale(t - T_DRAG), t - T_DRAG)
         if n == "challenger_demon170" and t >= T_E85:
-            fuel_pump(ctx, cx, y0 - 95, 0.85 * pop_scale(t - T_E85), GREEN)
+            fuel_pump(ctx, cx, y0 - 70, 0.72 * pop_scale(t - T_E85), GREEN)
         if n == "charger_hellcat" and t >= T_ENDED:
             red_x(ctx, cx, y0 + c["h"] * 0.5, 150, (t - T_ENDED) / 0.25)
         if n == "charger_sixpack" and t >= T_SIX:
@@ -761,8 +762,8 @@ CHEAT = [("SRT", RED, "STREET AND RACING TECHNOLOGY"), ("RT", BLUE, "ROAD AND TR
 def cheat_sheet(ctx, dt):
     s = pop_scale(dt, 0.25)
     if s <= 0: return
-    ctx.save(); ctx.translate(540, 520); ctx.scale(s, s); ctx.translate(-540, -520)
-    x0, y0, w, h = 50, 40, 980, 950
+    ctx.save(); ctx.translate(540, 570); ctx.scale(s, s); ctx.translate(-540, -570)
+    x0, y0, w, h = 50, 140, 980, 860
     ctx.new_path(); ctx.rectangle(x0 + 10, y0 + 14, w, h); ctx.set_source_rgba(0, 0, 0, 0.2); ctx.fill()
     ctx.rectangle(x0, y0, w, h); ctx.set_source_rgb(0.985, 0.98, 0.96); ctx.fill_preserve(); ctx.set_line_width(8); ctx.set_source_rgb(0, 0, 0); ctx.stroke()
     ctx.rectangle(x0, y0, w, 92); ctx.set_source_rgb(0.12, 0.13, 0.15); ctx.fill()
