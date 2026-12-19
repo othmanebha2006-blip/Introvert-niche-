@@ -10,16 +10,17 @@ PX = 0.2  # px per mm in the SVG (rendered at 2x => 0.4 px/mm)
 
 # Real dimensions (mm) and shape points. d_* are distances from the FRONT bumper.
 CARS = {
- 'XL': dict(L=5915, H=1960, WB=3683, fo=1004, r=395, name='F-150 Xl'),
- 'STX': dict(L=5915, H=1960, WB=3683, fo=1004, r=400, name='F-150 Stx'),
- 'XLT': dict(L=5915, H=1960, WB=3683, fo=1004, r=400, name='F-150 Xlt'),
- 'LARIAT': dict(L=5915, H=1960, WB=3683, fo=1004, r=405, name='F-150 Lariat'),
- 'KING_RANCH': dict(L=5915, H=1960, WB=3683, fo=1004, r=405, name='F-150 King Ranch'),
- 'PLATINUM': dict(L=5915, H=1960, WB=3683, fo=1004, r=410, name='F-150 Platinum'),
- 'TREMOR': dict(L=5915, H=2010, WB=3683, fo=1004, r=425, name='F-150 Tremor'),
- 'RAPTOR': dict(L=5890, H=1990, WB=3683, fo=993, r=445, name='F-150 Raptor'),
- 'RAPTOR_R': dict(L=5890, H=1990, WB=3683, fo=993, r=445, name='F-150 Raptor R'),
- 'CARHARTT': dict(L=5915, H=1990, WB=3683, fo=1004, r=415, name='F-150 Carhartt'),
+ 'RANGEROVER':     dict(L=5052, H=1870, WB=2997, fo=920, r=400, name='Range Rover'),
+ 'RRSPORT':        dict(L=4946, H=1820, WB=2997, fo=880, r=400, name='Range Rover Sport'),
+ 'VELAR':          dict(L=4797, H=1683, WB=2874, fo=865, r=385, name='Velar'),
+ 'EVOQUE':         dict(L=4371, H=1649, WB=2681, fo=760, r=375, name='Evoque'),
+ 'DEFENDER90':     dict(L=4583, H=1969, WB=2587, fo=900, r=395, name='Defender 90'),
+ 'DEFENDER110':    dict(L=5018, H=1967, WB=3022, fo=900, r=395, name='Defender 110'),
+ 'DEFENDER130':    dict(L=5358, H=1970, WB=3022, fo=900, r=395, name='Defender 130'),
+ 'DISCOVERY':      dict(L=4956, H=1888, WB=2923, fo=915, r=385, name='Discovery'),
+ 'DISCOVERYSPORT': dict(L=4597, H=1727, WB=2741, fo=835, r=370, name='Discovery Sport'),
+ 'PROTOTYPE1969':  dict(L=4470, H=1780, WB=2540, fo=870, r=370, name='Range Rover 1969'),
+ 'FREELANDER':     dict(L=4800, H=1700, WB=2900, fo=855, r=390, name='Freelander'),
 }
 
 

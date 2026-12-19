@@ -1,4 +1,4 @@
-"""Ep19 sound design keyed to the BMW M timeline."""
+"""Ep27 sound design keyed to the Land Rover timeline."""
 import os, wave, subprocess
 import numpy as np
 import compose as C
@@ -31,17 +31,18 @@ def main():
             add(thud(), ts_, 0.5); add(rev(0.6, 70, 280), ts_, 0.45)
     for i in range(len(A.HOOK_BADGES)):
         add(pop(700 + 140 * i), A.HOOK_T0 + i * A.HOOK_GAP, 0.4)          # hook badges
-    for p, k in [('X L is', 1), ('basic', 1), ('S T X', 1), ('sporty', 1), ('same', 1), ('X L T', 1), ('everyday', 1), ('most', 1),
-                 ('Lariat', 1), ('leather', 1), ('lariat', 2), ("cowboy's", 1), ('King Ranch', 1), ('western', 1), ('saddle', 1),
-                 ('Running', 1), ('Platinum', 1), ('top', 1), ('chrome', 1), ('tech', 1), ('off', 1), ('Tremor', 1), ('trail', 1),
-                 ('lift', 1), ('bigger', 1), ('Raptor', 1), ('desert', 1), ('long', 1), ('Raptor', 2), ('R', 1), ('supercharged', 1),
-                 ('720', 1), ('trim', 3), ('F X 4', 1), ('off', 2), ('Carhartt', 1), ('package', 2), ('workwear', 1), ('hood', 1),
-                 ('Eco', 1), ('turbo', 1), ('Coyote', 1), ('5.0', 1), ('Power', 1), ('hybrid', 1), ('King Ranch', 2), ('real', 1),
-                 ('Texas', 1), ('bigger', 2), ('Rhode', 1), ('Luxembourg', 1), ('fleet', 1), ('F-150', 2), ('Lariat', 3), ('F X 4', 2),
-                 ('Power', 2), ('leather', 3), ('ready', 1), ('hybrid', 2)]:
+    for p, k in [('Land Rover today', 1), ('three', 1), ('Range Rover is the', 1), ('luxury', 1), ('Defender is', 1), ('off', 1),
+                 ('Discovery is for', 1), ('families', 1), ('biggest', 1), ('flagship', 1), ('Sport', 1), ('shorter', 1), ('sporty', 1),
+                 ('middle', 1), ('sleekest', 1), ('smallest', 1), ('city', 1), ('code', 1), ('1969', 1), ('Latin', 1), ('velare', 1),
+                 ('veil', 1), ('90', 1), ('110', 1), ('130', 1), ('wheelbase', 1), ('inches', 1), ('three doors', 1), ('five', 1),
+                 ('stretched', 1), ('110', 3), ('eight', 1), ('seven', 1), ('family', 1), ('Sport', 2), ('smaller', 1), ('back', 2),
+                 ('P means', 1), ('petrol', 1), ('D means', 1), ('diesel', 1), ('an E', 1), ('plug', 1), ('number', 1), ('power', 1),
+                 ('S E', 1), ('H S E', 1), ('Autobiography', 1), ('trims', 1), ('S V', 1), ('top', 1), ('special', 1), ('coming', 1),
+                 ('own', 1), ('electric', 1), ('Chinese', 1), ('Chery', 1), ('Range Rover Sport P', 1), ('P five fifty E', 1),
+                 ('Autobiography', 2), ('sporty Range', 1), ('plug in hybrid with', 1), ('power level', 1), ('fully', 1)]:
         add(pop(760 + (hash(p) % 5) * 90), ph(p, k), 0.3)
-    add(thud(), ph("here's"), 0.5); add(thud(), ph("isn't"), 0.45)
-    add(rev(0.9, 70, 280), ph('supercharged'), 0.45); add(rev(0.9, 60, 260), ph('Coyote'), 0.4)
+    add(thud(), ph('nothing'), 0.5); add(thud(), ph('hide'), 0.4)
+    add(rev(0.9, 70, 280), ph('sporty'), 0.45); add(thud(), ph('luxurious'), 0.4)
     add(ding(), ph('And if you'), 0.4)
     # ---- house sound rule (Nov 2026): continuous bass-heavy bed ~12 dB under the voice, light ducking,
     #      sound effects soft and short so the voice always leads

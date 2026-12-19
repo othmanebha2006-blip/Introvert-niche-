@@ -1,4 +1,4 @@
-"""Episode 26: "Every Ford F-150 trim explained in one minute" (Style 1, 60 fps).
+"""Episode 27: "Every Land Rover name explained in one minute" (v2 re-script) (Style 1, 60 fps).
 Rear-view badge hook (rules 4a) ending by ~2 s, flat #E6E6E3 background (user, 10 Dec 2026), standard encode as the hit videos.
 
 usage: python3 compose_ep6.py [--frames t,t,...]
@@ -45,13 +45,12 @@ HOOK_ZOOM = 0.45
 HOOK_ZOOM_ANCHOR = (540, 920)
 HOOK_T0 = 0.05
 HOOK_BADGES = [  # label, colours, origin on the rear (source px), row
-    ('F-150', ((70, 74, 82), (30, 32, 36)), (768, 510), 0),          # F-150 tailgate letters
-    ('LARIAT', ((250, 190, 40), (200, 140, 20)), (345, 612), 0),     # LARIAT badge
-    ('FX4', ((237, 50, 45), (170, 25, 25)), (1190, 575), 1),         # FX4 badge
-    ('POWERBOOST', ((60, 130, 230), (25, 80, 170)), (1158, 618), 1), # POWERBOOST badge
+    ('RANGE ROVER', ((60, 64, 70), (28, 30, 34)), (768, 383), 0),     # tailgate lettering
+    ('SPORT', ((240, 64, 56), (176, 18, 22)), (440, 470), 1),         # SPORT badge
+    ('LAND ROVER', ((40, 150, 90), (20, 100, 60)), (1100, 472), 1),   # green oval
 ]
 HOOK_GAP = 0.15   # user, 10 Dec 2026: pop pop pop pop - each key right after the other, no wait
-TAIL_LIGHTS = [(205, 450), (1330, 450)]
+TAIL_LIGHTS = [(390, 386), (1150, 386)]
 
 
 @functools.lru_cache(None)
@@ -690,24 +689,116 @@ def lasso(L, x, y, t, t0, r=70):
     pop(L, im, x, y, t - t0)
 
 
+def flag_china(w=190):
+    h = int(w * 0.66)
+    im = Image.new('RGBA', (w + 10, h + 10), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rectangle((5, 5, w + 5, h + 5), fill=(222, 41, 16))
+    cx, cy, r = 5 + w * 0.17, 5 + h * 0.27, h * 0.15
+    pts = []
+    for k in range(10):
+        an = -math.pi / 2 + k * math.pi / 5
+        rr = r if k % 2 == 0 else r * 0.4
+        pts.append((cx + rr * math.cos(an), cy + rr * math.sin(an)))
+    d.polygon(pts, fill=(255, 222, 0))
+    d.rectangle((5, 5, w + 5, h + 5), outline=INK, width=6)
+    return im
+
+
+def veil(L, t, t0, cars, key, full_t=None):
+    """A grey cloth drops over the car (the prototypes were hidden)."""
+    c = car_of(cars, key)
+    if not c or t < t0:
+        return
+    _, st, info = c
+    x0, y0, w, h = feat_xy(info, key, st['sc'], 0, 0)
+    p = ease_out(clamp01((t - t0) / 0.6))
+    cover = 0.55 if full_t is None or t < full_t else 0.55 + 0.45 * ease_out(clamp01((t - full_t) / 0.4))
+    over = Image.new('RGBA', L.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(over)
+    top = y0 - 30 - (1 - p) * 400
+    bottom = top + 30 + h * cover + 30
+    pts = [(x0 - 20, bottom)]
+    for k in range(13):
+        pts.append((x0 - 20 + (w + 40) * k / 12, top + 20 + 12 * math.sin(k * 1.3 + t * 2)))
+    pts.append((x0 + w + 20, bottom))
+    for k in range(13):
+        pts.append((x0 + w + 20 - (w + 40) * k / 12, bottom + 10 * math.sin(k * 1.7 + t * 1.5)))
+    d.polygon(pts, fill=(150, 152, 158, 235))
+    for k in range(1, 6):
+        xx = x0 + w * k / 6
+        d.line([(xx, top + 30), (xx + 10, bottom - 5)], fill=(120, 122, 128, 235), width=4)
+    d.line(pts + [pts[0]], fill=INK + (255,), width=5)
+    L.alpha_composite(over)
+
+
+def trims(L, t, items):
+    """Three steps going up (SE, HSE, AUTOBIOGRAPHY) standing on the road; each step rises on its word."""
+    d = ImageDraw.Draw(L)
+    base_y, x0, sw = GY, 150, 240
+    lit = len([1 for _, tt in items if t >= tt]) - 1
+    for i, (lab, ton) in enumerate(items):
+        if t < ton:
+            continue
+        p = ease_back(clamp01((t - ton) / 0.35))
+        hgt = (100 + i * 110) * p
+        x = x0 + i * (sw + 30)
+        d.rounded_rectangle((x, base_y - hgt, x + sw, base_y), radius=12, fill=(255, 210, 31) if i == lit else (240, 240, 240),
+                            outline=INK, width=6)
+        if p > 0.6:
+            k = keycap(lab, 'gold' if i == 2 else 'dark', 36 if len(lab) > 4 else 50, pad=14)
+            paste_clip(L, k, int(x + sw / 2 - k.width / 2), int(base_y - hgt - k.height - 8))
+    return x0 + 2 * (sw + 30) + sw / 2, base_y - 320 - 160
+
+
+FAM = [(90, 120, 170), (200, 90, 90), (90, 170, 110)]
+
+
+def family(L, t, t0, x, y, s=80):
+    for j in range(3):
+        if t >= t0 + j * 0.08:
+            pp = person('fam%d' % j, FAM[j]).resize((s, int(s * 1.15)))
+            pop(L, pp, x - s + j * s, y, t - t0 - j * 0.08)
+
+
+DEF3 = [('DEFENDER90', '90', 1), ('DEFENDER110', '110', 1), ('DEFENDER130', '130', 1)]
+DEF_SC = 0.058
+
+
+def def3_x():
+    ls = [CAR_META[k]['L'] * DEF_SC for k, _, _ in DEF3]
+    gap = 26
+    x = W / 2 - (sum(ls) + gap * 2) / 2
+    out = []
+    for l in ls:
+        out.append(x + l / 2); x += l + gap
+    return out
+
+
+BRANDS3 = [('RANGE ROVER', 'blue', 'Range Rover is the', 'RANGEROVER', 'luxury'),
+           ('DEFENDER', 'green', 'Defender is', 'DEFENDER110', 'off'),
+           ('DISCOVERY', 'orange', 'Discovery is for', 'DISCOVERY', 'families')]
+
+
 def build():
     SEGS.clear()
     SHAKES.clear()
     a = ph
-    seg('XL', T_OUT(), a('S T X'))
-    seg('STX', a('S T X'), a('X L T'))
-    seg('XLT', a('X L T'), a('Lariat', 1))
-    seg('LARIAT', a('Lariat', 1), a('King Ranch', 1))
-    seg('KING_RANCH', a('King Ranch', 1), a('Platinum'))
-    seg('PLATINUM', a('Platinum'), a('Then the off'))
-    seg('TREMOR', a('Then the off'), a('Raptor', 1))
-    seg('RAPTOR', a('Raptor', 1), a('And Raptor R'))
-    seg('RAPTOR_R', a('And Raptor R'), a('Then the stuff'))
-    seg('LARIAT', a('Then the stuff'), a('Carhartt'))
-    seg('CARHARTT', a('Carhartt'), a('Under'))
-    seg('XLT', a('Under'), a("here's"))
-    seg('KING_RANCH', a('King Ranch', 2), a('So an'))
-    seg('LARIAT', a('So an'), a('And if you'))
+    seg('RANGEROVER', a('The Range Rover is'), a('The Range Rover Sport'))
+    seg('RRSPORT', a('The Range Rover Sport'), a('The Velar'))
+    seg('VELAR', a('The Velar'), a('The Evoque'))
+    seg('EVOQUE', a('The Evoque'), a('And Velar'))
+    seg('PROTOTYPE1969', a('And Velar'), a('The Defender comes'))
+    seg('DEFENDER110', a('Those numbers'), a('The 90 has'))
+    seg('DEFENDER90', a('The 90 has'), a('the 110 has'))
+    seg('DEFENDER110', a('the 110 has'), a('and the 130'))
+    seg('DEFENDER130', a('and the 130'), a('The Discovery is'))
+    seg('DISCOVERY', a('The Discovery is'), a('and the Discovery Sport'))
+    seg('DISCOVERYSPORT', a('and the Discovery Sport'), a('Now the badge'))
+    seg('RRSPORT', a('P means'), a('S E'))
+    seg('RANGEROVER', a('S V'), a('And the Freelander'))
+    seg('FREELANDER', a('And the Freelander'), a('So a'))
+    seg('RRSPORT', a('So a'), a('And if you'))
 
 
 # ======================================================================= scenes
@@ -725,6 +816,17 @@ def scene_layer(t):
         speed_lines(L, t, 400, GY - 20, k)
         if not road:
             ground_line(L, t, GY)
+    # true-scale ghosts behind
+    if between(t, a('shorter'), a('The Velar')):
+        ghost_behind(L, 'RANGEROVER', 'RRSPORT')
+    if between(t, a('middle'), a('The Evoque')):
+        ghost_behind(L, 'RANGEROVER', 'VELAR')
+    if between(t, a('smallest'), a('And Velar')):
+        ghost_behind(L, 'RANGEROVER', 'EVOQUE')
+    if between(t, a('stretched'), a('The Discovery is')):
+        ghost_behind(L, 'DEFENDER110', 'DEFENDER130', align='front')
+    if between(t, a('smaller'), a('Now the badge')):
+        ghost_behind(L, 'DISCOVERY', 'DISCOVERYSPORT')
     cars = draw_cars(L, t)
     beats(L, t, cars)
     return L
@@ -753,134 +855,192 @@ def kc(L, t, label, t0, x, y, style='dark', size=50):
 def beats(L, t, cars):
     a = ph
     LX, RX, IY = 190, 890, 405
-    # ---- the trims
-    if between(t, T_OUT(), a('S T X')):
-        name_key(L, t, 'XL', a('X L is'), 'dark', 110, hi_t=a('X L is'))
-        kc(L, t, 'BASIC WORK TRUCK', a('basic'), 540, IY, 'dark', 50)
-    if between(t, a('S T X'), a('X L T')):
-        name_key(L, t, 'STX', a('S T X'), 'red', 110, hi_t=a('S T X'))
-        if t < a('but'):
-            kc(L, t, 'SPORTY LOOK', a('sporty'), 540, IY, 'red', 54)
+    # ---- three brands in one
+    if between(t, T_OUT(), a('The Range Rover is')):
+        if t < a('Range Rover is the'):
+            kc(L, t, 'LAND ROVER', a('Land Rover today'), 540, BAR_Y, 'green', 90)
+            kc(L, t, '3 BRANDS', a('three'), 540, IY + 30, 'dark', 60)
+        for i, (lab, st, ph_on, key, ph_ic) in enumerate(BRANDS3):
+            ton, tic = a(ph_on), a(ph_ic)
+            x = 190 + i * 350
+            if t < ton:
+                continue
+            pop(L, keycap(lab, st, 42, pad=14), x, BAR_Y + 30, t - ton)
+            draw_car(L, key, x + (1 - ease_out(clamp01((t - ton) / 0.3))) * 800, GY, 0.058, travel=t * 500)
+            if t >= tic:
+                if i == 0:
+                    pop(L, icon('crown', 120), x, 520, t - tic)
+                elif i == 1:
+                    pop(L, icon('rocks', 140), x, 520, t - tic)
+                else:
+                    family(L, t, tic, x, 520, 100)
+    # ---- the four Range Rovers
+    if between(t, a('The Range Rover is'), a('The Range Rover Sport')):
+        name_key(L, t, 'RANGE ROVER', a('The Range Rover is'), 'blue', 84, hi_t=a('The Range Rover is'))
+        kc(L, t, 'BIGGEST', a('biggest'), 540, IY, 'dark', 56)
+        crown_on(L, t, a('flagship'), cars, 'RANGEROVER', 120)
+    if between(t, a('The Range Rover Sport'), a('The Velar')):
+        boxes = keys_row(L, t, [('RANGE ROVER', 'blue', a('The Range Rover Sport')), ('SPORT', 'red', a('Sport', 1))],
+                         a('The Range Rover Sport'), size=70)
+        circle_key(L, t, boxes, 1, a('Sport', 1))
+        if t < a('sporty'):
+            kc(L, t, 'SHORTER', a('shorter'), 540, IY, 'dark', 56)
         else:
-            kc(L, t, 'SAME TRUCK', a('same'), 540, IY, 'dark', 54)
-    if between(t, a('X L T'), a('Lariat', 1)):
-        name_key(L, t, 'XLT', a('X L T'), 'blue', 110, hi_t=a('X L T'))
-        if t < a('most', 1):
-            kc(L, t, 'EVERYDAY COMFORT', a('everyday'), 540, IY, 'blue', 50)
+            kc(L, t, 'SPORTY', a('sporty'), LX + 110, IY, 'red', 56)
+            v = clamp01((t - a('sporty')) / 0.5)
+            gauge(L, 820, IY + 10, 80, 0.25 + 0.6 * ease_out(v) + 0.02 * math.sin(t * 40))
+    if between(t, a('The Velar'), a('The Evoque')):
+        name_key(L, t, 'VELAR', a('The Velar'), 'blue', 90, hi_t=a('The Velar'))
+        if t < a('sleekest'):
+            kc(L, t, 'IN THE MIDDLE', a('middle'), 540, IY, 'dark', 52)
         else:
-            kc(L, t, 'COMFORT', a('most', 1), LX + 90, IY, 'blue', 50)
-            kc(L, t, 'MOST PEOPLE', a('most', 1), 700, IY, 'dark', 50)
-    if between(t, a('Lariat', 1), a('King Ranch', 1)):
-        name_key(L, t, 'LARIAT', a('Lariat', 1), 'gold', 100, hi_t=a('Lariat', 1))
-        if t < a('and a lariat'):
-            if t >= a('leather', 1):
-                pop(L, icon('sofa', 100), LX + 60, IY, t - a('leather', 1))
-                kc(L, t, 'LEATHER', a('leather', 1), 620, IY, 'gold', 56)
+            kc(L, t, 'SLEEKEST', a('sleekest'), 540, IY, 'blue', 56)
+    if between(t, a('The Evoque'), a('And Velar')):
+        name_key(L, t, 'EVOQUE', a('The Evoque'), 'blue', 90, hi_t=a('The Evoque'))
+        if t < a('city'):
+            kc(L, t, 'SMALLEST', a('smallest'), 540, IY, 'dark', 56)
         else:
-            lasso(L, LX + 90, IY + 10, t, a('lariat', 2), r=48)
-            kc(L, t, "COWBOY'S ROPE", a("cowboy's"), 650, IY, 'dark', 50)
-    if between(t, a('King Ranch', 1), a('Platinum')):
-        name_key(L, t, 'KING RANCH', a('King Ranch', 1), 'gold', 90, hi_t=a('King Ranch', 1))
-        if t < a('saddle'):
-            kc(L, t, 'WESTERN LUXURY', a('western'), 540, IY, 'gold', 52)
-        elif t < a('Running'):
-            kc(L, t, 'SADDLE BROWN LEATHER', a('saddle'), 540, IY, 'gold', 46)
+            pop(L, icon('city', 150), LX + 40, IY, t - a('city'))
+            kc(L, t, 'CITY', a('city'), 640, IY, 'blue', 60)
+    # ---- Velar: the code name
+    if between(t, a('And Velar'), a('The Defender comes')):
+        name_key(L, t, 'VELAR', a('And Velar'), 'blue', 90, hi_t=a('code'))
+        veil(L, t, a('hide'), cars, 'PROTOTYPE1969', full_t=a('veil'))
+        if t < a('It comes'):
+            kc(L, t, 'CODE NAME', a('code'), LX + 130, IY, 'dark', 50)
+            kc(L, t, '1969', a('1969'), 800, IY, 'gold', 56)
+        elif t < a('velare'):
+            kc(L, t, 'LATIN', a('Latin'), 540, IY, 'dark', 56)
         else:
-            kc(L, t, 'RUNNING W', a('Running'), 540, IY, 'dark', 56)
-    if between(t, a('Platinum'), a('Then the off')):
-        name_key(L, t, 'PLATINUM', a('Platinum'), 'ghost', 100, hi_t=a('Platinum'))
-        if t < a('with the most'):
-            kc(L, t, 'TOP LUXURY', a('top'), 540, IY, 'gold', 54)
-            crown_on(L, t, a('luxury', 2), cars, 'PLATINUM')
+            kc(L, t, 'VELARE', a('velare'), LX + 130, IY, 'gold', 54)
+            kc(L, t, 'TO VEIL', a('veil'), 790, IY, 'dark', 54)
+    # ---- Defender 90 / 110 / 130
+    if between(t, a('The Defender comes'), a('Those numbers')):
+        name_key(L, t, 'DEFENDER', a('The Defender comes'), 'green', 90, hi_t=a('The Defender comes'))
+        for (key, lab, k), x in zip(DEF3, def3_x()):
+            ton = a(lab, k)
+            if t >= ton:
+                off = (1 - ease_out(clamp01((t - ton) / 0.3))) * 900
+                draw_car(L, key, x + off, GY, DEF_SC, travel=t * 600)
+                pop(L, keycap(lab, 'green', 70), x, IY + 150, t - ton)
+    if between(t, a('Those numbers'), a('The 90 has')):
+        boxes = name_key(L, t, '110', a('Those numbers'), 'green', 90)
+        c = car_of(cars, 'DEFENDER110')
+        if c and t >= a('wheelbase'):
+            _, st, info = c
+            (rx, ry), (fx, fy) = info['rear'], info['front']
+            yy = fy + 50
+            arrow_draw(L, ((rx + fx) / 2, yy), (fx, yy), t - a('wheelbase'), col=RED, width=8)
+            arrow_draw(L, ((rx + fx) / 2, yy), (rx, yy), t - a('wheelbase'), col=RED, width=8)
+            d = ImageDraw.Draw(L)
+            for x in (rx, fx):
+                d.line([(x, fy), (x, yy + 20)], fill=RED, width=5)
+        if t < a('nothing'):
+            kc(L, t, 'WHEELBASE', a('wheelbase'), LX + 120, IY, 'red', 50)
+            kc(L, t, 'INCHES', a('inches'), 800, IY, 'dark', 52)
         else:
-            kc(L, t, 'MOST CHROME', a('chrome'), LX + 90, IY, 'ghost', 50)
-            kc(L, t, 'TECH', a('tech'), 760, IY, 'blue', 54)
-    # ---- the off road ones
-    if between(t, a('Then the off'), a('Raptor', 1)):
-        if t < a('Tremor'):
-            pop(L, keycap('OFF ROAD', 'yellow', 100, pad=26), 540, BAR_Y, t - a('off', 1))
+            red_x(L, boxes[0][0], boxes[0][1], 70, t - a('nothing'))
+            kc(L, t, 'NOTHING', a('nothing'), 540, IY, 'dark', 56)
+    if between(t, a('The 90 has'), a('the 110 has')):
+        name_key(L, t, '90', a('The 90 has'), 'green', 96, hi_t=a('The 90 has'))
+        kc(L, t, '3 DOORS', a('three doors'), 540, IY, 'dark', 58)
+        circle_on(L, t, a('three doors'), cars, 'DEFENDER90', 0.52, 0.5, 0.17, 0.3)
+    if between(t, a('the 110 has'), a('and the 130')):
+        name_key(L, t, '110', a('the 110 has'), 'green', 96, hi_t=a('the 110 has'))
+        kc(L, t, '5 DOORS', a('five'), 540, IY, 'dark', 58)
+        circle_on(L, t, a('five'), cars, 'DEFENDER110', 0.42, 0.5, 0.11, 0.3)
+        circle_on(L, t, a('five') + 0.15, cars, 'DEFENDER110', 0.62, 0.5, 0.11, 0.3)
+    if between(t, a('and the 130'), a('The Discovery is')):
+        keys_row(L, t, [('130', 'green', a('and the 130')), ('=', 'dark', a('stretched')), ('110', 'green', a('110', 3))],
+                 a('and the 130'), size=88, gap=18)
+        if t < a('eight'):
+            kc(L, t, 'STRETCHED', a('stretched'), 540, IY + 20, 'red', 54)
         else:
-            name_key(L, t, 'TREMOR', a('Tremor'), 'gold', 100, hi_t=a('Tremor'))
-            if t < a('lift'):
-                kc(L, t, 'TRAIL TRUCK', a('trail'), 540, IY, 'dark', 54)
-            else:
-                pop(L, up_arrow(90), LX + 10, IY, t - a('lift'))
-                kc(L, t, 'LIFT', a('lift'), 360, IY, 'gold', 54)
-                kc(L, t, 'BIGGER TIRES', a('bigger', 1), 740, IY, 'dark', 48)
-    if between(t, a('Raptor', 1), a('And Raptor R')):
-        name_key(L, t, 'RAPTOR', a('Raptor', 1), 'red', 100, hi_t=a('Raptor', 1))
-        if t < a('long'):
-            kc(L, t, 'DESERT RACER', a('desert'), 540, IY, 'gold', 54)
-        else:
-            kc(L, t, 'LONG TRAVEL SUSPENSION', a('long'), 540, IY, 'red', 44)
-            circle_on(L, t, a('suspension'), cars, 'RAPTOR', 0.83, 0.42, 0.06, 0.12)
-    if between(t, a('And Raptor R'), a('Then the stuff')):
-        keys_row(L, t, [('RAPTOR', 'red', a('Raptor', 2)), ('R', 'dark', a('R'))], a('Raptor', 2), size=96, gap=22)
-        if t < a('720'):
-            kc(L, t, 'SUPERCHARGED V8', a('supercharged'), 540, IY, 'red', 52)
-        else:
-            kc(L, t, 'SUPERCHARGED V8', a('supercharged'), LX + 140, IY, 'red', 42)
-            counter_key(L, t, 800, IY, hp_seq(720), a('720'), step=0.03, style='gold', size=48)
-    # ---- packages, not trims
-    if between(t, a('Then the stuff'), a('Under')):
-        if t < a('F X 4', 1):
-            kc(L, t, 'TRIM?', a('trim', 3), 540, BAR_Y, 'yellow', 100)
-            if t >= a("isn't"):
-                red_x(L, 540, BAR_Y, 140, t - a("isn't"))
-        elif t < a('Carhartt'):
-            name_key(L, t, 'FX4', a('F X 4', 1), 'red', 110, hi_t=a('F X 4', 1))
-            if t >= a('off', 2):
-                pop(L, crate(100), LX + 40, IY, t - a('off', 2))
-                kc(L, t, 'OFF ROAD PACKAGE', a('off', 2), 620, IY, 'red', 46)
-        else:
-            name_key(L, t, 'CARHARTT', a('Carhartt'), 'gold', 96, hi_t=a('Carhartt'))
-            if t < a('named'):
-                if t >= a('package', 2):
-                    pop(L, crate(100), 540, IY + 20, t - a('package', 2))
-            else:
-                kc(L, t, 'WORKWEAR BRAND', a('workwear'), 540, IY, 'dark', 52)
-    # ---- under the hood
-    if between(t, a('Under'), a("here's")):
-        boxes = keys_row(L, t, [('ECOBOOST', 'blue', a('Eco')), ('COYOTE', 'gold', a('Coyote')), ('POWERBOOST', 'green', a('Power', 1))],
-                         a('Eco'), size=44, gap=10)
-        cur = cur_of(t, [(a('Eco'), 0), (a('Coyote'), 1), (a('Power', 1), 2)])
-        if not cur:
-            pop(L, icon('engine', 180), 540, BAR_Y, t - a('hood'))
-        else:
+            kc(L, t, '8 SEATS', a('eight'), 540, IY + 20, 'dark', 58)
+    # ---- Discovery
+    if between(t, a('The Discovery is'), a('and the Discovery Sport')):
+        name_key(L, t, 'DISCOVERY', a('The Discovery is'), 'orange', 84, hi_t=a('The Discovery is'))
+        kc(L, t, '7 SEATS', a('seven'), LX + 110, IY, 'dark', 56)
+        family(L, t, a('family'), 780, IY, 80)
+    if between(t, a('and the Discovery Sport'), a('Now the badge')):
+        boxes = keys_row(L, t, [('DISCOVERY', 'orange', a('and the Discovery Sport')), ('SPORT', 'orange', a('Sport', 2))],
+                         a('and the Discovery Sport'), size=72)
+        circle_key(L, t, boxes, 1, a('Sport', 2))
+        kc(L, t, 'SMALLER', a('smaller'), 540, IY + 20, 'dark', 56)
+    # ---- the badge on the back
+    if between(t, a('Now the badge'), a('P means')):
+        im, bb, k = hook_car()
+        y = GY + 10 - im.height / 2
+        pop(L, im, W / 2, y, t - a('Now the badge'), dur=0.3)
+        if t >= a('back', 2):
+            top = y - im.height / 2
+            ellipse_draw(L, W / 2, top + (383 - bb[1]) * k, 210, 40, t - a('back', 2))
+    if between(t, a('P means'), a('S E')):
+        items = [('P', 'green', a('P means')), ('D', 'dark', a('D means')), ('E', 'teal', a('an E'))]
+        boxes = keys_row(L, t, items, a('P means'), size=96, gap=40)
+        cur = cur_of(t, [(a('P means'), 0), (a('D means'), 1), (a('an E'), 2)])
+        if cur and t < a('number'):
             circle_key(L, t, boxes, cur[1], cur[0])
-            if cur[1] == 0 and t >= a('turbo'):
-                pop(L, turbo_icon(100), LX + 60, IY + 10, t - a('turbo'))
-                kc(L, t, 'TURBO V6', a('turbo'), 620, IY, 'blue', 54)
-            elif cur[1] == 1 and t >= a('5.0'):
-                pop(L, cylinders(8, 34), LX + 80, IY, t - a('5.0'))
-                kc(L, t, '5.0 V8', a('5.0'), 680, IY, 'gold', 56)
-            elif cur[1] == 2 and t >= a('hybrid', 1):
-                pop(L, icon('bolt', 90), LX + 60, IY, t - a('hybrid', 1))
-                kc(L, t, 'HYBRID', a('hybrid', 1), 620, IY, 'green', 56)
-    if between(t, a("here's"), a('King Ranch', 2)):
-        pop(L, icon('question', 220), 540, 400, t - a("here's"))
-    # ---- the twist: the real King Ranch
-    if between(t, a('King Ranch', 2), a('So an')):
-        if t < a('bigger', 2) or t >= a('The ranch'):
-            name_key(L, t, 'KING RANCH', a('King Ranch', 2), 'gold', 90, hi_t=a('King Ranch', 2))
-        if t < a('bigger', 2):
-            kc(L, t, 'REAL RANCH', a('real'), LX + 80, IY, 'dark', 50)
-            kc(L, t, 'TEXAS', a('Texas'), 720, IY, 'red', 54)
-        elif t < a('The ranch'):
-            kc(L, t, 'BIGGER THAN', a('bigger', 2), 540, BAR_Y, 'gold', 80)
-            kc(L, t, 'RHODE ISLAND', a('Rhode'), LX + 110, IY, 'blue', 46)
-            kc(L, t, 'LUXEMBOURG', a('Luxembourg'), 770, IY, 'red', 46)
+        if t < a('D means'):
+            if t >= a('petrol'):
+                pop(L, pump((30, 170, 100), 'P', 100), LX + 60, IY - 5, t - a('petrol'))
+                kc(L, t, 'PETROL', a('petrol'), 640, IY, 'green', 58)
+        elif t < a('an E'):
+            if t >= a('diesel'):
+                pop(L, pump((40, 40, 40), 'D', 100), LX + 60, IY - 5, t - a('diesel'))
+                kc(L, t, 'DIESEL', a('diesel'), 640, IY, 'dark', 58)
+        elif t < a('number'):
+            if t >= a('plug'):
+                pop(L, icon('plug', 90), LX + 40, IY, t - a('plug'))
+                kc(L, t, 'PLUG IN HYBRID', a('plug'), 640, IY, 'teal', 48)
         else:
-            kc(L, t, 'OWN FORD FLEET', a('fleet'), 540, IY, 'blue', 52)
+            kc(L, t, 'NUMBER', a('number'), LX + 120, IY, 'yellow', 52)
+            if t >= a('power'):
+                kc(L, t, 'POWER', a('power'), 560, IY, 'red', 56)
+                v = clamp01((t - a('power')) / 0.5)
+                gauge(L, 880, IY + 10, 70, 0.2 + 0.7 * ease_out(v) + 0.02 * math.sin(t * 40))
+    # ---- trims
+    if between(t, a('S E'), a('S V')):
+        cx, cy = trims(L, t, [('SE', a('S E')), ('HSE', a('H S E')), ('AUTOBIOGRAPHY', a('Autobiography'))])
+        kc(L, t, 'TRIMS', a('trims'), 540, BAR_Y - 40, 'yellow', 70)
+        if t >= a('luxurious'):
+            drop(L, icon('crown', 110), cx, cy, t - a('luxurious'), from_y=-150)
+    if between(t, a('S V'), a('And the Freelander')):
+        name_key(L, t, 'SV', a('S V'), 'gold', 100, hi_t=a('S V'))
+        if t < a('special'):
+            kc(L, t, 'VERY TOP', a('top'), 540, IY, 'gold', 56)
+        else:
+            kc(L, t, 'SPECIAL VEHICLES', a('special'), 540, IY, 'dark', 50)
+    # ---- Freelander
+    if between(t, a('And the Freelander'), a('So a')):
+        name_key(L, t, 'FREELANDER', a('And the Freelander'), 'teal', 84, hi_t=a('And the Freelander'))
+        if t < a('own'):
+            kc(L, t, 'COMING BACK', a('coming'), 540, IY, 'dark', 54)
+        elif t < a('Chinese'):
+            pop(L, icon('bolt', 100), LX + 30, IY, t - a('electric'))
+            kc(L, t, 'OWN BRAND', a('own'), 600, IY, 'teal', 54)
+        else:
+            pop(L, flag_china(130), LX + 50, IY, t - a('Chinese'))
+            kc(L, t, 'CHERY', a('Chery'), 640, IY, 'red', 60)
     # ---- recap
-    if between(t, a('So an'), a('And if you')):
-        items = [('F-150', 'dark', a('F-150', 2)), ('LARIAT', 'gold', a('Lariat', 3)), ('FX4', 'red', a('F X 4', 2)),
-                 ('POWERBOOST', 'green', a('Power', 2))]
-        keys_row(L, t, items, a('F-150', 2), size=48, gap=10)
-        cur = cur_of(t, [(a('leather', 3), 0), (a('ready'), 1), (a('hybrid', 2), 2)])
+    if between(t, a('So a'), a('And if you')):
+        b1 = keys_row(L, t, [('RANGE ROVER SPORT', 'blue', a('Range Rover Sport P'))], a('So a'), size=52, y=BAR_Y - 70)
+        b2 = keys_row(L, t, [('P550e', 'green', a('P five fifty E')), ('AUTOBIOGRAPHY', 'gold', a('Autobiography', 2))],
+                      a('So a'), size=52, gap=16, y=BAR_Y + 30)
+        cur = cur_of(t, [(a('sporty Range'), 0), (a('plug in hybrid with'), 1), (a('fully'), 2)])
         if cur:
-            lbl, st = [('LEATHER', 'gold'), ('OFF ROAD READY', 'red'), ('HYBRID', 'green')][cur[1]]
-            kc(L, t, lbl, cur[0], 540, IY, st, 56)
+            if cur[1] == 0:
+                circle_key(L, t, b1, 0, cur[0])
+                kc(L, t, 'SPORTY', cur[0], 540, IY + 40, 'red', 56)
+            elif cur[1] == 1:
+                circle_key(L, t, b2, 0, cur[0])
+                if t < a('power level'):
+                    kc(L, t, 'PLUG IN HYBRID', cur[0], 540, IY + 40, 'teal', 50)
+                else:
+                    kc(L, t, 'POWER 550', a('power level'), 540, IY + 40, 'red', 56)
+            else:
+                circle_key(L, t, b2, 1, cur[0])
+                kc(L, t, 'FULLY LOADED', cur[0], 540, IY + 40, 'gold', 54)
     if a('And if you') <= t < END - 0.25:
         C.cheat_sheet(L, t - a('And if you'))
 

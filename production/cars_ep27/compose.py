@@ -700,17 +700,18 @@ def cheat_sheet(fr, tr):
     d.rounded_rectangle((4, 4, 944, 744), radius=36, fill=(255, 255, 255), outline=INK, width=6)
     d.rounded_rectangle((4, 4, 944, 104), radius=36, fill=(30, 30, 30))
     d.rectangle((4, 70, 944, 104), fill=(30, 30, 30))
-    d.text((474, 56), 'F-150 TRIMS · CHEAT SHEET', font=font(FONT_MONO, 38), fill=YEL, anchor='mm')
+    d.text((474, 56), 'LAND ROVER · CHEAT SHEET', font=font(FONT_MONO, 38), fill=YEL, anchor='mm')
     rows = [
-        (['XL'], 'dark', 'BASIC WORK TRUCK'),
-        (['STX'], 'red', 'SPORTY XL'),
-        (['XLT'], 'blue', 'EVERYDAY COMFORT'),
-        (['LARIAT'], 'gold', 'LEATHER'),
-        (['KING RANCH'], 'gold', 'WESTERN LUXURY'),
-        (['PLATINUM'], 'ghost', 'TOP LUXURY'),
-        (['TREMOR'], 'gold', 'TRAIL TRUCK'),
-        (['RAPTOR', 'R'], 'red', 'DESERT RACER'),
-        (['FX4', 'CARHARTT'], 'dark', 'JUST PACKAGES'),
+        (['RANGE ROVER'], 'blue', 'FLAGSHIP'),
+        (['RR SPORT'], 'red', 'SPORTY'),
+        (['VELAR'], 'blue', 'SLEEKEST'),
+        (['EVOQUE'], 'blue', 'SMALLEST, CITY'),
+        (['90', '110', '130'], 'green', 'DEFENDER'),
+        (['DISCOVERY'], 'orange', '7 SEATS'),
+        (['P', 'D', 'E'], 'teal', 'PETROL, DIESEL, HYBRID'),
+        (['SE', 'HSE', 'AUTOBIOGRAPHY'], 'gold', 'TRIMS'),
+        (['SV'], 'gold', 'SPECIAL VEHICLES'),
+        (['FREELANDER'], 'teal', 'ELECTRIC'),
     ]
     y = 146
     for keys, st, lab in rows:
