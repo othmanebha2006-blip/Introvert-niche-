@@ -1,6 +1,7 @@
 """Render all story shots of an episode (each in its own process).
 python3 tools/render_shots.py <episode_dir> [preview|final] [shot_id ...]
-preview -> one small frame per shot + contact sheet work/<ep>/preview_sheet.jpg"""
+preview -> one small frame per shot + contact sheet work/<ep>/preview_sheet.jpg
+final   -> skips shots already finished; FORCE=1 python3 tools/render_shots.py <ep> final <id> to redo one"""
 import sys, os, json, subprocess, time
 from PIL import Image, ImageDraw
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -16,8 +17,8 @@ for k, s in enumerate(tl['shots']):
     jobs.append((k, s['id'], n, d))
 t0 = time.time()
 for k, sid, n, d in jobs:
-    if q == 'final' and os.path.exists(os.path.join(d, 'opts.json')) and not only:
-        continue
+    if q == 'final' and os.path.exists(os.path.join(d, 'opts.json')) and not os.environ.get('FORCE'):
+        continue                       # resumable: finished shots are skipped (FORCE=1 to redo)
     r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools/render_one.py'), ep, sid, str(n), d, q], capture_output=True, text=True)
     last = [l for l in r.stdout.splitlines() if l.startswith('DONE')]
     if r.returncode or not last:

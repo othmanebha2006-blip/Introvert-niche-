@@ -50,8 +50,8 @@ if a.preview:
 steps = a.steps.split(',')
 if 'voice' in steps: run(os.path.join(T, 'voice.py'), ep)
 if 'shots' in steps:
-    ids = still_ids() if a.force else []
-    run(os.path.join(T, 'render_shots.py'), ep, 'final', *ids)
+    if a.force: os.environ['FORCE'] = '1'
+    run(os.path.join(T, 'render_shots.py'), ep, 'final', *still_ids())
 if 'anim' in steps: run(os.path.join(T, 'render_shots.py'), ep, 'final', *anim_ids())
 if 'hook' in steps: run(os.path.join(T, 'render_hook.py'), ep, 'final', 'both')
 if 'sound' in steps: run(os.path.join(T, 'sound.py'), ep)

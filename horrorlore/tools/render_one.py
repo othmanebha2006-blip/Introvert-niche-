@@ -10,6 +10,9 @@ import toon as K
 ep, sid, n, out = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
 quality = sys.argv[5] if len(sys.argv) > 5 else 'final'
 os.makedirs(out, exist_ok=True)
+if os.environ.get('FORCE') or quality != 'final':      # a redo must not reuse old frames
+    for f in os.listdir(out):
+        if f.startswith('f_') and f.endswith('.png'): os.remove(os.path.join(out, f))
 spec = importlib.util.spec_from_file_location('shots', os.path.join(ep, 'shots.py'))
 shots = importlib.util.module_from_spec(spec); spec.loader.exec_module(shots)
 

@@ -40,7 +40,7 @@ tools/qa.py                 30 fps QA vs the references (cuts, captions, flashes
    plus `work/<ep>/qa/` sheets and the table vs the refs.
 
 Re-run parts only: `--steps sound,compose,mux,qa`. Redo a single final shot:
-`python3 tools/render_shots.py episodes/<ep> final <shot_id>` then `--steps compose,mux,qa`.
+`FORCE=1 python3 tools/render_shots.py episodes/<ep> final <shot_id>` then `--steps compose,mux,qa`.
 
 ## Your own voice
 Record one take per caption (hook, story, ending in script order) as

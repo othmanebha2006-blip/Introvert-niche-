@@ -18,8 +18,9 @@ def _hold_candle(rig, power=2.5, lit=True, f1=400, bounce=6.0):
 
 
 def _night_hall(**kw):
+    moon = kw.pop('moon', 10)
     S.night_world(); h = S.hallway(**kw)
-    S.moon_fill(power=kw.pop('moon', 10) if 'moon' in kw else 10)
+    S.moon_fill(power=moon)
     K.area('amb', (0, 4, 2.5), (0, 4, 0), power=6, color='#5d6f9e', size=4)
     return h
 
@@ -384,7 +385,17 @@ def match_fail(n):
 
 
 def match_lit(n):
-    _matchbox_hands(shake=False, n=n, flame=True); return dict(mode='still', push=(1.0, 1.1), flicker=True)
+    _night_hall(moon=6)
+    K.hand_model('hand', S.YOU['skin'], (0.0, 2.0, 1.0), (0, 0, math.radians(8)), 0.9, sleeve=S.YOU['shirt'])
+    m = K.empty('match', (0.004, 1.968, 1.035)); m.rotation_euler = (math.radians(-4), math.radians(6), 0)
+    K.cyl('mstick', 0.0032, 0.1, (0, 0, 0.05), K.mat('mwood', '#d6b07a', 0.7), m, seg=8)
+    K.sphere('mhead', 0.0058, (0, 0, 0.1), (1, 1, 1.3), K.mat('mburnt', '#1b0d08', 0.8), m)
+    K.sphere('mflame', 1.0, (0, 0, 0.118), (0.0075, 0.0075, 0.021), K.emit('flame', '#ff9a3a', 9.0), m, seg=16, rings=12)
+    K.sphere('mcore', 1.0, (0, 0, 0.111), (0.0035, 0.0035, 0.008), K.emit('flamecore', '#ffe7b8', 22.0), m, seg=12, rings=8)
+    K.point_light('mL', (0.004, 1.955, 1.16), 3.5, '#ffb35a', 0.02)
+    K.point_light('mB', (0.0, 1.85, 1.2), 2.0, '#ff9f55', 0.2)
+    K.camera((0.1, 1.48, 1.2), (0.0, 1.98, 1.09), lens=50, dof=0.52, fstop=2.0)
+    return dict(mode='still', push=(1.0, 1.1), flicker=True)
 
 
 def hall_mm(n):

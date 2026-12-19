@@ -549,6 +549,7 @@ def cam_move(cam, f0, f1, loc0, loc1, target0, target1=None, ease=True):
 def render(out_pattern, f0, f1, step=1):
     sc = bpy.context.scene; sc.frame_start = f0; sc.frame_end = f1; sc.frame_step = step
     sc.render.filepath = out_pattern
+    sc.render.use_overwrite = False          # resumable: frames already on disk are skipped
     bpy.ops.render.render(animation=True)
 
 
