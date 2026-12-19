@@ -68,7 +68,7 @@ for i in range(len(toks)):
 
 # ---- 4. tighten silences --------------------------------------------------------------------------------
 quiet = db < peak - 30                 # user 2026-12-19: cut pauses harder
-SPEED = 1.12                           # user 2026-12-19: smooth and fast (tempo up, pitch kept)
+SPEED = 1.05                           # user 2026-12-19: 1.12 was too fast; light tempo-up, pitch kept
 gaps = []; k = 0
 while k < len(quiet):
     if quiet[k]:
