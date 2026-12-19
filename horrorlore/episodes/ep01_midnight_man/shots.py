@@ -1,3 +1,4 @@
+import bpy
 """EP01 shot builders. Each function builds the full scene for one shot id and returns render options:
   mode  : 'still' (1 frame, 2D push in post) or 'anim' (frames 1..n rendered at 15 fps, step 2)
   blink : frame list for an eyes-closed insert (stills) / blink keys (anim)
@@ -419,8 +420,11 @@ def mm_full(n):
 
 def mm_face(n):
     _night_hall()
-    K.midnight_man(loc=(0, 6.0, 0))
-    K.point_light('mmkey', (0.1, 5.2, 1.6), 7.0, '#ffb066', 0.1)
+    mm = K.midnight_man(loc=(0, 6.0, 0))
+    head = bpy.data.objects['MM_head']
+    bpy.data.objects['MM_neck'].rotation_euler.y = math.radians(-11)       # head tilt
+    K.spot('mmtop', (-0.5, 6.6, 2.6), (0, 6.0, 1.95), power=45, color='#9fb0e6', angle=30, blend=0.8)   # cold edge
+    K.point_light('mmkey', (0.05, 5.45, 1.3), 3.2, '#ffb066', 0.1)       # candle from below: horror under-light
     K.point_light('mmrim', (0.5, 6.8, 2.4), 8, '#6f86c4', 0.3)
     K.camera((0.06, 4.9, 1.88), (0, 6.0, 1.97), lens=50, dof=1.1, fstop=2.0)
     return dict(mode='still', push=(1.0, 1.1))

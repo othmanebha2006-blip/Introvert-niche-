@@ -333,7 +333,7 @@ def make_hair(name, style, m, parent, ha, hb, hc, hz, hs):
         for v in bm.verts:
             x, y, z = v.co
             front = -y  # 0..1 towards the face
-            fringe = 0.46 + 0.05 * math.sin(x * 14) ** 2 if front > 0.25 else -0.15 - 0.25 * (1 - abs(x))
+            fringe = 0.46 + 0.05 * math.sin(x * 14) ** 2 if front > 0.25 else -0.3 - 0.42 * (1 - abs(x))   # back: down to the nape
             if style == 'long' and front <= 0.25: fringe = -0.9
             side_cut = 0.1 if abs(x) > 0.75 and front > -0.2 else -2
             if z < fringe or (z < side_cut and front > 0.0):
