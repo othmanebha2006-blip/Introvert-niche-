@@ -1,0 +1,35 @@
+---
+name: horror-pov-video
+description: Write and produce an original HORRORLORE-style 3D-toon POV horror/lore short (lab-tube hook, "YOU" second-person story, red twist ending) with the horrorlore/ pipeline. Use when asked for a new episode, a new script in this format, or to re-render/fix an episode.
+---
+
+# Horror POV short — episode workflow
+
+Read `horrorlore/STYLE_BIBLE.md` first (all measured numbers) and one reference script in
+`horrorlore/scripts/` to match rhythm. Never reuse a reference story: write an original one
+(copying a reference got <100 views on a previous series).
+
+## 1. Script (`episodes/<ep>/script.py`, copy ep01 as template)
+- HOOK: 6 chunks, `ONE OF THESE / MONSTERS HAS / ESCAPED.(red) / LET'S SEE / WHO <VERB> YOU / TONIGHT!(red)`
+  (dictators: `... HAS / ESCAPED. / NOW YOU / LIVE UNDER / HIM!(red)`). ROSTER of ~14 names, 3–4 escaped.
+- TITLE: 2 lines (white, red) + short letter-spaced tagline.
+- STORY ≈ 70–120 captions, 1–4 words each, second person present tense, sentence fragments.
+  Open with PLACE. then TIME. State the rule early, break it mid-story, countdown / rule of three,
+  1–3 red captions on the scariest facts, someone else pays, threat turns to YOU.
+- ENDING: after the flash, 1–3 red captions: a quote from the monster or a question to the viewer.
+- Use `spoken` for numbers/times ("11:58 P.M." → "eleven fifty-eight P.M.").
+- Consecutive captions on the same `shot_id` share a shot; aim for a new shot every 1–2 captions
+  (refs: median shot 0.8 s).
+
+## 2. Shots (`episodes/<ep>/shots.py`)
+One function per shot id, built from `lib/` (characters, sets, props, lights). Face shots: kid
+centred, big disc eyes, candle/moon light, camera via `_face_cam`. Keep villains readable with a
+cool rim light (black on black disappears). Clear F-curves with `K.strip_keys` (Blender 5 API).
+
+## 3. Build + verify (never skip the look)
+```
+python3 horrorlore/build.py horrorlore/episodes/<ep> --preview   # look at the 3 sheets, fix, repeat
+python3 horrorlore/build.py horrorlore/episodes/<ep>             # final + qa
+```
+Read `work/<ep>/qa/` sheets and the table: story_luma should sit between R1 (night) and R2,
+2 white frames at 137–138, caption count/timing matching the timeline, no black or broken shots.

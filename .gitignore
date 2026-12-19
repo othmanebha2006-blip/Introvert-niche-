@@ -1,0 +1,11 @@
+# horrorlore pipeline: renders, caches and big models are rebuilt locally
+horrorlore/work/
+horrorlore/assets/tts/
+__pycache__/
+# reference videos belong to their creators: keep only our analysis, not the media
+ref/*.mp4
+ref/R*/caps/
+ref/R*/*.jpg
+ref/R*/*.png
+ref/chars.jpg
+ref/R*/*.mp3
