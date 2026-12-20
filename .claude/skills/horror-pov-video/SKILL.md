@@ -22,11 +22,24 @@ Read `horrorlore/STYLE_BIBLE.md` first (all measured numbers) and one reference 
   (refs: median shot 0.8 s).
 
 ## 2. Shots (`episodes/<ep>/shots.py`)
-One function per shot id, built from `lib/` (characters, sets, props, lights). Face shots: kid
-centred, big disc eyes, candle/moon light, camera via `_face_cam`. Keep villains readable with a
-cool rim light (black on black disappears). Clear F-curves with `K.strip_keys` (Blender 5 API).
+One function per shot id, built from `lib/`: characters, sets, props and lights.
+
+* **Look v2 defaults** come from `lib/` and need nothing per shot: ink outlines, puppet characters,
+  grime, the warm/teal light palette and shallow depth of field. Read STYLE_BIBLE section 5.
+* **Interiors** are lit by practicals. The candle's throw light makes the room glow amber. Blue only
+  comes through windows.
+* **Monsters** stay cold-lit on purpose. Name those lights `mm*`, or add your prefix to
+  `toon.RAW_LIGHTS`, so the warm palette leaves them alone.
+* **Face shots:** kid centred, camera via `_face_cam`.
+* **Animation:** clear F-curves with `K.strip_keys` (Blender 5 API).
 
 ## 3. Build + verify (never skip the look)
+First run a look-dev pass on a few representative shots (a face, a wide set, an insert, the monster)
+and compare it with the refs. Aim for a story luma of 25–60:
+```
+python3 horrorlore/tools/lookdev.py horrorlore/episodes/<ep> face_rules,hall_walk,... --ref ref.jpg
+```
+Then build:
 ```
 python3 horrorlore/build.py horrorlore/episodes/<ep> --preview   # look at the 3 sheets, fix, repeat
 python3 horrorlore/build.py horrorlore/episodes/<ep>             # final + qa
