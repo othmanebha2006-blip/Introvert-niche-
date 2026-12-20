@@ -47,10 +47,13 @@ def analyse(path, keep_thumbs=False):
     cuts.append(n)
     shots = [dict(f0=a, f1=b - 1, t0=round(a / 30, 2), dur=round((b - a) / 30, 2)) for a, b in zip(cuts[:-1], cuts[1:])]
     flashes = [i for i in range(n) if luma[i] > 215]
+    L = np.array([g.mean() for g in small])                      # isolated 1-frame dips/spikes = glitches
+    glitches = [i for i in range(1, n - 1) if abs(L[i] - L[i - 1]) > 12 and abs(L[i] - L[i + 1]) > 12
+                and np.sign(L[i] - L[i - 1]) == np.sign(L[i] - L[i + 1])]
     st = [i for i in range(n) if 9 * 30 < i < n - 8 * 30]
     rep = dict(frames=n, dur=round(n / 30, 2), captions=len(caps), shots=len(shots),
                median_shot=float(np.median([s['dur'] for s in shots])), flash_frames=flashes,
-               first_caption=caps[0]['t0'] if caps else None, story_luma=round(float(np.mean([luma[i] for i in st])), 1),
+               first_caption=caps[0]['t0'] if caps else None, glitch_frames=glitches, story_luma=round(float(np.mean([luma[i] for i in st])), 1),
                story_sat=round(float(np.mean([sat[i] for i in st])), 1), hook_luma=round(float(np.mean(luma[:120])), 1))
     return rep, caps, shots, thumbs, crops, luma
 
@@ -64,6 +67,7 @@ for r in sorted(glob.glob(os.path.join(REF, 'R*.mp4'))):
 keys = ['dur', 'captions', 'shots', 'median_shot', 'first_caption', 'hook_luma', 'story_luma', 'story_sat']
 print(f"{'metric':14s}{'OURS':>9s}" + ''.join(f'{k:>9s}' for k in refs))
 for k in keys: print(f'{k:14s}{rep[k]!s:>9s}' + ''.join(f'{refs[r][k]!s:>9s}' for r in refs))
+print('1-frame glitches (should be [] apart from deliberate flickers):', rep['glitch_frames'])
 print('flash frames ours', rep['flash_frames'][:12], '| refs', {k: v['flash_frames'][:6] for k, v in refs.items()})
 # caption timing vs the master timeline
 tl = json.load(open(os.path.join(wk, 'timeline.json'))); exp = [c['t0'] for c in tl['captions']]

@@ -9,7 +9,7 @@ Steps (in order): voice  shots  anim  hook  sound  compose  mux  qa
   hook    : monster-row hook (30 fps) + title card
   sound   : procedural music + SFX + voice chain + loudness (-15 LUFS like the refs)
   compose : captions, grade, flashes, push-ins -> work/<ep>/video.mp4
-  mux     : video + mix -> work/<ep>/FINAL.mp4
+  mux     : video + mix -> work/<ep>/FINAL.mp4 (master) + FINAL_upload.mp4 (~15 Mbps)
   qa      : 30 fps QA sheets (hook frames, every shot, caption timing report)"""
 import sys, os, subprocess, argparse, time, json, re
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -60,5 +60,9 @@ if 'mux' in steps:
     out = os.path.join(wk, 'FINAL.mp4')
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(wk, 'video.mp4'), '-i', os.path.join(wk, 'mix.wav'),
                     '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '44100', '-shortest', '-movflags', '+faststart', out], check=True)
-    print('FINAL ->', out)
+    up = os.path.join(wk, 'FINAL_upload.mp4')          # ~15 Mbps H.264 High: TikTok/Shorts/Reels-friendly size
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', out, '-c:v', 'libx264', '-preset', 'slow', '-crf', '19',
+                    '-maxrate', '16M', '-bufsize', '32M', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-c:a', 'copy',
+                    '-movflags', '+faststart', up], check=True)
+    print('FINAL ->', out, '| upload copy ->', up)
 if 'qa' in steps: run(os.path.join(T, 'qa.py'), ep)

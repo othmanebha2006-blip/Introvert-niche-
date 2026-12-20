@@ -142,8 +142,8 @@ def grade(a, fi, warm=1.0, vig=1.0, bloom=0.32, grain=0.016, lift=0.012):
 def brand_layer():
     lay, h = text_layer(SC.BRAND, 76, (255, 60, 60), stroke=0, glow=(255, 20, 20), glow_a=0.95, glow_r=18, path=F_BLACK)
     # bright core
-    core, _ = text_layer(SC.BRAND, 76, (255, 190, 180), stroke=0, glow_a=0, path=F_BLACK)
-    a = np.asarray(lay, np.float32); c = np.asarray(core, np.float32)
+    core, _ = text_layer(SC.BRAND, 76, (255, 190, 180), stroke=0, glow_a=0, glow_r=18, path=F_BLACK)   # same padding as lay
+    a = np.array(lay, np.float32); c = np.asarray(core, np.float32)
     # outer red letter body, inner pinkish core (shrink core with erosion)
     cm = Image.fromarray(c[..., 3].astype(np.uint8)).filter(ImageFilter.MinFilter(5))
     cm = np.asarray(cm, np.float32)[..., None] / 255 * 0.55
@@ -244,7 +244,36 @@ def story_frame(k, s, j, n, fi):
         s0, s1 = o.get('push', (1.0, 1.05))
     t = j / max(1, n - 1)
     sc = s0 + (s1 - s0) * (0.25 * t + 0.75 * ease(t))
-    dx = 3.0 * math.sin(fi * 0.05); dy = 2.5 * math.sin(fi * 0.037 + 1)
+    # refs cut on (almost) every caption (median shot 0.8 s): inside a still, every caption change, and the
+    # middle of any caption held > 1.15 s, is a hard cut to the next framing of a 3-framing cycle
+    if mode != 'anim':
+        tt = fi / FPS; b = cut_points(s)
+        sub = sum(1 for x in b if x <= tt + 1e-3)
+        k3 = sub % 3
+        if k3:
+            fx, fy = o.get('focus', (0.5, 0.44))
+            z, ox = FRAMINGS[k3]
+            sc *= z
+            mx, my = (W - W / sc) / 2 - 4, (H - H / sc) / 2 - 4          # keep the crop inside the frame
+            return _finish(a, sc, fi, o, (max(-mx, min(mx, (fx + ox - 0.5) * W)), max(-my, min(my, (fy - 0.5) * H))))
+    return _finish(a, sc, fi, o, (0.0, 0.0))
+
+
+FRAMINGS = {1: (1.3, 0.0), 2: (1.14, 0.05)}       # (zoom, horizontal focus shift)
+LONG_CAP = 1.15
+
+
+def cut_points(s):
+    pts = []
+    for i in s.get('caps', []):
+        c = caps[i]
+        if c['t0'] > s['t0'] + 1e-3: pts.append(c['t0'])
+        if c['t1'] - c['t0'] > LONG_CAP: pts.append((c['t0'] + c['t1']) / 2)
+    return sorted(pts)
+
+
+def _finish(a, sc, fi, o, off):
+    dx = 3.0 * math.sin(fi * 0.05) + off[0]; dy = 2.5 * math.sin(fi * 0.037 + 1) + off[1]
     a = zoom(a, sc * 1.01, dx, dy)
     if o.get('flicker'):
         r = random.Random(fi // 2); f = 0.94 + 0.09 * r.random()
@@ -252,11 +281,14 @@ def story_frame(k, s, j, n, fi):
     return a
 
 
+HOOK_GAIN = 2.0
+
+
 def hook_frame(fi):
     d = os.path.join(WK, 'hook_final')
     p = os.path.join(d, f'f_{fi + 1:04d}.png')
     if not os.path.exists(p): p = sorted(glob.glob(os.path.join(d, 'f_*.png')))[-1]
-    a = load(p)
+    a = load(p) * HOOK_GAIN                     # refs' lab reads brighter (QA luma 65 vs 38 before)
     a = grade(a, fi, vig=0.6, bloom=0.4, grain=0.012)
     if fi in (123, 124): a = a * 0.12          # landing blackout flicker
     draw_brand(a); draw_pointer(a)
@@ -300,8 +332,9 @@ for fi in frames_iter:
     elif f_endflash is not None and f_endflash <= fi < f_endflash + 2:
         a = np.ones((H, W, 3), np.float32)
     else:
-        k = next((i for i, s in enumerate(shots) if s['t0'] - 1e-3 <= t < s['t1'] - 1e-3), len(shots) - 1)
-        s = shots[k]; j0 = int(round(s['t0'] * FPS)); n = max(2, int(round((s['t1'] - s['t0']) * FPS)))
+        ts = max(t, shots[0]['t0'])                 # frame-rounding: the first story frame can sit just before shot 0
+        k = next((i for i, s in enumerate(shots) if s['t0'] - 1e-3 <= ts < s['t1'] - 1e-3), len(shots) - 1)
+        s = shots[k]; j0 = min(fi, int(round(s['t0'] * FPS))); n = max(2, int(round((s['t1'] - s['t0']) * FPS)))
         if f_endflash is not None and fi >= f_endflash + 2: j0 = f_endflash + 2
         a = story_frame(k, s, fi - j0, n, fi)
         ending = s['part'] == 'ending'

@@ -20,11 +20,11 @@ def build(title=False):
     row, ci = H.build_row(S.ROSTER, S.CHOSEN)
     if title:
         row.location.x = -(ci * H.SP)
-        # chosen monster presses against the glass: arms up
+        # chosen monster presses both palms against the front glass, reaching for the viewer
         for o in bpy.data.objects:
             if o.name in (f'm{ci}_arm-1', f'm{ci}_arm1'):
                 sx = -1 if o.name.endswith('-1') else 1
-                o.rotation_euler = (math.radians(-28), -sx * math.radians(158), 0)
+                o.rotation_euler = (math.radians(-142), 0, sx * math.radians(28))
         K.point_light('titlekey', (0, -0.8, 1.4), 25, '#ffffff', 0.3)
         K.camera((0, -1.55, 1.2), (0, 0, 1.2), lens=24)
     else:

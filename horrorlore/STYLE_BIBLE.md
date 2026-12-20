@@ -76,3 +76,26 @@ Story writing rules (all three):
 * 4.6 s: massive boom on the flash + sub drone under title; no voice on the title.
 * Story: continuous low dark drone/pad (bass present in ~65 % of 0.1 s windows; never total silence) + spot SFX (door, giggle, candle, knock, heartbeat).
 * Final flash: hit + reverse/sting, red line spoken with more weight.
+
+---------------------------------------------------------------------------
+## 7. Verified: EP01 (The Midnight Man) vs the references, 30 fps (`tools/qa.py`)
+
+| metric | EP01 | R1 | R2 | R3 |
+|---|---|---|---|---|
+| duration s | 69.6 | 65.5 | 84.1 | 65.0 |
+| detected cuts | 55 | 55 | 93 | 62 |
+| hook luma | 61.5 | 64.8 | 66.3 | 66.6 |
+| story luma | 39.7 | 25.1 | 54.0 | 61.4 |
+| white flash frames | 137-138 + 2 at end | 137-138 + 2 | same | same |
+| caption timing vs voice | median 16 ms, max 33 ms (1 frame) | | | |
+| loudness | -15.6 LUFS | -15.3 LUFS avg | | |
+| 1-frame glitches | none | | | |
+
+Editing rules learned while matching:
+* Cut on every caption: inside a multi-caption still, compose.py cycles wide -> 1.3x punch-in -> 1.14x
+  offset framing, and also cuts mid-caption when a caption is held > 1.15 s (cut list median 0.8 s).
+  (The detector undercounts punch-ins on dark frames, so its median reads 1.2 s.)
+* Last hook caption clears when its word ends (refs: 3.83–4.03 s); landing and flash carry no caption.
+* No black frame between the title and the story: the refs hard-cut straight in.
+* The hook render needs ×2 exposure in comp to read as bright as the refs' lab.
+* Story bed dips out around scares (DIPS in sound.py); a constant drone sounds flat.

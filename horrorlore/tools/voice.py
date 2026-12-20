@@ -90,7 +90,8 @@ def main(ep):
     for j, tk in enumerate(tl):
         nxt = tl[j + 1]['t0'] if j + 1 < len(tl) else total
         if tk['part'] == 'hook' and (j + 1 == len(tl) or tl[j + 1]['part'] != 'hook'):
-            nxt = TITLE_FLASH
+            # refs: the last hook caption clears when its word ends (3.83-4.03 s); landing + flash are caption-free
+            nxt = min(TITLE_FLASH, tk['t_speech_end'] + 0.1)
         if tl[j + 1:j + 2] and tl[j + 1].get('flash'):
             nxt = tl[j + 1]['flash']
         caps.append(dict(i=tk['i'], part=tk['part'], text=tk['cap'], red=tk['red'], shot=tk['shot'],
