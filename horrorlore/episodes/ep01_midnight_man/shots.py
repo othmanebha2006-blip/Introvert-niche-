@@ -22,7 +22,7 @@ def _night_hall(**kw):
     moon = kw.pop('moon', 10)
     S.night_world(); h = S.hallway(**kw)
     S.moon_fill(power=moon)
-    K.area('amb', (0, 4, 2.5), (0, 4, 0), power=6, color='#5d6f9e', size=4)
+    K.area('amb', (0, 4, 2.5), (0, 4, 0), power=2.5, color='#5d6f9e', size=4)
     return h
 
 

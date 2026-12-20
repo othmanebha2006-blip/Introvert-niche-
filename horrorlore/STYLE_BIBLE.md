@@ -61,14 +61,48 @@ Story writing rules (all three):
 * Holds 2.7–4 s. Starts on the white flash.
 
 ---------------------------------------------------------------------------
-## 5. Story look
+## 5. Story look (v2, after a side-by-side review against the refs)
 
-* "AI-generated" stylised 3D: soft-lit low-poly-ish CG, like a stop-motion puppet in a dollhouse.
-* Characters: large egg-shaped head (≈ 1/3 of body height), matte skin, no outlines. Eyes = two big white discs touching each other, thin dark rim, small coloured iris with black pupil + catchlight. Thin arched brows, tiny line mouth, pink blush circles, freckle/stubble stipple, half-disc ears. Chunky hair shapes. Boxy torso, tube arms, mitten hands. Clothes have real fabric texture: stitched seams, buttons, pockets, patterns (stars, stripes, plaid).
-* Characters animate subtly: blinks, small head turns, breathing, arm moves. Never big acting.
-* Sets: real rooms with props, practical light sources visible (ceiling lamp, candle, TV, bulb, headlights). Low-key lighting, warm tungsten practicals vs cool blue ambient. Lots of darkness and vignette.
-* Camera: mostly slow push-in or slow drift (motion score 0.4–1.5 on a 0–255 diff scale); POV-from-behind shots of "you"; close-ups for emotion; inserts of props (candle, hands, photos, pots). Shallow depth of field on close-ups.
-* Grade: desaturated, slightly crushed blacks, warm highlights, soft bloom on lights, faint grain.
+The refs read "premium" because of a few strict choices. v1 missed them; these are now the defaults in `lib/`:
+
+* **Ink outlines.** A thin, slightly wobbly black drawn line sits on silhouettes, borders and hard creases of characters
+  and sets (door frames, furniture, wall corners). Lines fade out where the depth of field blurs the background, so a
+  blurred wall never carries a sharp line. Implemented with Freestyle (`toon.INK`, `INK_PX`; the fade is computed from
+  the camera's circle of confusion). Freestyle costs about 35% more render time.
+* **Characters: puppet proportions.**
+  * The head is a bean, not a ball: wider at the jaw, flatter at the top and slightly flattened front to back
+    (`toon._egg`). It is about 25% of body height for kids.
+  * Small almond eyes sit flush in the face, under a skin lid that hugs the eyeball, with a heavy dark lash line on
+    the lid edge (`lids='normal'|'heavy'|'wide'`).
+  * Brows are hand-drawn hatching. The mouth is a tiny line. The face has a soft blush, freckle stipple and low ears.
+  * The hair is a smooth helmet with a cut fringe. No sausage tufts.
+  * The body is a long tube with a short thick neck. Pajamas have a rounded Peter-Pan collar, cream piping, a pocket
+    and buttons.
+* **Targeted colour.** Each frame is built on one warm/cool contrast:
+  * Interiors are amber practicals (candle, nightlight, bulb) against teal or mint clothing and bottle-green
+    wainscot.
+  * The sister wears red against green walls.
+  * Blue appears only through windows and in exteriors.
+  * Avoid purple and grey. Cool lights are dimmed and pulled towards teal by `toon._tone` (`COOL_K`, `COOL_TINT`).
+* **Practical lighting.** The candle carries the scene:
+  * a flame key (`CANDLE_K`)
+  * a soft "throw" light with linear falloff below the flame (`THROW_K`, `toon.linear_falloff`), so the walls and
+    floor around it glow amber while the face does not burn
+  * deep black falloff beyond that
+* **Grimy sets.** Every wall, plaster, tile and floor texture goes through `textures.grime()`: tide-marked stains,
+  drips, little drawn specks and scratches.
+* **Depth.** Close-ups have strong background blur (`toon.DOF_K` scales every shot's f-stop).
+* **Grade** (`compose.grade`):
+  * filmic shoulder
+  * contrast around a low pivot (crushed blacks, bright practicals)
+  * saturation 1.18
+  * split tone: teal shadows, warm highlights
+  * bloom on the practicals, vignette and grain
+* **Animation and camera.** Characters animate subtly: blinks, small head turns, breathing, arm moves. Camera moves are
+  slow push-ins or drifts. Use POV shots from behind "you", close-ups for emotion, and inserts of props.
+* **Look-dev loop.** Run `python3 tools/lookdev.py <episode_dir> shot1,shot2,... [--q look|preview] [--ref ref.jpg]`.
+  It renders the shots, grades them with the real compositor, and writes an OLD/NEW/REF sheet to
+  `work/<ep>/lookdev/sheet.jpg`. Target story luma is 25–60 (refs).
 
 ## 6. Sound
 * Narrator: deep male (median F0 88–95 Hz), slow, calm, intimate, close-mic. ~-15 LUFS integrated overall.

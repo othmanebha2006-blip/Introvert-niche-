@@ -50,6 +50,50 @@ def reset(res=(720, 1280), samples=48, fps=FPS):
     return sc
 
 
+# ============================================================================ ink outlines (Freestyle)
+INK = True            # drawn black contour lines like the refs (silhouettes, borders, creases)
+INK_PX = 3.2          # line width in px at 1920 px frame height (scaled for other resolutions)
+INK_COLOR = (0.018, 0.012, 0.01)
+
+
+def _ink_update():
+    """Called right before rendering: set up/refresh Freestyle for the current resolution and camera focus."""
+    sc = bpy.context.scene; vl = bpy.context.view_layer
+    sc.render.use_freestyle = INK; vl.use_freestyle = INK
+    if not INK: return
+    sc.render.line_thickness_mode = 'ABSOLUTE'
+    px = max(0.8, INK_PX * sc.render.resolution_y / 1920)
+    fs = vl.freestyle_settings; fs.crease_angle = math.radians(128); fs.use_smoothness = True
+    ls = fs.linesets[0] if len(fs.linesets) else fs.linesets.new('ink')
+    ls.select_by_visibility = True; ls.select_by_edge_types = True
+    ls.select_silhouette = True; ls.select_border = True; ls.select_crease = True; ls.select_external_contour = True
+    ls.select_by_collection = False
+    st = ls.linestyle or bpy.data.linestyles.new('ink'); ls.linestyle = st
+    st.color = INK_COLOR; st.alpha = 0.92; st.thickness = px; st.thickness_position = 'CENTER'
+    st.caps = 'ROUND'; st.use_chaining = True
+    for m in list(st.alpha_modifiers): st.alpha_modifiers.remove(m)
+    for m in list(st.thickness_modifiers): st.thickness_modifiers.remove(m)
+    cam = sc.camera
+    d0, d1 = 400.0, 800.0          # no DOF: lines everywhere
+    if cam and cam.data.dof.use_dof:
+        cd = cam.data; f = cd.lens / 1000; N = max(0.3, cd.dof.aperture_fstop); s_ = max(cd.dof.focus_distance, f * 2)
+        k = f * f / (N * (s_ - f)) / (cd.sensor_height / 1000) * 1920   # CoC px at 1920 rows for d -> inf
+        def _d(c): return s_ / (1 - c / k) if c < k * 0.98 else 400.0
+        d0, d1 = _d(3.0), _d(10.0)    # blur 3 px: start fading, 10 px: gone (crisp lines on a blurred wall look wrong)
+        d1 = max(d1, d0 + 0.05)
+    am = st.alpha_modifiers.new('fade', 'DISTANCE_FROM_CAMERA'); am.range_min = d0; am.range_max = d1
+    am.mapping = 'LINEAR'; am.invert = True; am.blend = 'MULTIPLY'; am.influence = 1.0
+    near = d0 - 0.6
+    tm = st.thickness_modifiers.new('thin', 'DISTANCE_FROM_CAMERA'); tm.range_min = min(near + 0.6, 6.0); tm.range_max = min(near + 0.6, 6.0) + 6.0
+    tm.value_min = px; tm.value_max = px * 0.45; tm.blend = 'MIX'; tm.influence = 1.0
+    # wobble like a drawn line
+    if 'wob' not in [g.name for g in st.geometry_modifiers]:
+        try:
+            g = st.geometry_modifiers.new('wob', 'PERLIN_NOISE_1D'); g.frequency = 8; g.amplitude = 0.6 * px / 2.3
+        except Exception:
+            pass
+
+
 def world_color(rgb, strength=1.0):
     bg = bpy.context.scene.world.node_tree.nodes['Background']
     bg.inputs[0].default_value = (*rgb, 1); bg.inputs[1].default_value = strength
@@ -243,81 +287,114 @@ def subsurf(o, lv=2):
 HAIR = {}
 
 
+def _cut_below(o, zcut):
+    """Delete mesh verts below normalised height zcut (object-space sphere of radius 1)."""
+    import bmesh as _bm
+    bm = _bm.new(); bm.from_mesh(o.data)
+    _bm.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < zcut], context='VERTS')
+    bm.to_mesh(o.data); bm.free()
+    sol = o.modifiers.new('sol', 'SOLIDIFY'); sol.thickness = 0.02; sol.offset = -1
+
+
+def _egg(o, jaw=0.10, top=0.07, flat=0.86):
+    """Reshape a unit-sphere head mesh into the refs' egg/bean head: wider cheeks, narrower crown, flatter face."""
+    for v in o.data.vertices:
+        x, y, z = v.co
+        k = 1.0 + jaw * max(0.0, 0.15 - z) - top * max(0.0, z - 0.35)
+        x *= k
+        if y < 0: y *= flat
+        v.co = (x, y, z)
+
+
 def character(name, skin='#e9b893', hair='#5b3a24', hair_style='messy', iris='#3d6a8c',
               shirt=('#4b5d7a', 'stripes', '#cfd3db'), pants=('#3a3f4c', None, '#ffffff'), shoes='#2a2622',
               height=1.0, mouth='line', brows='calm', freckles=0.5, stubble=False, blush=True,
-              head_scale=1.0, build=1.0, loc=(0, 0, 0), rot=0.0, hat=None):
-    """Puppet-style character. Returns rig dict: root, head, neck(head pivot), eyes[], lids, armL/armR pivots,
-    handL/handR empties. Units ~1 m tall kid at height=1 (head 0.6 high)."""
+              head_scale=1.0, build=1.0, loc=(0, 0, 0), rot=0.0, hat=None, trim='#e9dfc6', lids='normal'):
+    """Puppet-style character in the refs' proportions (head ~26% of height, long body, egg head,
+    almond eyes under heavy lids, piped pajamas). Rig dict: root, hip, neck (head pivot), head, eyes[],
+    armL/armR (shoulder pivots), handL/handR, legL/legR. height=1 -> ~1.45 m kid, head centre ~1.28 m."""
     s = height
     root = empty(name, loc); root.rotation_euler = (0, 0, rot)
     f = T.fabric(f'{name}_shirt', shirt[0], shirt[1], shirt[2], seed=hash(name) % 97)
     fp = T.fabric(f'{name}_pants', pants[0], pants[1], pants[2], seed=hash(name) % 89 + 1)
-    m_sh = mat(f'{name}_shirt', '#ffffff', 0.92, tex=f, scale=3.2, bump=0.25, spec=0.15)
-    m_pa = mat(f'{name}_pants', '#ffffff', 0.92, tex=fp, scale=3.2, bump=0.25, spec=0.15)
-    m_shoe = mat(f'{name}_shoe', shoes, 0.55, spec=0.4)
-    m_skin = mat(f'{name}_skinb', skin, 0.8, bump=0.03, sss=0.05, spec=0.15)
-    m_hair = mat(f'{name}_hair', hair, 0.55, bump=0.6, spec=0.45)
-    leg_h = 0.5 * s; torso_h = 0.44 * s; tw = 0.36 * s * build; td = 0.22 * s * build
+    m_sh = mat(f'{name}_shirt', '#ffffff', 0.9, tex=f, scale=2.6, bump=0.3, spec=0.12)
+    m_pa = mat(f'{name}_pants', '#ffffff', 0.9, tex=fp, scale=2.6, bump=0.3, spec=0.12)
+    m_tr = mat(f'{name}_trim', trim, 0.85, bump=0.15, spec=0.1)
+    m_shoe = mat(f'{name}_shoe', shoes, 0.6, spec=0.35)
+    m_skin = mat(f'{name}_skinb', skin, 0.72, bump=0.02, spec=0.2)
+    m_hair = mat(f'{name}_hair', hair, 0.5, bump=0.35, spec=0.5)
+    leg_h = 0.56 * s; torso_h = 0.5 * s; tw = 0.32 * s * build; td = 0.19 * s * build
     hip = empty(f'{name}_hip', (0, 0, leg_h), root)
-    # legs
     legs = {}
     for sx, nm in ((-1, 'L'), (1, 'R')):
-        lp = empty(f'{name}_legp{nm}', (sx * tw * 0.24, 0, 0.02), hip)
-        box(f'{name}_leg{nm}', (0.13 * s * build, 0.14 * s * build, leg_h), (0, 0, -leg_h / 2), m_pa, lp, bevel=0.035 * s)
-        box(f'{name}_shoe{nm}', (0.15 * s * build, 0.22 * s, 0.07 * s), (0, -0.03 * s, -leg_h + 0.015 * s), m_shoe, lp, bevel=0.03 * s)
+        lp = empty(f'{name}_legp{nm}', (sx * tw * 0.26, 0, 0.02), hip)
+        cyl(f'{name}_leg{nm}', 0.062 * s * build, leg_h - 0.05 * s, (0, 0, -leg_h / 2 + 0.01 * s), m_pa, lp, seg=28, r2=0.055 * s * build)
+        cyl(f'{name}_cuffL{nm}', 0.058 * s * build, 0.03 * s, (0, 0, -leg_h + 0.085 * s), m_tr, lp, seg=28)
+        sh = sphere(f'{name}_shoe{nm}', 1.0, (0, -0.035 * s, -leg_h + 0.045 * s), (0.065 * s, 0.11 * s, 0.045 * s), m_shoe, lp, seg=24, rings=12)
         legs[nm] = lp
-    torso = box(f'{name}_torso', (tw, td, torso_h), (0, 0, torso_h / 2), m_sh, hip, bevel=0.06 * s)
-    # collar
-    box(f'{name}_collar', (tw * 0.42, td * 0.7, 0.035 * s), (0, 0, torso_h + 0.005), m_sh, hip, bevel=0.015 * s)
-    # buttons
-    m_btn = mat(f'{name}_btn', '#e8e2d0', 0.4)
-    for i in range(3):
-        cyl(f'{name}_btn{i}', 0.016 * s, 0.01, (0, -td / 2 - 0.004, torso_h * (0.78 - i * 0.25)), m_btn, hip, rot=(math.pi / 2, 0, 0), seg=16)
-    # arms (pivot at shoulder)
+    torso = box(f'{name}_torso', (tw, td, torso_h), (0, 0, torso_h / 2), m_sh, hip, bevel=0.07 * s)
+    # piping: placket down the front, V collar flaps, breast pocket, hem
+    box(f'{name}_placket', (0.03 * s, 0.01, torso_h * 0.86), (0, -td / 2 - 0.003, torso_h * 0.47), m_tr, hip, bevel=0.004)
+    for sx in (-1, 1):
+        cf = cyl(f'{name}_collar{sx}', 0.046 * s, 0.007, (sx * 0.05 * s, -td / 2 - 0.004, torso_h - 0.04 * s), m_tr, hip,
+                 rot=(math.pi / 2, 0, 0), seg=32)
+        cf.scale = (1.15, 0.85, 1); cf.rotation_euler = (math.pi / 2, sx * math.radians(18), 0)
+    box(f'{name}_pocket', (0.075 * s, 0.01, 0.07 * s), (-tw * 0.26, -td / 2 - 0.004, torso_h * 0.66), m_sh, hip, bevel=0.006)
+    box(f'{name}_pockettrim', (0.077 * s, 0.012, 0.012 * s), (-tw * 0.26, -td / 2 - 0.006, torso_h * 0.66 + 0.035 * s), m_tr, hip, bevel=0.003)
+    m_btn = mat(f'{name}_btn', '#f1ebdb', 0.35)
+    for i in range(4):
+        cyl(f'{name}_btn{i}', 0.011 * s, 0.008, (0.026 * s, -td / 2 - 0.008, torso_h * (0.8 - i * 0.2)), m_btn, hip, rot=(math.pi / 2, 0, 0), seg=14)
     arms = {}
     for sx, nm in ((-1, 'L'), (1, 'R')):
-        piv = empty(f'{name}_arm{nm}', (sx * (tw / 2 + 0.05 * s), 0, torso_h - 0.06 * s), hip)
-        al = 0.42 * s
-        box(f'{name}_upper{nm}', (0.1 * s * build, 0.11 * s * build, al), (0, 0, -al / 2 + 0.03 * s), m_sh, piv, bevel=0.04 * s)
+        piv = empty(f'{name}_arm{nm}', (sx * (tw / 2 + 0.035 * s), 0, torso_h - 0.07 * s), hip)
+        al = 0.47 * s
+        sphere(f'{name}_shoulder{nm}', 0.053 * s * build, (0, 0, 0), (1, 1, 1), m_sh, piv, seg=24, rings=14)
+        cyl(f'{name}_upper{nm}', 0.052 * s * build, al - 0.04 * s, (0, 0, -al / 2 + 0.01 * s), m_sh, piv, seg=24, r2=0.046 * s * build)
+        cyl(f'{name}_cuff{nm}', 0.049 * s * build, 0.028 * s, (0, 0, -al + 0.035 * s), m_tr, piv, seg=24)
         hand_e = empty(f'{name}_hand{nm}', (0, 0, -al), piv)
-        h = sphere(f'{name}_handm{nm}', 0.062 * s, (0, 0, 0), (0.85, 0.7, 1.05), m_skin, hand_e, seg=24, rings=16)
-        # thumb
-        sphere(f'{name}_thumb{nm}', 0.025 * s, (-sx * 0.045 * s, -0.025 * s, 0.01 * s), (1, 1, 1.4), m_skin, hand_e, seg=12, rings=8)
+        sphere(f'{name}_handm{nm}', 0.046 * s, (0, 0, -0.01 * s), (0.85, 0.62, 1.12), m_skin, hand_e, seg=24, rings=16)
+        sphere(f'{name}_thumb{nm}', 0.017 * s, (-sx * 0.034 * s, -0.02 * s, 0.006 * s), (1, 1, 1.5), m_skin, hand_e, seg=12, rings=8)
         arms[nm] = piv; arms['hand' + nm] = hand_e
-        piv.rotation_euler = (0, sx * math.radians(6), 0)
-    # neck + head
+        piv.rotation_euler = (0, sx * math.radians(5), 0)
     neck = empty(f'{name}_neck', (0, 0, torso_h), hip)
-    cyl(f'{name}_neckm', 0.07 * s, 0.08 * s, (0, 0, 0.02 * s), m_skin, neck, seg=20)
+    cyl(f'{name}_neckm', 0.05 * s, 0.08 * s, (0, 0, 0.015 * s), m_skin, neck, seg=20)
     hs = head_scale * s
-    ha, hb, hc = 0.27 * hs, 0.24 * hs, 0.31 * hs
-    hz = hc + 0.02 * s
-    decal = T.face_decal(f'{name}_face_{mouth}_{brows}', skin, mouth, brows, freckles, blush, stubble, seed=hash(name) % 50)
-    m_face = decal_mat(f'{name}_face_{mouth}_{brows}', skin, decal, rough=0.85)
+    ha, hb, hc = 0.155 * hs, 0.15 * hs, 0.19 * hs
+    hz = hc + 0.022 * s
+    EX, EY = 0.37, 0.06                           # eye centre in head-normalised coords (x, z)
+    er = 0.036 * hs
+    decal = T.face_decal(f'{name}_face_{mouth}_{brows}', skin, mouth, brows, freckles, blush, stubble, seed=hash(name) % 50,
+                         eye=(EX, EY, er * 1.12 / ha, er / hc))
+    m_face = decal_mat(f'{name}_face_{mouth}_{brows}', skin, decal, rough=0.78)
     head = sphere(f'{name}_head', 1.0, (0, 0, hz), (ha, hb, hc), m_face, neck, seg=64, rings=48)
-    # ears
+    _egg(head, jaw=0.32, top=0.12, flat=0.84)
     for sx in (-1, 1):
-        sphere(f'{name}_ear{sx}', 1.0, (sx * ha * 0.97, 0.01, hz - 0.01 * s), (0.035 * hs, 0.05 * hs, 0.07 * hs), m_skin, neck, seg=20, rings=12)
-    # eyes: dark rim disc + white disc with iris texture
-    m_eye = eye_mat(f'{name}_eye', iris); m_rim = mat(f'{name}_rim', '#2b1d18', 0.5, bump=0)
-    er = 0.092 * hs; ez = hz + 0.055 * hs; eyes = []
+        sphere(f'{name}_ear{sx}', 1.0, (sx * ha * 1.02, 0.012 * hs, hz + 0.005 * hs), (0.022 * hs, 0.032 * hs, 0.045 * hs), m_skin, neck, seg=20, rings=12)
+    m_eye = eye_mat(f'{name}_eye', iris); m_lash = mat(f'{name}_lash', '#1c1210', 0.6, bump=0)
+    m_lid = mat(f'{name}_lid', skin, 0.72, bump=0.0, spec=0.2)
+    ez = hz + EY * hc; eyes = []
     for sx in (-1, 1):
-        ex = sx * er * 0.98
-        # point on ellipsoid surface
-        t = 1 - (ex / ha) ** 2 - ((ez - hz) / hc) ** 2; ey = -hb * math.sqrt(max(t, 0.05)) + 0.012 * hs
+        ex = sx * EX * ha * 1.06
+        t = 1 - (ex / (ha * 1.06)) ** 2 - ((ez - hz) / hc) ** 2; ey = -hb * 0.86 * math.sqrt(max(t, 0.05)) + 0.004 * hs
         piv = empty(f'{name}_eyepiv{sx}', (ex, ey, ez), neck)
-        # face normal orientation (approx): yaw towards outside
-        piv.rotation_euler = (math.radians(-6), 0, sx * math.atan2(ex / ha ** 2, hb / hb ** 2) * 0.55)
-        sphere(f'{name}_rimd{sx}', 1.0, (0, 0.006 * hs, 0), (er * 1.07, er * 0.25, er * 1.07), m_rim, piv, seg=40, rings=16)
-        e = sphere(f'{name}_eyew{sx}', 1.0, (0, 0, 0), (er, er * 0.32, er), m_eye, piv, seg=40, rings=20)
+        piv.rotation_euler = (math.radians(-4), 0, sx * math.radians(14))
+        sphere(f'{name}_eyew{sx}', 1.0, (0, 0, 0), (er * 1.12, er * 0.42, er), m_eye, piv, seg=40, rings=20)
+        lid_z = {'wide': 0.95, 'normal': 0.42, 'heavy': 0.12}.get(lids, 0.42)
+        if lids != 'wide':
+            # skin lid = a slightly bigger copy of the eyeball, cut off below the lid line (hugs the eye, no goggles)
+            lid = sphere(f'{name}_lid{sx}', 1.0, (0, 0, 0), (er * 1.17, er * 0.5, er * 1.06), m_lid, piv, seg=40, rings=24)
+            _cut_below(lid, lid_z / 1.06)
+        # dark upper lash line on the lid edge (the refs' heavy black upper lid)
+        lz = er * lid_z
+        lw = math.sqrt(max(0.05, 1 - (lid_z) ** 2))
+        sphere(f'{name}_lash{sx}', 1.0, (0, -er * 0.12, lz), (er * 1.17 * lw + er * 0.08, er * 0.42 * lw + er * 0.08, er * 0.17), m_lash, piv, seg=32, rings=10)
         eyes.append(piv)
-    # hair
     hair_objs = make_hair(name, hair_style, m_hair, neck, ha, hb, hc, hz, hs)
     if hat:
         make_hat(name, hat, neck, ha, hb, hc, hz, hs)
     rig = dict(root=root, hip=hip, neck=neck, head=head, eyes=eyes, armL=arms['L'], armR=arms['R'],
                handL=arms['handL'], handR=arms['handR'], legL=legs['L'], legR=legs['R'], s=s, eye_mat=m_eye,
-               leg_h=leg_h, torso_h=torso_h)
+               leg_h=leg_h, torso_h=torso_h, head_z=leg_h + torso_h + hz)
     return rig
 
 
@@ -333,7 +410,7 @@ def make_hair(name, style, m, parent, ha, hb, hc, hz, hs):
         for v in bm.verts:
             x, y, z = v.co
             front = -y  # 0..1 towards the face
-            fringe = 0.46 + 0.05 * math.sin(x * 14) ** 2 if front > 0.25 else -0.3 - 0.42 * (1 - abs(x))   # back: down to the nape
+            fringe = (0.42 + (0.09 * abs(math.sin(x * 9.5)) if style == 'messy' else 0.03 * math.sin(x * 14) ** 2)) if front > 0.25 else -0.3 - 0.42 * (1 - abs(x))   # back: down to the nape
             if style == 'long' and front <= 0.25: fringe = -0.9
             side_cut = 0.1 if abs(x) > 0.75 and front > -0.2 else -2
             if z < fringe or (z < side_cut and front > 0.0):
@@ -344,19 +421,14 @@ def make_hair(name, style, m, parent, ha, hb, hc, hz, hs):
         subsurf(cap, 1)
         objs.append(cap)
         if style == 'messy':
-            rng = random.Random(len(name))
-            for i in range(9):
-                a = rng.uniform(-2.4, 2.4); el = rng.uniform(0.55, 0.95)
-                x = math.sin(a) * ha * 0.9 * math.cos(el - 0.6); y = -math.cos(a) * hb * 0.8 * math.cos(el - 0.6) + 0.02 * hs
-                z = hz + hc * math.sin(el) * 0.95
-                tuft = sphere(f'{name}_tuft{i}', 1.0, (x, y, z), (0.07 * hs, 0.06 * hs, 0.045 * hs), m, parent, seg=16, rings=10)
-                tuft.rotation_euler = (rng.uniform(-0.5, 0.5), rng.uniform(-0.6, 0.6), a)
-                objs.append(tuft)
+            k = ha / (0.27 * hs)
+            cw = sphere(f'{name}_cowlick', 1.0, (0.02 * hs, 0.03 * hs, hz + hc * 1.02), (0.05 * hs * k, 0.03 * hs * k, 0.035 * hs * k), m, parent, seg=16, rings=10)
+            cw.rotation_euler = (0.5, 0.3, 0.6); objs.append(cw)
         if style == 'pigtails':
             for sx in (-1, 1):
-                objs.append(sphere(f'{name}_pig{sx}', 1.0, (sx * ha * 1.05, 0.05 * hs, hz + 0.02 * hs), (0.06 * hs, 0.06 * hs, 0.09 * hs), m, parent, seg=16, rings=12))
+                k = ha / (0.27 * hs); objs.append(sphere(f'{name}_pig{sx}', 1.0, (sx * ha * 1.08, 0.05 * hs * k, hz + 0.02 * hs * k), (0.06 * hs * k, 0.06 * hs * k, 0.09 * hs * k), m, parent, seg=16, rings=12))
         if style == 'long':
-            objs.append(box(f'{name}_hairback', (ha * 2.0, 0.09 * hs, hc * 1.9), (0, hb * 0.55, hz - hc * 0.3), m, parent, bevel=0.04 * hs))
+            objs.append(box(f'{name}_hairback', (ha * 2.0, 0.09 * hs * ha / (0.27 * hs), hc * 1.9), (0, hb * 0.55, hz - hc * 0.3), m, parent, bevel=0.04 * hs * ha / (0.27 * hs)))
     elif style == 'bald':
         pass
     return objs
@@ -443,7 +515,7 @@ def midnight_man(name='MM', loc=(0, 0, 0), rot=0.0, height=2.25, eyes_glow=False
 
 # ============================================================================ props
 def candle(name, loc=(0, 0, 0), h=0.12, r=0.035, parent=None, light=True, power=6.0, flicker=(1, 240), lit=True,
-           color='#ffb35a', holder=True, bounce=0.0):
+           color='#ffcf9a', holder=True, bounce=0.0):
     root = empty(name, loc, parent)
     wax = mat('wax', '#efe6d2', 0.45, bump=0.1, sss=0.3, spec=0.3)
     cyl(f'{name}_wax', r, h, (0, 0, h / 2), wax, root, seg=32)
@@ -453,6 +525,7 @@ def candle(name, loc=(0, 0, 0), h=0.12, r=0.035, parent=None, light=True, power=
         brass = mat('brass', '#8a6a3a', 0.35, metal=0.8, bump=0.05)
         cyl(f'{name}_dish', r * 2.1, 0.012, (0, 0, 0.006), brass, root, seg=40)
     out = dict(root=root)
+    power *= CANDLE_K; bounce = max(bounce, 8.0) * THROW_K   # soft long-throw fill: the room glows amber around the flame
     if lit:
         fm = emit('flame', '#ff9a3a', 9.0)
         fl = sphere(f'{name}_flame', 1.0, (0, 0, h + 0.03), (0.008, 0.008, 0.022), fm, root, seg=16, rings=12)
@@ -464,8 +537,12 @@ def candle(name, loc=(0, 0, 0), h=0.12, r=0.035, parent=None, light=True, power=
             lo = bpy.data.objects.new(f'{name}_L', ld); lo.location = (0, 0, h + 0.05); lo.parent = root
             bpy.context.scene.collection.objects.link(lo); out['light'] = lo
             if bounce:
-                bd = bpy.data.lights.new(f'{name}_B', 'POINT'); bd.energy = bounce; bd.color = srgb('#ff9f55'); bd.shadow_soft_size = 0.25
-                bo = bpy.data.objects.new(f'{name}_B', bd); bo.location = (0, -0.05, h + 0.25); bo.parent = root
+                bd = bpy.data.lights.new(f'{name}_B', 'POINT'); bd.energy = bounce; bd.color = srgb('#ff9f55'); bd.shadow_soft_size = 0.35
+                linear_falloff(bd)
+                # sits below the flame (towards the floor) so it fills the room without burning the face above
+                bpy.context.view_layer.update()
+                wz = root.matrix_world.translation.z
+                bo = bpy.data.objects.new(f'{name}_B', bd); bo.location = (0, -0.05, h + 0.05 - min(0.4, max(0.0, wz - 0.15))); bo.parent = root
                 bpy.context.scene.collection.objects.link(bo); out['bounce'] = bo
             rng = random.Random(name)
             for f in range(flicker[0], flicker[1] + 1, 2):
@@ -496,22 +573,56 @@ def strip_keys(idb, after=None):
             if after is None or kp[i].co[0] > after: kp.remove(kp[i])
 
 
+# ---- global light palette ("targeted colour"): interiors are warm practicals with deep falloff; cool light
+# is only an accent (window glints, rims). Applied to every light helper so episodes inherit the look.
+COOL_K = 0.45       # power factor for cool (blue) lights
+COOL_TINT = '#4c7f86'   # cool lights are pulled toward this muted teal
+COOL_MIX = 0.45
+WARM_K = 1.2        # power factor for warm practicals (candles, lamps, bulbs)
+CANDLE_K = 0.8      # candle flame (key) light factor
+THROW_K = 9.0      # candle throw light factor (linear falloff light: fills the room around the flame)
+
+
+def linear_falloff(ld):
+    """Light decays ~1/d instead of 1/d^2: a practical that fills the room around it without burning
+    whatever is right next to it (the refs' long candle throw)."""
+    import warnings
+    with warnings.catch_warnings():
+        warnings.simplefilter('ignore'); ld.use_nodes = True
+    nt = ld.node_tree; em = [n for n in nt.nodes if n.bl_idname == 'ShaderNodeEmission'][0]
+    lf = nt.nodes.new('ShaderNodeLightFalloff'); lf.inputs['Strength'].default_value = 1.0
+    nt.links.new(lf.outputs['Linear'], em.inputs['Strength'])
+    return ld
+
+
+def _tone(color, power):
+    c = srgb(color)
+    if c[2] > c[0] * 1.6:
+        t = srgb(COOL_TINT); c = tuple(a * (1 - COOL_MIX) + b * COOL_MIX for a, b in zip(c, t)); power *= COOL_K
+    elif c[0] > c[2] * 1.2:
+        power *= WARM_K
+    return c, power
+
+
 def point_light(name, loc, power=50, color='#ffd6a0', size=0.05, parent=None):
-    ld = bpy.data.lights.new(name, 'POINT'); ld.energy = power; ld.color = srgb(color); ld.shadow_soft_size = size
+    col, power = _tone(color, power)
+    ld = bpy.data.lights.new(name, 'POINT'); ld.energy = power; ld.color = col; ld.shadow_soft_size = size
     o = bpy.data.objects.new(name, ld); o.location = loc; bpy.context.scene.collection.objects.link(o)
     if parent: o.parent = parent
     return o
 
 
 def spot(name, loc, target, power=200, color='#ffffff', angle=40, blend=0.5, size=0.05):
-    ld = bpy.data.lights.new(name, 'SPOT'); ld.energy = power; ld.color = srgb(color); ld.spot_size = math.radians(angle); ld.spot_blend = blend
+    col, power = _tone(color, power)
+    ld = bpy.data.lights.new(name, 'SPOT'); ld.energy = power; ld.color = col; ld.spot_size = math.radians(angle); ld.spot_blend = blend
     ld.shadow_soft_size = size
     o = bpy.data.objects.new(name, ld); o.location = loc; bpy.context.scene.collection.objects.link(o)
     aim(o, target); return o
 
 
 def area(name, loc, target, power=50, color='#a8c0ff', size=2.0):
-    ld = bpy.data.lights.new(name, 'AREA'); ld.energy = power; ld.color = srgb(color); ld.size = size
+    col, power = _tone(color, power)
+    ld = bpy.data.lights.new(name, 'AREA'); ld.energy = power; ld.color = col; ld.size = size
     o = bpy.data.objects.new(name, ld); o.location = loc; bpy.context.scene.collection.objects.link(o)
     aim(o, target); return o
 
@@ -522,6 +633,9 @@ def aim(o, target):
 
 
 # ============================================================================ camera
+DOF_K = 0.6   # global aperture factor: <1 = shallower depth of field (refs have strong background blur)
+
+
 def camera(loc, target, lens=35, dof=None, fstop=2.8):
     cd = bpy.data.cameras.new('Cam'); cd.lens = lens; cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 36
     cd.sensor_width = 36 * 9 / 16; cd.clip_start = 0.01; cd.clip_end = 200
@@ -529,7 +643,7 @@ def camera(loc, target, lens=35, dof=None, fstop=2.8):
     o.location = loc; aim(o, target); bpy.context.scene.camera = o
     if dof is not None:
         cd.dof.use_dof = True; cd.dof.focus_distance = dof if isinstance(dof, (int, float)) else (Vector(dof) - Vector(loc)).length
-        cd.dof.aperture_fstop = fstop
+        cd.dof.aperture_fstop = fstop * DOF_K
     return o
 
 
@@ -549,12 +663,14 @@ def cam_move(cam, f0, f1, loc0, loc1, target0, target1=None, ease=True):
 def render(out_pattern, f0, f1, step=1):
     sc = bpy.context.scene; sc.frame_start = f0; sc.frame_end = f1; sc.frame_step = step
     sc.render.filepath = out_pattern
+    _ink_update()
     sc.render.use_overwrite = False          # resumable: frames already on disk are skipped
     bpy.ops.render.render(animation=True)
 
 
 def still(path, frame=1):
     sc = bpy.context.scene; sc.frame_set(frame); sc.render.filepath = path
+    _ink_update()
     bpy.ops.render.render(write_still=True)
 
 

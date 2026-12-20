@@ -11,9 +11,11 @@ HALL_W = 2.3
 HALL_H = 2.6
 
 YOU = dict(skin='#e7b48e', hair='#6b4025', hair_style='messy', iris='#3f6f8f',
-           shirt=('#34506e', 'stripes', '#9aa7b8'), pants=('#34506e', 'stripes', '#9aa7b8'), freckles=0.6)
+           shirt=('#3a7c9c', 'pinstripe', '#6fa6bb'), pants=('#3a7c9c', 'pinstripe', '#6fa6bb'), freckles=0.6,
+           trim='#efe4c8')
 SISTER = dict(skin='#efc3a0', hair='#3a2418', hair_style='pigtails', iris='#5a7a3a',
-              shirt=('#c98aa0', 'dots', '#f4e4ea'), pants=('#c98aa0', 'dots', '#f4e4ea'), freckles=0.25, height=0.82)
+              shirt=('#b4505c', 'dots', '#f3dfd6'), pants=('#b4505c', 'dots', '#f3dfd6'), freckles=0.25, height=0.82,
+              trim='#f3e6d8')
 
 
 def you(expr='line', brows='worried', **kw):
@@ -23,7 +25,7 @@ def you(expr='line', brows='worried', **kw):
 
 # --------------------------------------------------------------------------- night grade helpers
 def night_world():
-    K.world_color((0.006, 0.008, 0.014), 1.0)
+    K.world_color((0.006, 0.006, 0.007), 1.0)
 
 
 def moon_fill(power=6, loc=(1.2, HALL_LEN - 0.5, 2.0), target=(0, 2, 0.8)):
@@ -33,9 +35,9 @@ def moon_fill(power=6, loc=(1.2, HALL_LEN - 0.5, 2.0), target=(0, 2, 0.8)):
 # --------------------------------------------------------------------------- hallway
 def hallway(door_open=0.0, outside='night', lamps_on=False, morning=False, clock_time=(11, 58), seed=1):
     w, L, H = HALL_W, HALL_LEN, HALL_H
-    wp = T.wallpaper('wp_hall', '#4d4234', '#5e5141', kind='damask')
+    wp = T.wallpaper('wp_hall', '#6f5a36', '#82693f', kind='damask')
     m_wall = K.mat('hall_wall', '#ffffff', 0.92, tex=wp, scale=0.55, bump=0.15, spec=0.1)
-    m_wain = K.mat('hall_wain', '#3a2a1d', 0.55, bump=0.1, spec=0.3)
+    m_wain = K.mat('hall_wain', '#ffffff', 0.55, tex=T.plaster('wain_hall', '#1f3a2f', seed=13), scale=0.6, bump=0.1, spec=0.3)
     m_trim = K.mat('hall_trim', '#2a1d14', 0.5, spec=0.3)
     fl = T.wood_floor('floor_hall', '#5c3f2a')
     m_floor = K.mat('hall_floor', '#ffffff', 0.45, tex=fl, scale=0.35, bump=0.12, spec=0.4)
@@ -89,7 +91,7 @@ def hallway(door_open=0.0, outside='night', lamps_on=False, morning=False, clock
     if not morning:
         # night base light: moonlight through the far window + dim blue skylight along the ceiling
         K.area('moonwin', (0, L - 0.2, 1.6), (0, L - 4, 0.3), power=55, color='#6f88cc', size=0.8)
-        a = K.area('skyamb', (0, L / 2, H - 0.1), (0, L / 2, 0), power=22, color='#4f6296', size=1.0)
+        a = K.area('skyamb', (0, L / 2, H - 0.1), (0, L / 2, 0), power=5, color='#9a6a3c', size=1.0)
         a.data.shape = 'RECTANGLE'; a.data.size = 1.2; a.data.size_y = L
     table = K.box('sidetable', (0.4, 0.3, 0.75), (-w / 2 + 0.22, 1.2, 0.375), m_wain, bevel=0.015)
     return dict(door=door, clock=clock)
@@ -202,7 +204,7 @@ def swing_pendulum(pend, f0, f1, amp=10):
 
 # --------------------------------------------------------------------------- bedroom
 def bedroom(with_sister=True, mm=False):
-    m_wall = K.mat('bed_wall', '#ffffff', 0.92, tex=T.wallpaper('wp_bed', '#3e4658', '#4a5368', kind='stripes'), scale=0.6, bump=0.1, spec=0.1)
+    m_wall = K.mat('bed_wall', '#ffffff', 0.92, tex=T.wallpaper('wp_bed', '#4b5a43', '#56664c', kind='stripes'), scale=0.6, bump=0.1, spec=0.1)
     fl = T.wood_floor('floor_bed', '#4e3624', seed=8)
     m_floor = K.mat('bed_floor', '#ffffff', 0.5, tex=fl, scale=0.35, bump=0.1)
     K.box('bfloor', (5, 5, 0.1), (0, 1.5, -0.05), m_floor)
@@ -216,18 +218,18 @@ def bedroom(with_sister=True, mm=False):
     K.box('bwin_curt_l', (0.3, 0.05, 1.5), (0.45, 3.08, 1.45), K.mat('curt', '#ffffff', 0.95, tex=T.fabric('curt', '#7a3446', None, seams=False), scale=2), bevel=0.03)
     K.box('bwin_curt_r', (0.3, 0.05, 1.5), (1.55, 3.08, 1.45), K.mat('curt', '#ffffff', 0.95), bevel=0.03)
     K.spot('moonbeam', (1.0, 3.0, 2.0), (-0.4, 1.6, 0.4), power=260, color='#6c86d0', angle=60, blend=0.7, size=0.4)
-    K.area('bedamb', (0, 1.0, 2.5), (0, 1.5, 0), power=18, color='#4f6296', size=3)
+    K.area('bedamb', (0, 1.0, 2.5), (0, 1.5, 0), power=14, color='#8a5a34', size=3)
     # bed
     mw = K.mat('bed_wood', '#6a4a30', 0.5, spec=0.3)
     K.box('bed_frame', (1.0, 2.0, 0.35), (-0.4, 2.1, 0.175), mw, bevel=0.03)
     K.box('bed_head', (1.06, 0.08, 0.9), (-0.4, 3.1, 0.45), mw, bevel=0.03)
     K.box('mattress', (0.95, 1.95, 0.18), (-0.4, 2.1, 0.44), K.mat('sheet', '#d9d6cc', 0.9), bevel=0.05)
     K.box('pillow', (0.6, 0.3, 0.14), (-0.4, 2.85, 0.6), K.mat('sheet', '#d9d6cc', 0.9), bevel=0.06)
-    blanket = K.mat('blanket', '#ffffff', 0.95, tex=T.fabric('blanket', '#b9768a', 'stars', '#f3d6de', seed=13), scale=1.3, bump=0.4)
+    blanket = K.mat('blanket', '#ffffff', 0.95, tex=T.fabric('blanket', '#a8843a', 'stars', '#f1e2bf', seed=13), scale=1.3, bump=0.4)
     K.box('blanket', (1.02, 1.45, 0.16), (-0.4, 1.75, 0.55), blanket, bevel=0.07)
     # nightlight + toys
     K.sphere('nightlight', 0.05, (0.7, 3.12, 0.35), (1, 0.5, 1), K.emit('nl', '#ffb36b', 25))
-    K.point_light('nlL', (0.7, 3.0, 0.35), 3, '#ffad5f', 0.05)
+    linear_nl = K.point_light('nlL', (0.7, 3.0, 0.35), 60, '#ffad5f', 0.05); K.linear_falloff(linear_nl.data)
     K.box('dresser', (0.7, 0.4, 0.8), (1.3, 2.7, 0.4), mw, bevel=0.02)
     K.sphere('teddy', 0.12, (1.2, 2.65, 0.92), (1, 0.9, 1.1), K.mat('teddy', '#8a5a36', 0.95, bump=0.8))
     rig = None
@@ -241,6 +243,7 @@ def bedroom(with_sister=True, mm=False):
 
 # --------------------------------------------------------------------------- exterior
 def exterior():
+    K.COOL_K, K.COOL_MIX = 1.0, 0.0      # outdoors stays moonlight-blue (refs: blue night exterior, amber interiors)
     K.world_color((0.008, 0.012, 0.03), 1.0)
     grass = K.mat('grass', '#1f2a1c', 0.95, bump=0.6)
     K.plane('ground', (60, 60), (0, 10, 0), m=grass)

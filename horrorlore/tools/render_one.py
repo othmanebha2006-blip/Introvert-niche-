@@ -16,7 +16,7 @@ if os.environ.get('FORCE') or quality != 'final':      # a redo must not reuse o
 spec = importlib.util.spec_from_file_location('shots', os.path.join(ep, 'shots.py'))
 shots = importlib.util.module_from_spec(spec); spec.loader.exec_module(shots)
 
-Q = {'preview': ((288, 512), 6, (900, 1600), 6), 'motion': ((180, 320), 3, (180, 320), 3),
+Q = {'preview': ((288, 512), 6, (900, 1600), 6), 'look': ((540, 960), 16, (540, 960), 16), 'motion': ((180, 320), 3, (180, 320), 3),
      'final': ((720, 1280), 10, (1080, 1920), 20)}[quality]
 K.reset(Q[0], samples=Q[1])
 opts = getattr(shots, sid)(n) or {}

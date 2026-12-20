@@ -119,18 +119,30 @@ VIG = VIG.clip(0.35, 1)[..., None]
 GRAIN = [rng.normal(0, 1, (H // 2, W // 2)).astype(np.float32) for _ in range(8)]
 
 
-def grade(a, fi, warm=1.0, vig=1.0, bloom=0.32, grain=0.016, lift=0.012):
+SAT = 1.18
+
+
+def grade(a, fi, warm=1.0, vig=1.0, bloom=0.4, grain=0.016, lift=0.006):
     small = Image.fromarray((a * 255).clip(0, 255).astype(np.uint8)).resize((W // 4, H // 4), Image.BILINEAR)
     s = np.asarray(small, np.float32) / 255.0
-    hi = np.clip(s - 0.55, 0, 1) / 0.45
+    hi = np.clip(s - 0.5, 0, 1) / 0.5
     b = Image.fromarray((hi * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(10)).resize((W, H), Image.BILINEAR)
     a = a + bloom * np.asarray(b, np.float32) / 255.0
-    # mild filmic curve + lift
+    # filmic shoulder
     a = a / (1 + 0.18 * a)
     a = np.clip(a * 1.12, 0, 1)
-    lum = a.mean(2, keepdims=True)
-    a = lum + (a - lum) * 0.9
-    a = a * (1 - lift) + lift * np.array([0.85, 0.9, 1.15], np.float32)
+    # contrast around a low pivot (the refs: deep blacks, bright practicals)
+    pv = 0.3
+    lo = pv * (np.clip(a, 1e-4, pv) / pv) ** 1.28
+    hi_ = 1 - (1 - pv) * ((1 - np.clip(a, pv, 1)) / (1 - pv)) ** 1.12
+    a = np.where(a < pv, lo, hi_)
+    # targeted colour: richer saturation, teal shadows / warm highlights split-tone
+    lum = (a * np.array([0.3, 0.59, 0.11], np.float32)).sum(2, keepdims=True)
+    a = lum + (a - lum) * SAT
+    ws = np.clip(1 - lum / 0.35, 0, 1) ** 2; wh = np.clip((lum - 0.35) / 0.65, 0, 1)
+    a = a + ws * np.array([-0.006, 0.004, 0.012], np.float32) + wh * np.array([0.03, 0.008, -0.03], np.float32)
+    a = np.clip(a, 0, 1)
+    a = a * (1 - lift) + lift * np.array([0.8, 0.95, 1.1], np.float32)
     if vig: a = a * (1 - (1 - VIG) * vig)
     g = GRAIN[fi % len(GRAIN)]
     g = np.repeat(np.repeat(g, 2, 0), 2, 1)[..., None]
