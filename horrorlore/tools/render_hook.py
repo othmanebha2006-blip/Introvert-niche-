@@ -19,6 +19,7 @@ def build(title=False):
     b = H.lab_room(); H.spin_beacon(b, 1, F_END + 5)
     row, ci = H.build_row(S.ROSTER, S.CHOSEN)
     if title:
+        K.INK = True
         row.location.x = -(ci * H.SP)
         # chosen monster presses both palms against the front glass, reaching for the viewer
         for o in bpy.data.objects:
@@ -28,6 +29,7 @@ def build(title=False):
         K.point_light('titlekey', (0, -0.8, 1.4), 25, '#ffffff', 0.3)
         K.camera((0, -1.55, 1.2), (0, 0, 1.2), lens=24)
     else:
+        K.INK = False   # fast motion-blurred pan: outlines add ~3x render time on the glass tubes and are not readable
         H.animate_row(row, ci, F_LAND, n_travel=10.5, f_end=F_END + 2)
         sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = 0.6
         K.camera((0, -2.75, 1.22), (0, 0, 1.3), lens=24)
