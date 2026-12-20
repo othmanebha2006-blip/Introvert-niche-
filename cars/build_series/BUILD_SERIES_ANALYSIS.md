@@ -104,3 +104,12 @@ Rules seen:
 
 **Candidate cars**
 - 4Runner 3rd gen, Land Cruiser 80, Tacoma 1st gen, Wrangler TJ, Nissan Xterra, Mitsubishi Pajero, Suzuki Jimny, Ford Bronco 2nd gen, Land Rover Defender 90, Toyota Hilux, Nissan Patrol Y61, Isuzu Trooper, Subaru Outback (rally), Chevy K5 Blazer.
+
+## 4. LOCKED HOOK TEMPLATE (user 2026-12-20)
+"If you gave me [PRICE] to build the [GOAL], I'm building this."
+- PRICE and GOAL change every episode and fit the car, e.g.:
+  - $12,000 / ultimate trail rig
+  - $8,000 / cheapest daily drift car
+  - $20,000 / ultimate overland camper
+  - $5,000 / most reliable winter beater
+- The ending repeats the price: "For [N] grand, I've built ..."
