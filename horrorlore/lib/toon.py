@@ -484,7 +484,7 @@ def midnight_man(name='MM', loc=(0, 0, 0), rot=0.0, height=2.25, eyes_glow=False
     root = empty(name, loc); root.rotation_euler = (0, 0, rot); s = height
     coat_tex = T.fabric('mm_coat', '#141316', None, seams=False, seed=21)
     m_coat = mat('mm_coat', '#ffffff', 0.85, tex=coat_tex, scale=1.2, bump=0.35)
-    m_skin = mat('mm_skin', '#c9c4bd', 0.45, bump=0.02, spec=0.35, sss=0.1)
+    m_skin = mat('mm_skin', '#8a9196', 0.45, bump=0.02, spec=0.35)
     # long coat: flared cone
     cyl(f'{name}_coat', 0.27, s * 0.62, (0, 0, s * 0.33), m_coat, root, seg=40, r2=0.2)
     box(f'{name}_shoulders', (0.5, 0.26, 0.16), (0, 0, s * 0.66), m_coat, root, bevel=0.07)
@@ -537,7 +537,7 @@ def candle(name, loc=(0, 0, 0), h=0.12, r=0.035, parent=None, light=True, power=
             lo = bpy.data.objects.new(f'{name}_L', ld); lo.location = (0, 0, h + 0.05); lo.parent = root
             bpy.context.scene.collection.objects.link(lo); out['light'] = lo
             if bounce:
-                bd = bpy.data.lights.new(f'{name}_B', 'POINT'); bd.energy = bounce; bd.color = srgb('#ff9f55'); bd.shadow_soft_size = 0.35
+                bd = bpy.data.lights.new(f'{name}_B', 'POINT'); bd.energy = bounce; bd.color = srgb('#ffbf85'); bd.shadow_soft_size = 0.35
                 linear_falloff(bd)
                 # sits below the flame (towards the floor) so it fills the room without burning the face above
                 bpy.context.view_layer.update()
@@ -595,8 +595,12 @@ def linear_falloff(ld):
     return ld
 
 
-def _tone(color, power):
+RAW_LIGHTS = ('mm',)   # light-name prefixes that keep their colour/power (the monster stays cold-lit on purpose)
+
+
+def _tone(color, power, name=''):
     c = srgb(color)
+    if name.startswith(RAW_LIGHTS): return c, power
     if c[2] > c[0] * 1.6:
         t = srgb(COOL_TINT); c = tuple(a * (1 - COOL_MIX) + b * COOL_MIX for a, b in zip(c, t)); power *= COOL_K
     elif c[0] > c[2] * 1.2:
@@ -605,7 +609,7 @@ def _tone(color, power):
 
 
 def point_light(name, loc, power=50, color='#ffd6a0', size=0.05, parent=None):
-    col, power = _tone(color, power)
+    col, power = _tone(color, power, name)
     ld = bpy.data.lights.new(name, 'POINT'); ld.energy = power; ld.color = col; ld.shadow_soft_size = size
     o = bpy.data.objects.new(name, ld); o.location = loc; bpy.context.scene.collection.objects.link(o)
     if parent: o.parent = parent
@@ -613,7 +617,7 @@ def point_light(name, loc, power=50, color='#ffd6a0', size=0.05, parent=None):
 
 
 def spot(name, loc, target, power=200, color='#ffffff', angle=40, blend=0.5, size=0.05):
-    col, power = _tone(color, power)
+    col, power = _tone(color, power, name)
     ld = bpy.data.lights.new(name, 'SPOT'); ld.energy = power; ld.color = col; ld.spot_size = math.radians(angle); ld.spot_blend = blend
     ld.shadow_soft_size = size
     o = bpy.data.objects.new(name, ld); o.location = loc; bpy.context.scene.collection.objects.link(o)
@@ -621,7 +625,7 @@ def spot(name, loc, target, power=200, color='#ffffff', angle=40, blend=0.5, siz
 
 
 def area(name, loc, target, power=50, color='#a8c0ff', size=2.0):
-    col, power = _tone(color, power)
+    col, power = _tone(color, power, name)
     ld = bpy.data.lights.new(name, 'AREA'); ld.energy = power; ld.color = col; ld.size = size
     o = bpy.data.objects.new(name, ld); o.location = loc; bpy.context.scene.collection.objects.link(o)
     aim(o, target); return o

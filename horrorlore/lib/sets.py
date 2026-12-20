@@ -236,7 +236,7 @@ def bedroom(with_sister=True, mm=False):
     if with_sister:
         rig = K.character('sister', mouth='line', brows='calm', **SISTER)
         rig['root'].location = (-0.4, 1.78, 0.53); rig['root'].rotation_euler = (math.radians(-90), 0, 0)
-        rig['root'].location.z = 0.6
+        rig['root'].location.z = 0.68
         K.eyes_closed(rig, True)
     return dict(sister=rig)
 

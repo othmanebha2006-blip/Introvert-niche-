@@ -135,18 +135,18 @@ def m_banshee(n, p):
 def m_llorona(n, p):
     r = _human(n, p, '#cfc7bf', '#0c0a0a', 'long', '#000000', ('#efece4', None, '#ffffff'), 'o', 'worried')
     K.cyl(n + '_gown', 0.32, 0.8, (0, 0, 0.55), K.mat('wedding', '#efece4', 0.9, bump=0.3), p, seg=32, r2=0.16)
-    K.sphere(n + '_veil', 1.0, (0, 0.02, 1.47), (0.31, 0.3, 0.34), K.mat('veil', '#ffffff', 0.8, alpha=0.35, bump=0), p)
+    K.sphere(n + '_veil', 1.0, (0, 0.02, r['head_z'] + 0.19), (0.185, 0.175, 0.225), K.mat('veil', '#ffffff', 0.8, alpha=0.35, bump=0), p)
 
 
 def m_kuchisake(n, p):
     r = _human(n, p, '#e6c7aa', '#0b0909', 'long', '#2a1010', ('#a58a6a', None, '#ffffff'), 'line', 'angry')
-    K.box(n + '_mask', (0.3, 0.05, 0.14), (0, -0.25, 1.25), K.mat('mask', '#f0f0ee', 0.8), p, bevel=0.03)
+    K.box(n + '_mask', (0.2, 0.04, 0.1), (0, -0.135, r['head_z'] + 0.17 - 0.09), K.mat('mask', '#f0f0ee', 0.8), p, bevel=0.03)
 
 
 def m_babayaga(n, p):
     r = _human(n, p, '#c9a98a', '#8a8a8a', 'messy', '#2c3a10', ('#5a3a24', 'plaid', '#2a1a10'), 'grin', 'angry', height=0.95)
-    K.sphere(n + '_scarf', 1.0, (0, 0.03, 1.33), (0.3, 0.28, 0.3), K.mat('scarf', '#6a1a1a', 0.95, bump=0.5), p)
-    K.sphere(n + '_nose', 1.0, (0, -0.27, 1.17), (0.04, 0.07, 0.05), K.mat(n + '_skinb', '#c9a98a', 0.8), p)
+    K.sphere(n + '_scarf', 1.0, (0, 0.02, r['head_z'] + 0.17 + 0.01), (0.185, 0.17, 0.2), K.mat('scarf', '#6a1a1a', 0.95, bump=0.5), p)
+    K.sphere(n + '_nose', 1.0, (0, -0.14, r['head_z'] + 0.17 - 0.05), (0.03, 0.05, 0.035), K.mat(n + '_skinb', '#c9a98a', 0.8), p)
     r['neck'].rotation_euler = (math.radians(15), 0, 0)
 
 

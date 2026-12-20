@@ -140,7 +140,7 @@ def grade(a, fi, warm=1.0, vig=1.0, bloom=0.4, grain=0.016, lift=0.006):
     lum = (a * np.array([0.3, 0.59, 0.11], np.float32)).sum(2, keepdims=True)
     a = lum + (a - lum) * SAT
     ws = np.clip(1 - lum / 0.35, 0, 1) ** 2; wh = np.clip((lum - 0.35) / 0.65, 0, 1)
-    a = a + ws * np.array([-0.006, 0.004, 0.012], np.float32) + wh * np.array([0.03, 0.008, -0.03], np.float32)
+    a = a + ws * np.array([-0.006, 0.004, 0.012], np.float32) + wh * np.array([0.015, 0.006, -0.012], np.float32)
     a = np.clip(a, 0, 1)
     a = a * (1 - lift) + lift * np.array([0.8, 0.95, 1.1], np.float32)
     if vig: a = a * (1 - (1 - VIG) * vig)

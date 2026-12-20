@@ -412,8 +412,10 @@ def hall_mm(n):
 def mm_full(n):
     _night_hall()
     K.midnight_man(loc=(0, 6.0, 0))
-    K.point_light('mmkey', (0.2, 4.4, 1.0), 3.5, '#ffb066', 0.1)
-    K.point_light('mmrim', (0.5, 6.8, 2.2), 8, '#6f86c4', 0.3)
+    K.linear_falloff(K.point_light('mmkey', (0.2, 4.2, 0.5), 16, '#ffb066', 0.3).data)   # your candle, off screen: amber throw
+    K.point_light('mmrim', (0.5, 6.8, 2.2), 30, '#6f86c4', 0.3)
+    K.spot('mmtop', (-0.6, 6.7, 2.7), (0, 6.0, 1.9), power=110, color='#9fb0e6', angle=35, blend=0.8)
+    K.area('mmside', (-0.9, 5.3, 1.9), (0, 6.0, 1.95), power=14, color='#a8b8e6', size=0.4)   # cold half-face
     K.camera((0.2, 3.4, 0.7), (0, 6.0, 1.45), lens=32, dof=2.7, fstop=2.8)
     return dict(mode='still', push=(1.0, 1.06), flicker=True)
 
@@ -424,7 +426,8 @@ def mm_face(n):
     head = bpy.data.objects['MM_head']
     bpy.data.objects['MM_neck'].rotation_euler.y = math.radians(-11)       # head tilt
     K.spot('mmtop', (-0.5, 6.6, 2.6), (0, 6.0, 1.95), power=45, color='#9fb0e6', angle=30, blend=0.8)   # cold edge
-    K.point_light('mmkey', (0.05, 5.45, 1.3), 3.2, '#ffb066', 0.1)       # candle from below: horror under-light
+    K.point_light('mmkey', (0.05, 5.45, 1.3), 2.0, '#ffb066', 0.1)       # candle from below: horror under-light
+    K.area('mmside', (-0.8, 5.5, 2.0), (0, 6.0, 1.97), power=7, color='#a8b8e6', size=0.4)   # cold half-face
     K.point_light('mmrim', (0.5, 6.8, 2.4), 8, '#6f86c4', 0.3)
     K.camera((0.06, 4.9, 1.88), (0, 6.0, 1.97), lens=50, dof=1.1, fstop=2.0)
     return dict(mode='still', push=(1.0, 1.1))
