@@ -54,7 +54,50 @@ STY = {
         phone="#111111", green="#2FD06B", red="#FF3B3B", accent="#FFFFFF", paper="#FFFFFF",
         shadow=False,
     ),
+    "D": dict(  # Chalkboard: chalk lines on a green board, chalk texture
+        lw=7, wob=2.2, boil=5, offset_fill=False,
+        bg=["#2F4A3A"] * 4,
+        ink="#F4F1E8", skin="#2F4A3A", hair="#E9C46A", dress="#E07A5F",
+        phone="#2F4A3A", green="#8FD694", red="#F08A7E", accent="#F4F1E8", paper="#2F4A3A",
+        shadow=False, eye_fill="#2F4A3A", pupil="#F4F1E8", screen="#3C5A48", avatar="#2F4A3A",
+        cert="#2F4A3A", cert_line="#E9C46A", seal="#E9C46A", cert_ink="#F4F1E8", wood="#2F4A3A", spark="#E9C46A",
+    ),
+    "E": dict(  # Blueprint manual: white technical lines on blueprint blue
+        lw=4.5, wob=0.0, boil=1, offset_fill=False,
+        bg=["#1D4F91"] * 4,
+        ink="#EAF4FF", skin="#1D4F91", hair="#1D4F91", dress="#2A63AD",
+        phone="#1D4F91", green="#2A63AD", red="#1D4F91", accent="#FFD166", paper="#1D4F91",
+        shadow=False, eye_fill="#1D4F91", pupil="#EAF4FF", screen="#2A63AD", avatar="#1D4F91",
+        cert="#1D4F91", cert_line="#EAF4FF", seal="#FFD166", cert_ink="#EAF4FF", wood="#1D4F91", spark="#FFD166",
+    ),
+    "F": dict(  # Dark mode minimal: white lines on near-black, one neon accent
+        lw=5, wob=0.0, boil=1, offset_fill=False,
+        bg=["#111114"] * 4,
+        ink="#F2F2F2", skin="#111114", hair="#F2F2F2", dress="#111114",
+        phone="#111114", green="#5BF0A5", red="#3A3A40", accent="#5BF0A5", paper="#111114",
+        shadow=False, eye_fill="#111114", pupil="#F2F2F2", screen="#1C1C22", avatar="#111114",
+        cert="#111114", cert_line="#5BF0A5", seal="#5BF0A5", cert_ink="#F2F2F2", wood="#111114", spark="#5BF0A5",
+    ),
+    "G": dict(  # Sticky notes on a cork board, marker drawings
+        lw=6.5, wob=1.6, boil=6, offset_fill=False,
+        bg=["#FFE873", "#9FE3F5", "#FFB3C7", "#B9F28C"],  # note colours
+        ink="#1A1A1A", skin="#FFFFFF", hair="#1A1A1A", dress="#1A1A1A",
+        phone="#1A1A1A", green="#2DB34A", red="#E23B3B", accent="#E23B3B", paper="#FFFFFF",
+        shadow=False, spark="#1A1A1A",
+    ),
+    "H": dict(  # Comic book panels: thick ink, halftone, narration boxes
+        lw=8.5, wob=0.0, boil=1, offset_fill=False,
+        bg=["#FFF1B8", "#CDEBFF", "#FFD3D3", "#E3D7FF"],
+        ink="#111111", skin="#FFE3CC", hair="#8B3A1E", dress="#E63946",
+        phone="#1D3557", green="#2BB673", red="#E63946", accent="#E63946", paper="#FFFFFF",
+        shadow=False, spark="#111111",
+    ),
 }[STYLE]
+for k, v in dict(eye_fill="#FFFFFF", pupil=None, screen="#F4F7FB", avatar="#E9DFF5", cert="#FFF3D6", cert_line="#C99A4E",
+                 seal="#E8B04B", cert_ink="#5A3E12", wood="#D9B48F",
+                 spark=STY["accent"] if STYLE != "C" else "#FFFFFF").items():
+    STY.setdefault(k, v)
+STY["pupil"] = STY["pupil"] or STY["ink"]
 
 
 # ---------------------------------------------------------------- pen with optional hand-drawn wobble
@@ -176,14 +219,14 @@ def person(p, x, y, s=1.0, face="neutral", pose="down", t=0.0, blink=False):
         if blink:
             p.line([(ex - 7, ey), (ex + 7, ey)], lw=4)
         elif face in ("shock", "panic"):
-            p.circle(ex, ey, 11, fill="#FFFFFF", lw=3.5)
-            c.new_path(); c.arc(ex, ey + 1, 5, 0, 6.3); c.set_source_rgba(*hexc(ink)); c.fill()
+            p.circle(ex, ey, 11, fill=STY["eye_fill"], lw=3.5)
+            c.new_path(); c.arc(ex, ey + 1, 5, 0, 6.3); c.set_source_rgba(*hexc(STY["pupil"])); c.fill()
         else:
             c.new_path(); c.arc(ex, ey, 5.5, 0, 6.3); c.set_source_rgba(*hexc(ink)); c.fill()
     if face == "happy":
         p.arc(0, hy + 24, 16, 20, 160, lw=4.5)
     elif face == "shock":
-        p.ellipse(0, hy + 36, 8, 11, fill="#FFFFFF", lw=4)
+        p.ellipse(0, hy + 36, 8, 11, fill=STY["eye_fill"], lw=4)
     elif face == "panic":
         p.line([(-14, hy + 36), (-7, hy + 31), (0, hy + 36), (7, hy + 31), (14, hy + 36)], lw=4)
         p.line([(-32, ey - 20), (-12, ey - 14)], lw=4); p.line([(32, ey - 20), (12, ey - 14)], lw=4)
@@ -201,7 +244,7 @@ def small_phone(p, x, y, t, ring=True, s=1.0):
     sh = 4 * math.sin(t * 2 * math.pi * 18) if ring else 0
     c.translate(x + sh, y); c.scale(s, s); c.rotate(math.radians(8 if ring else 0) * math.sin(t * 40))
     p.rrect(-26, -46, 52, 92, 11, fill=STY["phone"])
-    p.rrect(-18, -36, 36, 64, 5, fill="#CDE7F7", lw=3)
+    p.rrect(-18, -36, 36, 64, 5, fill=STY["screen"] if "screen" in STY and STYLE in "DEF" else "#CDE7F7", lw=3)
     c.restore()
     if ring:
         k = int(t * 4) % 2
@@ -212,7 +255,7 @@ def small_phone(p, x, y, t, ring=True, s=1.0):
 
 
 def side_table(p, x, y):
-    p.rrect(x - 95, y - 14, 190, 18, 6, fill="#D9B48F")
+    p.rrect(x - 95, y - 14, 190, 18, 6, fill=STY["wood"])
     p.line([(x - 78, y + 4), (x - 78, y + 120)]); p.line([(x + 78, y + 4), (x + 78, y + 120)])
 
 
@@ -220,20 +263,20 @@ def big_phone(p, x, y, t, lt):
     """Close-up incoming call screen with red/green buttons; green one pulses then gets pressed."""
     c = p.c
     p.rrect(x - 190, y - 340, 380, 680, 46, fill=STY["phone"])
-    p.rrect(x - 165, y - 300, 330, 590, 26, fill="#F4F7FB", lw=4)
+    p.rrect(x - 165, y - 300, 330, 590, 26, fill=STY["screen"], lw=4)
     # caller avatar
-    p.circle(x, y - 160, 58, fill="#E9DFF5", lw=4)
-    p.circle(x, y - 175, 20, fill="#FFFFFF", lw=4)
+    p.circle(x, y - 160, 58, fill=STY["avatar"], lw=4)
+    p.circle(x, y - 175, 20, fill=STY["avatar"], lw=4)
     p.arc(x, y - 125, 34, 200, 340, lw=4)
     # buttons
     p.circle(x - 85, y + 170, 48, fill=STY["red"])
-    p.line([(x - 108, y + 170), (x - 62, y + 170)], lw=9, color="#FFFFFF")
+    p.line([(x - 108, y + 170), (x - 62, y + 170)], lw=9, color="#FFFFFF" if STYLE not in "EF" else STY["ink"])
     pulse = 1 + 0.08 * math.sin(lt * 9)
     pressed = lt > 1.7
     r = 48 * (0.88 if pressed else pulse)
     p.circle(x + 85, y + 170, r, fill=STY["green"])
     # handset glyph
-    p.arc(x + 85, y + 178, 20, 200, 340, lw=9, color="#FFFFFF")
+    p.arc(x + 85, y + 178, 20, 200, 340, lw=9, color="#FFFFFF" if STYLE not in "EF" else STY["ink"])
     if pressed:
         rr = 48 + (lt - 1.7) * 160
         if rr < 140:
@@ -242,15 +285,35 @@ def big_phone(p, x, y, t, lt):
         # bobbing hand-drawn arrow pointing at green
         b = 12 * math.sin(lt * 7)
         ax, ay = x + 245, y + 300 + b
-        p.line([(ax, ay), (x + 150, y + 225 + b)], lw=8, color=STY["accent"] if STYLE != "C" else "#FFFFFF")
-        p.line([(x + 150, y + 225 + b), (x + 190, y + 228 + b)], lw=8, color=STY["accent"] if STYLE != "C" else "#FFFFFF")
-        p.line([(x + 150, y + 225 + b), (x + 160, y + 262 + b)], lw=8, color=STY["accent"] if STYLE != "C" else "#FFFFFF")
+        p.line([(ax, ay), (x + 150, y + 225 + b)], lw=8, color=STY["spark"])
+        p.line([(x + 150, y + 225 + b), (x + 190, y + 228 + b)], lw=8, color=STY["spark"])
+        p.line([(x + 150, y + 225 + b), (x + 160, y + 262 + b)], lw=8, color=STY["spark"])
 
 
 def certificate(p, x, y):
-    p.rrect(x - 130, y - 80, 260, 160, 10, fill="#FFF3D6")
-    p.rrect(x - 116, y - 66, 232, 132, 6, stroke="#C99A4E", lw=3)
-    p.circle(x + 82, y + 42, 16, fill="#E8B04B", lw=3)
+    p.rrect(x - 130, y - 80, 260, 160, 10, fill=STY["cert"])
+    p.rrect(x - 116, y - 66, 232, 132, 6, stroke=STY["cert_line"], lw=3)
+    p.circle(x + 82, y + 42, 16, fill=STY["seal"], lw=3)
+    fn = {"B": "PatrickHand.ttf", "D": "CabinSketch.ttf", "E": "CourierPrime-Bold.ttf", "F": "Inter-ExtraBold.ttf",
+          "G": "PermanentMarker.ttf", "H": "Bangers.ttf"}.get(STYLE, "Gelasio-Bold.ttf")
+    label = pil_text_surface(["Phone", "Calls"], font(fn, 36 if STYLE != "H" else 40), STY["cert_ink"])
+    p.c.set_source_surface(label, x - label.get_width() / 2, y - label.get_height() / 2 - 4); p.c.paint()
+
+
+_LABELS = {}
+
+
+def pil_text_surface(lines, f, color):
+    key = (tuple(lines), f.path, f.size, color)
+    if key not in _LABELS:
+        im = Image.new("RGBA", (400, int(f.size * 1.15 * len(lines)) + 16), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        for i, ln in enumerate(lines):
+            tw = d.textlength(ln, font=f); d.text(((400 - tw) / 2, 4 + i * f.size * 1.05), ln, font=f, fill=color)
+        a = np.array(im).astype(np.float32); al = a[:, :, 3:4] / 255
+        bgra = np.concatenate([a[:, :, [2, 1, 0]] * al, a[:, :, 3:4]], 2).astype(np.uint8)  # premultiplied
+        data = bytearray(bgra.tobytes())
+        _LABELS[key] = (cairo.ImageSurface.create_for_data(data, cairo.FORMAT_ARGB32, im.width, im.height, im.width * 4), data)
+    return _LABELS[key][0]
 
 
 def sparkles(p, cx, cy, t):
@@ -260,7 +323,7 @@ def sparkles(p, cx, cy, t):
         a = math.atan2(dy, dx)
         x0, y0 = cx + dx, cy + dy
         p.line([(x0, y0), (x0 + 26 * math.cos(a), y0 + 26 * math.sin(a))], lw=5,
-               color=STY["accent"] if STYLE != "C" else "#FFFFFF")
+               color=STY["spark"])
 
 
 # ---------------------------------------------------------------- scenes
@@ -335,6 +398,26 @@ def current_line(t):
     return li
 
 
+# ---------------------------------------------------------------- chalk texture
+_CH = {}
+
+
+def chalkify(img):
+    a = np.asarray(img).astype(np.float32)
+    bg = np.array(hexc(STY["bg"][0])[:3]) * 255
+    if "n" not in _CH:
+        rng = np.random.default_rng(11)
+        n = rng.random((H // 2, W // 2)).astype(np.float32)
+        _CH["n"] = np.kron(n, np.ones((2, 2), np.float32))[:, :, None]
+    ink = np.clip(np.abs(a - bg).sum(2, keepdims=True) / 120, 0, 1)
+    k = ink * np.clip(_CH["n"] * 0.75, 0, 0.6)
+    return Image.fromarray((a * (1 - k) + bg * k).astype(np.uint8))
+
+
+def caption_lines(d, text, f, maxw):
+    return wrap(d, text, f, maxw)
+
+
 # ---------------------------------------------------------------- frame
 def render(fi):
     t = fi / FPS
@@ -355,28 +438,76 @@ def render(fi):
             c.move_to(0, yy); c.line_to(W, yy); c.set_source_rgba(*hexc("#9CC3E6", 0.35)); c.stroke()
         c.move_to(110, 0); c.line_to(110, H); c.set_source_rgba(*hexc("#E57373", 0.45)); c.stroke()
 
+    if STYLE == "D":  # chalk dust smudges on the board
+        rng = np.random.default_rng(3)
+        for _ in range(14):
+            x, y, r = rng.uniform(0, W), rng.uniform(0, H), rng.uniform(80, 260)
+            g = cairo.RadialGradient(x, y, 0, x, y, r); g.add_color_stop_rgba(0, 1, 1, 1, 0.05); g.add_color_stop_rgba(1, 1, 1, 1, 0)
+            c.set_source(g); c.arc(x, y, r, 0, 6.3); c.fill()
+        c.set_source_rgba(*hexc("#6B4A2B")); c.rectangle(0, 0, W, 26); c.fill(); c.rectangle(0, H - 26, W, 26); c.fill()
+    if STYLE == "E":  # blueprint grid + frame
+        for step, a in ((40, 0.10), (200, 0.22)):
+            c.set_line_width(1.5 if step == 40 else 2.5)
+            for v in range(0, max(W, H), step):
+                c.move_to(v, 0); c.line_to(v, H); c.move_to(0, v); c.line_to(W, v)
+            c.set_source_rgba(1, 1, 1, a); c.stroke()
+        c.set_line_width(4); c.rectangle(50, 150, W - 100, 1330); c.set_source_rgba(*hexc("#EAF4FF", 0.8)); c.stroke()
+    if STYLE == "G":  # cork board
+        c.set_source_rgba(*hexc("#C69C6D")); c.paint()
+        rng = np.random.default_rng(5)
+        for _ in range(2600):
+            x, y = rng.uniform(0, W), rng.uniform(0, H)
+            c.rectangle(x, y, 3, 3); c.set_source_rgba(0.35, 0.22, 0.1, rng.uniform(0.1, 0.35)); c.fill()
+    if STYLE == "H":  # page with halftone + framed panel
+        c.set_source_rgba(1, 1, 1, 1); c.paint()
+
     c.save()
+    if STYLE == "F":  # slow cinematic push-in per scene
+        s = 1 + 0.035 * lt
+        c.translate(540, CY - 300); c.scale(s, s); c.translate(-540, -(CY - 300))
+    if STYLE == "G":  # sticky note slaps on, slightly rotated
+        k = min(1, lt / 0.22); s = 1.25 - 0.25 * (1 - (1 - k) ** 3)
+        rot = [-2.5, 2.0, -1.5, 2.5][sc]
+        c.translate(540, 800); c.rotate(math.radians(rot)); c.scale(s, s)
+        c.set_source_rgba(0, 0, 0, 0.28); c.rectangle(-400 + 14, -400 + 18, 800, 800); c.fill()
+        c.set_source_rgba(*hexc(STY["bg"][sc])); c.rectangle(-400, -400, 800, 800); c.fill()
+        c.set_source_rgba(0, 0, 0, 0.06); c.rectangle(-400, -400, 800, 70); c.fill()
+        c.set_source_rgba(*hexc("#D33A3A")); c.arc(0, -365, 20, 0, 6.3); c.fill()  # push pin
+        c.set_source_rgba(1, 1, 1, 0.5); c.arc(-6, -371, 6, 0, 6.3); c.fill()
+        c.scale(0.78, 0.78); c.translate(-540, -(CY - 330))
+    if STYLE == "H":
+        px0, py0, px1, py1 = 70, 380, 1010, 1160
+        c.set_source_rgba(*hexc(STY["bg"][sc])); c.rectangle(px0, py0, px1 - px0, py1 - py0); c.fill()
+        c.save(); c.rectangle(px0, py0, px1 - px0, py1 - py0); c.clip()
+        for yy in range(py0, py1, 22):  # halftone dots
+            for xx in range(px0 + (11 if (yy // 22) % 2 else 0), px1, 22):
+                rr = 2 + 5 * max(0, (yy - py0) / (py1 - py0) - 0.2)
+                c.arc(xx, yy, rr, 0, 6.3); c.new_sub_path()
+        c.set_source_rgba(0, 0, 0, 0.07); c.fill()
+        if sc in (0, 1):  # speed lines burst
+            for i in range(28):
+                a = i * 6.283 / 28
+                c.move_to(540 + 330 * math.cos(a), 700 + 330 * math.sin(a)); c.line_to(540 + 800 * math.cos(a), 700 + 800 * math.sin(a))
+            c.set_line_width(3); c.set_source_rgba(0, 0, 0, 0.12); c.stroke()
+        shake = 5 * math.sin(lt * 70) * max(0, 1 - lt / 0.25)
+        c.translate(shake, 0)
+        c.translate(540, 770); c.scale(0.92, 0.92); c.translate(-540, -(CY - 300))
     if STYLE == "C":
         s = ease_back(lt / 0.32) * (1 + 0.012 * lt)
         c.translate(540, CY - 250); c.scale(s, s); c.translate(-540, -(CY - 250))
         # big soft circle behind the action
         c.new_path(); c.arc(540, CY - 300, 400, 0, 6.3); c.set_source_rgba(1, 1, 1, 0.16); c.fill()
     draw_scene(p, sc, t, lt)
+    if STYLE == "H":
+        c.restore()
     c.restore()
+    if STYLE == "H":
+        c.set_line_width(12); c.set_source_rgba(0, 0, 0, 1); c.rectangle(70, 380, 940, 780); c.stroke()
 
     buf = surf.get_data()
     arr = np.ndarray((H, W, 4), np.uint8, buf)
     img = Image.fromarray(arr[:, :, [2, 1, 0]].copy())
     d = ImageDraw.Draw(img)
-
-    # certificate label (text)
-    if sc == 3:
-        cy = CY - 220 * 1.1
-        if STYLE == "C":
-            s = ease_back(lt / 0.32) * (1 + 0.012 * lt)
-            cy = (CY - 250) + (cy - (CY - 250)) * s
-        f = font("PatrickHand.ttf" if STYLE == "B" else "Gelasio-Bold.ttf", 34)
-        text_center(d, cy - 40, ["Phone", "Calls"], f, "#5A3E12", 1.05)
 
     if STYLE == "A":
         if sc == 0:
@@ -452,6 +583,92 @@ def render(fi):
             nw, nh = int(W * s), int(260 * s)
             layer = layer.resize((nw, nh), Image.BICUBIC)
             img.paste(layer, ((W - nw) // 2, 1210 - nh // 2 + 130), layer)
+    elif STYLE == "D":
+        if sc == 0:
+            text_center(d, 270, [BRAND], font("Kalam.ttf", 34), "#E9C46A")
+            text_center(d, 320, ["How to Answer", "a Phone Call"], font("CabinSketch.ttf", 92), "#F4F1E8", 1.05)
+        if li > 0:
+            f = font("Kalam.ttf", 58)
+            text_center(d, 1150, wrap(d, LINES[li], f, 840), f, "#F4F1E8", 1.2)
+        img = chalkify(img)
+    elif STYLE == "E":
+        fm = font("CourierPrime-Bold.ttf", 30)
+        d.text((70, 100), BRAND + "  /  SECTION 01", font=fm, fill="#EAF4FF")
+        d.text((W - 70 - d.textlength(f"FIG. {sc + 1}", font=fm), 100), f"FIG. {sc + 1}", font=fm, fill="#FFD166")
+        if sc == 0:
+            f = font("CourierPrime-Bold.ttf", 66)
+            d.rectangle([110, 240, 970, 470], outline="#EAF4FF", width=4)
+            d.line([110, 300, 970, 300], fill="#EAF4FF", width=3)
+            d.text((130, 252), "PROCEDURE 01", font=font("CourierPrime-Bold.ttf", 34), fill="#FFD166")
+            text_center(d, 318, ["HOW TO ANSWER", "A PHONE CALL"], f, "#EAF4FF", 1.05)
+        if li > 0:
+            f = font("CourierPrime-Bold.ttf", 50)
+            lines = wrap(d, LINES[li], f, 860)
+            n = int((t - segs[li]["start"] + 0.05) * 45)  # typewriter reveal
+            shown = []
+            for ln in lines:
+                shown.append(ln[:max(0, n)]); n -= len(ln)
+            text_center(d, 1170, shown, f, "#EAF4FF", 1.25)
+    elif STYLE == "F":
+        if sc == 0:
+            text_center(d, 300, [" ".join(BRAND)], font("Inter-Bold.ttf", 24), "#5BF0A5")
+            text_center(d, 350, ["How to Answer", "a Phone Call"], font("Inter-ExtraBold.ttf", 80), "#F2F2F2", 1.1)
+        if li > 0:
+            KEY = {1: {"stare"}, 2: {"green", "button?"}, 3: {"Congratulations."}, 4: {"phone", "calls."}}[li]
+            f = font("Inter-ExtraBold.ttf", 52)
+            lines = wrap(d, LINES[li], f, 820)
+            a = min(1, (t - segs[li]["start"] + 0.05) / 0.25)
+            for i, ln in enumerate(lines):
+                ws = ln.split(" "); sp = d.textlength(" ", font=f)
+                x = (W - d.textlength(ln, font=f)) / 2; y = 1160 + i * 66 + (1 - a) * 20
+                for w in ws:
+                    col = (91, 240, 165) if w in KEY else (242, 242, 242)
+                    col = tuple(int(17 + (cc - 17) * a) for cc in col)
+                    d.text((x, y), w, font=f, fill=col); x += d.textlength(w, font=f) + sp
+    elif STYLE == "G":
+        if sc == 0:
+            lab = Image.new("RGBA", (860, 200), (0, 0, 0, 0)); ld = ImageDraw.Draw(lab)
+            ld.rectangle([10, 10, 850, 190], fill="#FFFFFF")
+            f = font("PermanentMarker.ttf", 70)
+            tw = ld.textlength("How to Answer a Call", font=f)
+            ld.text(((860 - tw) / 2, 50), "How to Answer a Call", font=f, fill="#1A1A1A")
+            ld.rectangle([330, 0, 530, 34], fill=(240, 230, 200, 200))  # tape
+            lab = lab.rotate(1.5, expand=True, resample=Image.BICUBIC)
+            img.paste(lab, (540 - lab.width // 2, 140), lab); d = ImageDraw.Draw(img)
+        if li > 0:
+            f = font("PermanentMarker.ttf", 54)
+            lines = wrap(d, LINES[li], f, 820)
+            hh = 40 + len(lines) * 72
+            lab = Image.new("RGBA", (W, hh + 20), (0, 0, 0, 0)); ld = ImageDraw.Draw(lab)
+            ld.rectangle([60, 10, W - 60, hh + 10], fill="#FFFFFF")
+            for i, ln in enumerate(lines):
+                tw = ld.textlength(ln, font=f); ld.text(((W - tw) / 2, 22 + i * 72), ln, font=f, fill="#1A1A1A")
+            lab = lab.rotate(-1, resample=Image.BICUBIC)
+            img.paste(lab, (0, 1300), lab); d = ImageDraw.Draw(img)
+    elif STYLE == "H":
+        if sc == 0:
+            f = font("Bangers.ttf", 112)
+            for dx, col in ((8, "#111111"), (0, "#FFD60A")):
+                text_center(d, 110 + dx, ["HOW TO ANSWER A"], f, col, stroke=6, sfill="#111111")
+            f2 = font("Bangers.ttf", 128)
+            for dx, col in ((8, "#111111"), (0, "#E63946")):
+                text_center(d, 212 + dx, ["PHONE CALL!"], f2, col, stroke=6, sfill="#111111")
+        if sc in (0, 1):  # sound effect
+            fx = font("Bangers.ttf", 90)
+            k = int(t * 4) % 2
+            txt = "RING! RING!" if sc == 0 else "BZZZ!"
+            pos = (650, 450) if sc == 0 else (600, 430)
+            lab = Image.new("RGBA", (420, 140), (0, 0, 0, 0)); ld = ImageDraw.Draw(lab)
+            ld.text((10, 10), txt, font=fx, fill="#FFD60A", stroke_width=6, stroke_fill="#111111")
+            lab = lab.rotate(8 if k else 4, expand=True, resample=Image.BICUBIC)
+            img.paste(lab, (pos[0] - 120, pos[1] - 60), lab); d = ImageDraw.Draw(img)
+        if li > 0:
+            f = font("ComicNeue.ttf", 48)
+            lines = wrap(d, LINES[li].upper(), f, 820)
+            hh = 30 + len(lines) * 60
+            d.rectangle([100 + 8, 1130 + 8, 980 + 8, 1130 + hh + 8], fill="#111111")
+            d.rectangle([100, 1130, 980, 1130 + hh], fill="#FFE45C", outline="#111111", width=6)
+            text_center(d, 1146, lines, f, "#111111", 1.25)
     return img
 
 
