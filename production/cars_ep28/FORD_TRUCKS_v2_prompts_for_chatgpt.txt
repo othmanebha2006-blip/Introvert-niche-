@@ -5,7 +5,7 @@ You will generate 15 truck images for a video, ONE image per reply, in the exact
 2. Each time I write "next", generate the next image in the list. Never skip or repeat a number.
 3. Use the prompt of that image EXACTLY as written. Do not change the model, the colour, the view or the style.
 4. All side-view images must look like ONE matching set: same drawing style, same lighting, same camera height.
-5. The front of every side-view truck must face RIGHT (headlights on the right side of the image). If it faces left, it is wrong.
+6. NO badges, NO lettering, NO numbers on the side-view trucks. No text anywhere in the image (only the last image, the rear view, has its badges).
 6. NO badges, NO lettering, NO numbers on any truck. No text anywhere in the image.
 7. Background must be transparent (if transparency is not possible: plain pure white). No ground, no shadow, no scenery, NO checkerboard pattern.
 8. Under each image, write only: "IMAGE X of 15 - FILENAME.png" so I can save it with the right name.
