@@ -147,7 +147,7 @@ def order_face(n):
 def sky_lie(n):
     _city(seed=8, cars=False)
     y = _you('you_student', (0, 2, 0), R(-10), mouth='o', brows='worried')
-    K.head_turn(y, yaw=8, pitch=-28); K.look(y, 0.0, 0.3)
+    K.head_turn(y, yaw=8, pitch=-12); K.look(y, 0.0, 0.35)
     X.crowd(10, (-4, 4, 4, 12), seed=9)
     hx, hy, hz = _head(y)
     _fill((0.8, 0.8, 1.4), (hx, hy, hz), 30, '#ffd8b0', 1.2)
@@ -378,7 +378,7 @@ def you_paddy(n):
         K.cyl(f'seed{i}', 0.008, 0.28, (0.01 * i, -0.03, -0.05), K.mat('rice', '#6a9a34', 0.7), y['handR'], rot=(R(20 + i * 5), 0, 0), seg=4)
     sweat = K.mat('sweat', '#ffffff', 0.02, spec=1.0, alpha=0.5, bump=0)
     hx, hy, hz = _head(y)
-    for k, (dx, dz) in enumerate(((-0.11, 0.08), (0.12, 0.03), (0.06, 0.12))):
+    for k, (dx, dz) in enumerate(((-0.12, -0.02), (0.125, -0.05))):
         K.sphere(f'sw{k}', 1.0, (hx + dx, hy - 0.14, hz + dz), (0.008, 0.006, 0.012), sweat)
     rng = random.Random(4)
     for i in range(8):
@@ -479,14 +479,14 @@ def face_who(n):
     y = _you('you_black', (0, 1.5, 0), R(-8), mouth='o', brows='worried')
     K.head_turn(y, yaw=10, pitch=-12); K.look(y, 0.1, 0.25)
     _fill((1.0, 0.6, 1.4), _head(y), 30, '#ffd8b0', 1.2)
-    _face_cam(y, d=0.7, lens=45, dx=-0.18, dz=-0.1, tz=0.0)
+    _face_cam(y, d=0.88, lens=45, dx=-0.18, dz=-0.1, tz=-0.04)
     return dict(mode='still', push=(1.0, 1.08), blink=[12])
 
 
 def loudspeaker(n):
     X.day_world(sky='#a9b8bc', horizon='#d8cdb4', sun=2.0)
     X.ground('earth', '#8f6d45')
-    X.loudspeaker_pole('lp', (0, 5, 0), h=7)
+    X.loudspeaker_pole('lp', (0, 5, 0), h=7, s=1.6)
     X.akr_flag('flag', (1.2, 6, 0), 0.4, 1.6)
     for i in range(6): X.palm(f'lpp{i}', ((-1) ** i * (4 + i * 2), 14 + i * 3, 0), h=10, seed=i)
     K.camera((1.2, 2.6, 2.2), (0, 5, 6.5), lens=40, dof=4.8, fstop=3.2)
@@ -526,7 +526,7 @@ def radio(n):
         p = X.person(f'lis{i}', 'villager', (-1.0 + i * 0.7, 3.2 + (i % 2) * 0.4, 0), R(180 + (i - 1.5) * 12), seed=i + 3, brows='worried')
     K.area('winlightr', (2.3, 3, 1.4), (0, 2, 0.8), 260, '#ffe2b8', 1.2)
     K.area('radfill', (-1.2, 1.0, 1.6), (0, 2.5, 0.9), 90, '#ffd2a0', 1.5)
-    K.camera((0.05, 1.2, 0.95), (0, 2.1, 0.86), lens=40, dof=0.95, fstop=2.0)
+    K.camera((0.25, 0.7, 1.15), (0, 2.3, 0.95), lens=32, dof=1.35, fstop=2.2)
     return dict(mode='still', push=(1.0, 1.08))
 
 
@@ -801,7 +801,7 @@ def sandals(n):
 
 
 def jungle(n):
-    X.day_world(sky='#7a8a84', horizon='#a8a894', strength=1.0, sun=2.4, sun_col='#ffd0a0', sun_rot=(60, 0, 150))
+    X.day_world(sky='#8a9a90', horizon='#c0bca0', strength=1.3, sun=3.4, sun_col='#ffd0a0', sun_rot=(55, 0, 150))
     X.ground('earth', '#4a3a26')
     rng = random.Random(10)
     for i in range(40):

@@ -17,8 +17,8 @@ END_FLASH = 70.167          # the track's ending hit (frame 2105)
 TITLE = ('POL', 'POT')
 TAGLINE = 'YEAR ZERO'
 # (NAME, kind, escaped) — kind = dictator look in lib/hook.py DICTATORS
-ROSTER = [('MUSSOLINI', 'mussolini', False), ('IDI AMIN', 'amin', True), ('STALIN', 'stalin', False),
-          ('POL POT', 'polpot', False), ('MAO', 'mao', False), ('FRANCO', 'franco', True), ('CEAUSESCU', 'ceausescu', False),
+ROSTER = [('MUSSOLINI', 'mussolini', False), ('POL POT', 'polpot', False), ('STALIN', 'stalin', False),
+          ('IDI AMIN', 'amin', True), ('MAO', 'mao', False), ('FRANCO', 'franco', True), ('CEAUSESCU', 'ceausescu', False),
           ('KIM JONG-IL', 'kim', False), ('PINOCHET', 'pinochet', True), ('HOXHA', 'hoxha', False), ('GADDAFI', 'gaddafi', False),
           ('MOBUTU', 'mobutu', False), ('DUVALIER', 'duvalier', True), ('BATISTA', 'batista', False)]
 CHOSEN = 'POL POT'

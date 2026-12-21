@@ -201,6 +201,8 @@ def person(name, kind='villager', loc=(0, 0, 0), rot=0.0, mouth='line', brows='c
         base.update(hair_style=rng.choice(['bowl', 'short', 'long', 'messy']))
         if rng.random() < 0.5: extras['krama'] = True
     base.update(kw)
+    kh = base.pop('height', None)
+    if kh is not None and height == 1.0: height = kh          # the kind's default height unless the caller set one
     rig = K.character(name, mouth=mouth, brows=brows, height=height, loc=loc, rot=rot, lids=lids, **base)
     if extras.get('krama'): krama(rig)
     if extras.get('rifle'):
@@ -544,11 +546,11 @@ def village(seed=3, houses=6, palms=10, paddies_on=True, people=0, loud=True, y_
     haze(y0=30, n=4, step=10, z0=3, alpha=0.09)
 
 
-def loudspeaker_pole(name, loc, h=6.0):
+def loudspeaker_pole(name, loc, h=6.0, s=1.0):
     r = K.empty(name, loc)
     K.cyl(name + '_p', 0.09, h, (0, 0, h / 2), K.mat('woodpole', '#4a3a2a', 0.9, bump=0.6), r, seg=10)
-    loudspeaker(name + '_s1', (0, -0.15, h - 0.25), aim=(0, -1, -0.25), parent=r)
-    loudspeaker(name + '_s2', (0.15, 0.1, h - 0.6), aim=(1, 0, -0.25), parent=r).rotation_euler = (0, 0, math.pi / 2)
+    loudspeaker(name + '_s1', (0, -0.15, h - 0.25), aim=(0, -1, -0.25), parent=r, s=s)
+    loudspeaker(name + '_s2', (0.15, 0.1, h - 0.6 * s), aim=(1, 0, -0.25), parent=r, s=s).rotation_euler = (0, 0, math.pi / 2)
     w = K.mat('wire', '#121212', 0.5, bump=0)
     K.cyl(name + '_w', 0.01, 12, (-6, 0, h - 0.3), w, r, rot=(0, math.pi / 2 - 0.08, 0), seg=6)
     return r
