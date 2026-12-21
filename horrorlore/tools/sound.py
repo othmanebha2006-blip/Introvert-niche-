@@ -267,6 +267,10 @@ def load_script(ep):
 def main(ep):
     name = os.path.basename(ep.rstrip('/')); wk = os.path.join(ROOT, 'work', name)
     tl = json.load(open(os.path.join(wk, 'timeline.json'))); total = tl['total']
+    if tl.get('voice') == 'track':          # finished soundtrack from tools/align.py: it already has music + SFX
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(wk, 'track.wav'), '-af', 'loudnorm=I=-15:TP=-1.0:LRA=11',
+                        '-ar', '44100', '-ac', '2', os.path.join(wk, 'mix.wav')], check=True)
+        print('mix = track.wav (loudness -15 LUFS)'); return
     N = int(total * SR) + SR
     mus = np.zeros((N, 2), np.float32); sfx = np.zeros((N, 2), np.float32)
     flash = tl['title_flash']; story = tl['story_start']; endf = tl.get('end_flash') or total

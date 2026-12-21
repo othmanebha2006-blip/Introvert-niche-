@@ -56,6 +56,20 @@ INK_PX = 3.2          # line width in px at 1920 px frame height (scaled for oth
 INK_COLOR = (0.018, 0.012, 0.01)
 
 
+def no_ink(*objs):
+    """Keep these objects out of the ink pass (mass detail: grass/rice, haze cards, water, debris)."""
+    c = bpy.data.collections.get('noink')
+    if c is None:
+        c = bpy.data.collections.new('noink'); bpy.context.scene.collection.children.link(c)
+    for o in objs:
+        if o is None: continue
+        for oc in list(o.users_collection):
+            if oc != c: oc.objects.unlink(o)
+        if o.name not in c.objects: c.objects.link(o)
+        for ch in o.children: no_ink(ch)
+    return objs[0] if objs else None
+
+
 def _ink_update():
     """Called right before rendering: set up/refresh Freestyle for the current resolution and camera focus."""
     sc = bpy.context.scene; vl = bpy.context.view_layer
@@ -67,7 +81,11 @@ def _ink_update():
     ls = fs.linesets[0] if len(fs.linesets) else fs.linesets.new('ink')
     ls.select_by_visibility = True; ls.select_by_edge_types = True
     ls.select_silhouette = True; ls.select_border = True; ls.select_crease = True; ls.select_external_contour = True
-    ls.select_by_collection = False
+    nc = bpy.data.collections.get('noink')
+    if nc is not None and len(nc.objects):
+        ls.select_by_collection = True; ls.collection = nc; ls.collection_negation = 'EXCLUSIVE'
+    else:
+        ls.select_by_collection = False
     st = ls.linestyle or bpy.data.linestyles.new('ink'); ls.linestyle = st
     st.color = INK_COLOR; st.alpha = 0.92; st.thickness = px; st.thickness_position = 'CENTER'
     st.caps = 'ROUND'; st.use_chaining = True
@@ -394,13 +412,14 @@ def character(name, skin='#e9b893', hair='#5b3a24', hair_style='messy', iris='#3
         make_hat(name, hat, neck, ha, hb, hc, hz, hs)
     rig = dict(root=root, hip=hip, neck=neck, head=head, eyes=eyes, armL=arms['L'], armR=arms['R'],
                handL=arms['handL'], handR=arms['handR'], legL=legs['L'], legR=legs['R'], s=s, eye_mat=m_eye,
-               leg_h=leg_h, torso_h=torso_h, head_z=leg_h + torso_h + hz)
+               leg_h=leg_h, torso_h=torso_h, head_z=leg_h + torso_h + hz, hs=hs, ha=ha, hb=hb, hc=hc, hz=hz, er=er,
+               skin_mat=m_skin, shirt_mat=m_sh)
     return rig
 
 
 def make_hair(name, style, m, parent, ha, hb, hc, hz, hs):
     objs = []
-    if style in ('messy', 'bowl', 'pigtails', 'long'):
+    if style in ('messy', 'bowl', 'pigtails', 'long', 'slick', 'short'):
         # hair shell: slightly larger than the head; front fringe cut above the eyes, back reaches the nape
         cap = sphere(f'{name}_haircap', 1.0, (0, 0.006 * hs, hz + 0.012 * hs), (ha * 1.07, hb * 1.09, hc * 1.05), m, parent, seg=64, rings=40)
         me = cap.data
@@ -411,6 +430,8 @@ def make_hair(name, style, m, parent, ha, hb, hc, hz, hs):
             x, y, z = v.co
             front = -y  # 0..1 towards the face
             fringe = (0.42 + (0.09 * abs(math.sin(x * 9.5)) if style == 'messy' else 0.03 * math.sin(x * 14) ** 2)) if front > 0.25 else -0.3 - 0.42 * (1 - abs(x))   # back: down to the nape
+            if style == 'slick' and front > 0.25: fringe = 0.66 - 0.25 * x * x          # high, swept-back hairline (older men)
+            if style == 'short' and front > 0.25: fringe = 0.55 + 0.02 * math.sin(x * 20)  # cropped soldier cut
             if style == 'long' and front <= 0.25: fringe = -0.9
             side_cut = 0.1 if abs(x) > 0.75 and front > -0.2 else -2
             if z < fringe or (z < side_cut and front > 0.0):
@@ -442,6 +463,21 @@ def make_hat(name, kind, parent, ha, hb, hc, hz, hs):
         cyl(f'{name}_brim', ha * 1.65, 0.018 * hs, (0, 0, top), m, parent, seg=48)
         cyl(f'{name}_crown', ha * 0.95, hc * 1.1, (0, 0, top + hc * 0.55), m, parent, seg=48, r2=ha * 1.0)
         cyl(f'{name}_band', ha * 0.965, hc * 0.16, (0, 0, top + hc * 0.1), band, parent, seg=48)
+    elif kind in ('mao', 'army', 'peaked'):
+        # soft cloth cap with a short visor (mao), or a military peaked cap with a hard crown (army/peaked)
+        col = {'mao': '#3c4632', 'army': '#4a5236', 'peaked': '#2f3a2a'}[kind]
+        m = mat(f'{name}_cap', col, 0.85, bump=0.4); vis = mat(f'{name}_visor', '#121410', 0.4, spec=0.5)
+        if kind == 'mao':
+            sphere(f'{name}_cap', 1.0, (0, 0.005, hz + hc * 0.55), (ha * 1.1, hb * 1.12, hc * 0.5), m, parent, seg=40, rings=20)
+            sphere(f'{name}_capstar', 1.0, (0, -hb * 1.02, hz + hc * 0.62), (0.012 * hs, 0.004 * hs, 0.012 * hs), emit(f'{name}_star', '#c41e1e', 1.5), parent, seg=10, rings=6)
+        else:
+            cyl(f'{name}_band', ha * 1.06, hc * 0.32, (0, 0, hz + hc * 0.62), m, parent, seg=48)
+            top = cyl(f'{name}_crown', ha * 1.32, hc * 0.18, (0, 0.02 * hs, hz + hc * 0.86), m, parent, seg=48, r2=ha * 1.2)
+            top.rotation_euler = (math.radians(-6), 0, 0)
+            cyl(f'{name}_capband', ha * 1.075, hc * 0.1, (0, 0, hz + hc * 0.58), mat(f'{name}_capred', '#8a1a1a', 0.6), parent, seg=48)
+            sphere(f'{name}_badge', 1.0, (0, -ha * 1.12, hz + hc * 0.78), (0.022 * hs, 0.006 * hs, 0.02 * hs), mat('goldbadge', '#c9a23a', 0.3, metal=0.9), parent, seg=12, rings=8)
+        v = sphere(f'{name}_visor', 1.0, (0, -hb * 0.98, hz + hc * 0.5), (ha * 0.8, hb * 0.42, 0.008 * hs), vis, parent, seg=32, rings=12)
+        v.rotation_euler = (math.radians(-12), 0, 0)
     elif kind == 'beanie':
         m = mat(f'{name}_beanie', '#a8874f', 0.95, bump=0.6)
         sphere(f'{name}_beanie', 1.0, (0, 0.01, hz + 0.11 * hs), (ha * 1.07, hb * 1.08, hc * 0.72), m, parent)

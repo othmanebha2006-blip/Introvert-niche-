@@ -48,6 +48,18 @@ Record one take per caption (hook, story, ending in script order) as
 timeline follows your timing. Default TTS voice: Kokoro `am_onyx` (≈88 Hz, like the refs);
 change with `HL_VOICE=am_michael python3 build.py …`.
 
+## A finished voiceover / soundtrack (one audio file)
+If you already have the whole narration (or a full TikTok sound: voice + music + SFX) as one file:
+1. `python3 tools/align.py episodes/<ep> my_audio.mp3` → `work/<ep>/track.wav` + `words.json`
+   (Whisper word timestamps; needs `pip install openai-whisper` and the model download). It prints
+   the transcript and a caption skeleton.
+2. In `script.py` set `VOICE_TRACK = True` and write the captions (1–4 words each) so they cover
+   the track's words in order; put Whisper's spelling in `spoken` when it differs (`'Polepot.'`).
+   Optional `END_FLASH = <s>` to put the ending flash on the track's hit.
+3. `python3 tools/voice.py episodes/<ep>` must print `mismatches 0`; then build as usual. The mix
+   is the track itself (no procedural music); the hook is rendered on the usual 4.57 s flash.
+Example: `episodes/ep04_pol_pot`.
+
 ## Speed knobs (tools/render_one.py `Q`)
 final = stills 1080×1920 @20 spp, animation 720×1280 @10 spp rendered on every 2nd frame
 (the compositor crossfades in-betweens), OIDN denoise. A GPU machine can raise both.

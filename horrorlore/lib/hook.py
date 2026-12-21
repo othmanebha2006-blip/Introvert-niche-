@@ -104,7 +104,8 @@ def tube(i, name, parent, kind, escaped=False):
         sp.parent = r; sp.location = (0, 0, TUBE_H + 0.12)
         fog = K.mat('tubefog', '#c8d4ff', 1.0, alpha=0.07, bump=0, emission='#c8d4ff', estr=0.25)
         K.cyl(f't{i}_fog', TUBE_R - 0.02, 0.28, (0, 0, 0.3), fog, r, seg=32)
-        MONSTERS.get(kind, lambda *a: None)(f'm{i}', r)
+        if kind in DICTATOR_LOOKS: m_dictator(f'm{i}', r, kind)
+        else: MONSTERS.get(kind, lambda *a: None)(f'm{i}', r)
     else:
         # broken tube: jagged shards top & bottom, red backlit shadow monster with glowing eyes
         shard = glass_mat()
@@ -114,7 +115,8 @@ def tube(i, name, parent, kind, escaped=False):
             h = rng.uniform(0.08, 0.3)
             o = K.box(f't{i}_sh{k}', (0.18, 0.01, h), (math.cos(a) * TUBE_R, math.sin(a) * TUBE_R, 0.16 + h / 2), shard, r, rot=(0, rng.uniform(-0.3, 0.3), a + math.pi / 2))
         K.point_light(f't{i}_red', (0, 0.6, 1.3), 60, '#ff2010', 0.5, parent=r)
-        shadow_monster(f'm{i}', r, kind)
+        if kind in DICTATOR_LOOKS: shadow_human(f'm{i}', r)
+        else: shadow_monster(f'm{i}', r, kind)
     return r
 
 
@@ -211,6 +213,81 @@ def m_midnight(n, p, pose='stand'):
     mm['root'].scale = (0.6, 0.6, 0.6)
     mm['root'].parent = p
     return mm
+
+
+# ------------------------------------------------------------------------------- dictators (toon caricatures)
+# kind -> look: skin, hair colour, hair style, outfit colours, hat, moustache, extras
+DICTATOR_LOOKS = {
+    'mussolini': dict(skin='#e2b48e', hair='#2a2420', style='bald', shirt='#1d1c1f', pants='#3a3a3e', hat=None, stache=None, belt=True, jaw=True),
+    'amin': dict(skin='#6a4630', hair='#141010', style='short', shirt='#4a5236', pants='#4a5236', hat='army', stache=None, medals=True, build=1.25),
+    'stalin': dict(skin='#e0b08a', hair='#4a4440', style='slick', shirt='#b9a77a', pants='#3a3a3e', hat=None, stache='walrus'),
+    'franco': dict(skin='#dcae88', hair='#2a2420', style='slick', shirt='#8a7a52', pants='#8a7a52', hat=None, stache='thin', medals=True),
+    'ceausescu': dict(skin='#e2b48e', hair='#8a8580', style='messy', shirt='#4a4d54', pants='#4a4d54', hat=None, stache=None, tie=True),
+    'kim': dict(skin='#e0b490', hair='#1a1616', style='messy', shirt='#8a8466', pants='#8a8466', hat=None, stache=None, shades=True, big_hair=True),
+    'pinochet': dict(skin='#e2b48e', hair='#d8d4cc', style='short', shirt='#6a6c66', pants='#6a6c66', hat='peaked', stache='thin', shades=True, medals=True),
+    'mao': dict(skin='#e6bc94', hair='#1a1616', style='slick', shirt='#6c6e6a', pants='#6c6e6a', hat=None, stache=None),
+    'polpot': dict(skin='#c99c78', hair='#141011', style='slick', shirt='#6c6e6a', pants='#5c5e5a', hat=None, stache=None, smile=True),
+    'gaddafi': dict(skin='#b88a66', hair='#141010', style='messy', shirt='#3a4a2a', pants='#3a4a2a', hat=None, stache=None, shades=True, medals=True, big_hair=True),
+    'hoxha': dict(skin='#e2b48e', hair='#9a958e', style='slick', shirt='#3a3d44', pants='#3a3d44', hat=None, stache=None, tie=True),
+    'mobutu': dict(skin='#5a3a28', hair='#141010', style='short', shirt='#5a5a52', pants='#5a5a52', hat=None, stache=None, glasses=True, leopard=True),
+    'batista': dict(skin='#d8a882', hair='#1a1616', style='slick', shirt='#b8a878', pants='#b8a878', hat=None, stache='thin', medals=True),
+    'duvalier': dict(skin='#5a3a28', hair='#141010', style='short', shirt='#1d1c22', pants='#1d1c22', hat=None, stache='thin', glasses=True, tie=True),
+}
+
+
+def m_dictator(n, p, kind):
+    L = DICTATOR_LOOKS[kind]
+    rig = K.character(n, skin=L['skin'], hair=L['hair'], hair_style=L['style'], iris='#1a1210',
+                      shirt=(L['shirt'], None, '#ffffff'), pants=(L['pants'], None, '#ffffff'), trim=L['shirt'],
+                      mouth='smile' if L.get('smile') else 'line', brows='calm' if L.get('smile') else 'angry',
+                      freckles=0.0, blush=False, height=1.05, build=L.get('build', 1.0), hat=L.get('hat'), lids='heavy')
+    rig['root'].parent = p; rig['root'].location = (0, 0, 0.17)
+    neck, ha, hb, hc, hz, hs = rig['neck'], rig['ha'], rig['hb'], rig['hc'], rig['hz'], rig['hs']
+    dark = K.mat(n + '_stache', L['hair'] if L['hair'] not in ('#d8d4cc', '#8a8580') else '#6a6460', 0.7, bump=0.6)
+    if L.get('stache') == 'walrus':
+        K.sphere(n + '_st', 1.0, (0, -hb * 0.86, hz - hc * 0.3), (ha * 0.5, 0.02 * hs, hc * 0.12), dark, neck, seg=24, rings=12)
+    elif L.get('stache') == 'thin':
+        K.sphere(n + '_st', 1.0, (0, -hb * 0.87, hz - hc * 0.3), (ha * 0.32, 0.012 * hs, hc * 0.05), dark, neck, seg=20, rings=10)
+    if L.get('jaw'):
+        K.sphere(n + '_jaw', 1.0, (0, -0.01 * hs, hz - hc * 0.45), (ha * 0.95, hb * 0.9, hc * 0.5), rig['head'].data.materials[0], neck, seg=32, rings=16)
+    if L.get('big_hair'):
+        K.sphere(n + '_bh', 1.0, (0, 0.02 * hs, hz + hc * 0.45), (ha * 1.2, hb * 1.18, hc * 0.7), K.mat(n + '_hair', L['hair'], 0.5), neck, seg=32, rings=16)
+    if L.get('shades'):
+        sh = K.mat('shades', '#0a0a0c', 0.1, spec=1.0)
+        for e in rig['eyes']:
+            x, y, z = e.location
+            K.sphere(n + f'_sh{x:.2f}', 1.0, (x * 1.02, y - rig['er'] * 0.6, z), (rig['er'] * 1.7, rig['er'] * 0.4, rig['er'] * 1.3), sh, neck, seg=20, rings=10)
+    if L.get('glasses'):
+        import khmer
+        khmer.glasses(rig)
+    hip, s, th = rig['hip'], rig['s'], rig['torso_h']
+    if L.get('medals'):
+        cols = ['#c9a23a', '#a82a2a', '#2a5a9a', '#3a8a3a']
+        for k in range(6):
+            K.box(n + f'_md{k}', (0.022 * s, 0.01, 0.014 * s), (-0.1 * s + (k % 3) * 0.026 * s, -0.1 * s * L.get('build', 1.0), th * 0.74 - (k // 3) * 0.02 * s),
+                  K.mat(f'medal{k % 4}', cols[k % 4], 0.4, metal=0.5), hip)
+    if L.get('leopard'):
+        lm = K.mat('leopard', '#ffffff', 0.9, tex=T.fabric('leop', '#c89a4a', 'dots', '#2a1a10', seed=8, seams=False), scale=6, bump=0.6)
+        K.cyl(n + '_lh', ha * 1.05, hc * 0.7, (0, 0, hz + hc * 0.8), lm, neck, seg=32)
+    if L.get('belt'):
+        K.box(n + '_belt', (0.33 * s, 0.2 * s, 0.035 * s), (0, 0, th * 0.12), K.mat('belt', '#141210', 0.4), hip, bevel=0.01)
+    if L.get('tie'):
+        K.box(n + '_tie', (0.03 * s, 0.01, 0.2 * s), (0, -0.1 * s, th * 0.7), K.mat('tie', '#5a1a1a', 0.5), hip, bevel=0.005)
+    K.pose_arm(rig, 'L', x=-8, y=-6); K.pose_arm(rig, 'R', x=-8, y=6)
+    return rig
+
+
+def shadow_human(n, p):
+    blk = K.mat('shadowblk', '#020202', 0.9, bump=0.2)
+    eye = K.emit('redeye', '#ff2a14', 80)
+    K.box(n + '_sbody', (0.36, 0.2, 0.72), (0, 0.45, 0.62 + 0.36), blk, p, bevel=0.1)
+    for sx in (-1, 1):
+        K.cyl(n + f'_sleg{sx}', 0.06, 0.62, (sx * 0.09, 0.45, 0.17 + 0.31), blk, p, seg=12)
+        a = K.empty(n + f'_sarm{sx}', (sx * 0.21, 0.45, 1.28), p); a.rotation_euler = (0, sx * 0.12, 0)
+        K.cyl(n + f'_sam{sx}', 0.05, 0.55, (0, 0, -0.27), blk, a, seg=12)
+        K.sphere(n + f'_seye{sx}', 0.016, (sx * 0.05, 0.31, 1.53), (1, 0.6, 0.8), eye, p)
+    K.sphere(n + '_shead', 1.0, (0, 0.45, 1.52), (0.15, 0.14, 0.18), blk, p)
+    K.cyl(n + '_scap', 0.17, 0.08, (0, 0.45, 1.69), blk, p, seg=24, r2=0.2)
 
 
 MONSTERS = dict(wendigo=m_wendigo, banshee=m_banshee, krampus=m_krampus, llorona=m_llorona, babayaga=m_babayaga,

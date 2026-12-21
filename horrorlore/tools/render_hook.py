@@ -26,6 +26,9 @@ def build(title=False):
             if o.name in (f'm{ci}_arm-1', f'm{ci}_arm1'):
                 sx = -1 if o.name.endswith('-1') else 1
                 o.rotation_euler = (math.radians(-142), 0, sx * math.radians(28))
+        armR = bpy.data.objects.get(f'm{ci}_armR')
+        if armR is not None:                 # dictator: raises a hand to the viewer (refs: the leader waves from the tube)
+            armR.rotation_euler = (math.radians(-20), math.radians(-150), 0)
         K.point_light('titlekey', (0, -0.8, 1.4), 25, '#ffffff', 0.3)
         K.camera((0, -1.55, 1.2), (0, 0, 1.2), lens=24)
     else:
