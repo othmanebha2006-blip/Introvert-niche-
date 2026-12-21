@@ -50,13 +50,13 @@ def glasses_on(n):
     X.day_world(strength=0.6)
     wall = K.mat('roomwall', '#ffffff', 0.85, tex=T.plaster('roomw', '#d9cfae', seed=4, grime_amt=1.0), scale=0.6, bump=0.25)
     K.box('rwall', (6, 0.2, 3.2), (0, 2.6, 1.5), wall)
-    K.box('rwin', (1.2, 0.25, 1.5), (0.6, 2.55, 1.6), K.emit('winday', '#f7ecd0', 6))
+    K.box('rwin', (1.2, 0.25, 1.5), (0.6, 2.55, 1.6), K.emit('winday', '#f7ecd0', 2.2))
     for sx in (-1, 1):
         K.box(f'rsh{sx}', (0.55, 0.06, 1.5), (0.6 + sx * 0.92, 2.45, 1.6), K.mat('shut0', '#3e6a5a', 0.7), rot=(0, 0, sx * 0.35))
     K.box('rdesk', (1.6, 0.7, 0.05), (-0.3, 1.5, 0.85), K.mat('desk', '#7a5634', 0.6))
     for i in range(4):
         K.box(f'rbook{i}', (0.25, 0.18, 0.04), (-0.6 + i * 0.05, 1.45, 0.9 + i * 0.04), K.mat(f'book{i % 3}', ['#8a2a2a', '#2a4a7a', '#3a6a3a'][i % 3], 0.6), rot=(0, 0, i * 0.2))
-    K.area('winlight', (0.6, 2.2, 1.6), (0, 0, 1.0), power=120, color='#ffe2b8', size=1.2)
+    K.area('winlight', (0.6, 2.2, 1.6), (0, 0, 1.0), power=45, color='#ffe2b8', size=1.2)
     g = X.glasses_prop('gl', (0, 0.62, 1.22), (R(4), 0, 0), s=1.6)
     hands = []
     for sx in (-1, 1):

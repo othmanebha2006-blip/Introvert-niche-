@@ -29,7 +29,7 @@ def build(title=False):
         armR = bpy.data.objects.get(f'm{ci}_armR')
         if armR is not None:                 # dictator: raises a hand to the viewer (refs: the leader waves from the tube)
             armR.rotation_euler = (math.radians(-20), math.radians(-150), 0)
-        K.point_light('titlekey', (0, -0.8, 1.4), 25, '#ffffff', 0.3)
+        K.point_light('titlekey', (0, -0.8, 1.4), 25 if armR is None else 6, '#ffffff', 0.3)
         K.camera((0, -1.55, 1.2), (0, 0, 1.2), lens=24)
     else:
         K.INK = False   # fast motion-blurred pan: outlines add ~3x render time on the glass tubes and are not readable

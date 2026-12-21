@@ -24,8 +24,8 @@ Read `horrorlore/STYLE_BIBLE.md` first (all measured numbers) and one reference 
 **User gives a finished audio file** (voiceover or a full sound with music): don't write a new
 story; run `tools/align.py`, then write captions that cover the transcript word for word and set
 `VOICE_TRACK = True` (README "A finished voiceover"). Check `tools/voice.py` prints `mismatches 0`.
-Dictator hooks use `lib/hook.py` DICTATOR_LOOKS kinds; give ROSTER ≥ 14 tubes with the chosen one at
-index ≤ 3, or the hook's first frames show an empty wall.
+Dictator hooks use `lib/hook.py` DICTATOR_LOOKS kinds. The row slides in from the right, so the chosen
+tube needs index ≥ 11 (it starts 10.5 tubes away) with 1–2 tubes after it, or the hook opens on an empty wall.
 
 ## 2. Shots (`episodes/<ep>/shots.py`)
 One function per shot id, built from `lib/`: characters, sets, props and lights.

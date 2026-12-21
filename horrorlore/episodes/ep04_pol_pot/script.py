@@ -16,11 +16,12 @@ VOICE_TRACK = True          # work/<ep>/track.wav + words.json (tools/align.py)
 END_FLASH = 70.167          # the track's ending hit (frame 2105)
 TITLE = ('POL', 'POT')
 TAGLINE = 'YEAR ZERO'
+STORY_GAIN = 0.85         # daylight episode: pull story exposure down towards the refs' luma
 # (NAME, kind, escaped) — kind = dictator look in lib/hook.py DICTATORS
-ROSTER = [('MUSSOLINI', 'mussolini', False), ('POL POT', 'polpot', False), ('STALIN', 'stalin', False),
-          ('IDI AMIN', 'amin', True), ('MAO', 'mao', False), ('FRANCO', 'franco', True), ('CEAUSESCU', 'ceausescu', False),
-          ('KIM JONG-IL', 'kim', False), ('PINOCHET', 'pinochet', True), ('HOXHA', 'hoxha', False), ('GADDAFI', 'gaddafi', False),
-          ('MOBUTU', 'mobutu', False), ('DUVALIER', 'duvalier', True), ('BATISTA', 'batista', False)]
+ROSTER = [('MUSSOLINI', 'mussolini', False), ('IDI AMIN', 'amin', True), ('STALIN', 'stalin', False),
+          ('MAO', 'mao', False), ('FRANCO', 'franco', True), ('CEAUSESCU', 'ceausescu', False), ('KIM JONG-IL', 'kim', False),
+          ('PINOCHET', 'pinochet', True), ('HOXHA', 'hoxha', False), ('GADDAFI', 'gaddafi', False), ('MOBUTU', 'mobutu', False),
+          ('DUVALIER', 'duvalier', True), ('POL POT', 'polpot', False), ('BATISTA', 'batista', False), ('TRUJILLO', 'batista', False)]
 CHOSEN = 'POL POT'
 
 HOOK = [

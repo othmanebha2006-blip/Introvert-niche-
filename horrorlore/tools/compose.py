@@ -348,7 +348,7 @@ for fi in frames_iter:
         k = next((i for i, s in enumerate(shots) if s['t0'] - 1e-3 <= ts < s['t1'] - 1e-3), len(shots) - 1)
         s = shots[k]; j0 = min(fi, int(round(s['t0'] * FPS))); n = max(2, int(round((s['t1'] - s['t0']) * FPS)))
         if f_endflash is not None and fi >= f_endflash + 2: j0 = f_endflash + 2
-        a = story_frame(k, s, fi - j0, n, fi)
+        a = story_frame(k, s, fi - j0, n, fi) * getattr(SC, 'STORY_GAIN', 1.0)
         ending = s['part'] == 'ending'
         a = grade(a, fi, vig=1.15 if ending else 1.0)
         if ending:
