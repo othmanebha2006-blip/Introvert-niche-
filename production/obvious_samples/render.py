@@ -92,6 +92,37 @@ STY = {
         phone="#1D3557", green="#2BB673", red="#E63946", accent="#E63946", paper="#FFFFFF",
         shadow=False, spark="#111111",
     ),
+    # ---- A x G hybrids: A's clean lines/colours, G's paper-on-a-wall feel
+    "I": dict(  # Pastel Sticky: one big pastel sticky note per scene on a pastel wall
+        lw=5.5, wob=0.0, boil=1, offset_fill=False,
+        ink="#1E1E1E", skin="#FFFFFF", hair="#A3622F", dress="#5A77A6",
+        phone="#3B3F4A", green="#6CBF7B", red="#D9645E", accent="#C9585E", paper="#FFFDF7", shadow=True,
+        bg=["#FFE9A8", "#CFE6F5", "#F7CFD8", "#D5EDC9"], wall=["#F7EEF0", "#EEF2F4", "#F7EEF0", "#EFF3EC"],
+    ),
+    "J": dict(  # Index Card: lined index card slides in on a pastel desk
+        lw=5.5, wob=0.0, boil=1, offset_fill=False,
+        ink="#1E1E1E", skin="#FFFFFF", hair="#A3622F", dress="#5A77A6",
+        phone="#3B3F4A", green="#6CBF7B", red="#D9645E", accent="#C9585E", paper="#FFFDF7", shadow=True,
+        bg=["#FFFFFF"] * 4, wall=["#F2E6DA", "#E3ECF2", "#EDE3F2", "#E4EEDF"],
+    ),
+    "K": dict(  # Polaroid: each scene is a taped instant photo, "Exhibit A/B/C"
+        lw=5.5, wob=0.0, boil=1, offset_fill=False,
+        ink="#1E1E1E", skin="#FFFFFF", hair="#A3622F", dress="#5A77A6",
+        phone="#3B3F4A", green="#6CBF7B", red="#D9645E", accent="#C9585E", paper="#FFFDF7", shadow=True,
+        bg=["#F7EEF0", "#EEF2F4", "#EFF3EC", "#F2EEF6"], wall=["#E9DCCB"] * 4,
+    ),
+    "L": dict(  # Doodle + Sticky captions: A's layout, title and captions on yellow sticky notes
+        lw=5.5, wob=0.0, boil=1, offset_fill=False,
+        ink="#1E1E1E", skin="#FFFFFF", hair="#A3622F", dress="#5A77A6",
+        phone="#3B3F4A", green="#6CBF7B", red="#D9645E", accent="#C9585E", paper="#FFFDF7", shadow=True,
+        bg=["#F7EEF0", "#EEF2F4", "#EFF3EC", "#F2EEF6"],
+    ),
+    "M": dict(  # Torn Paper: scene on torn white paper taped to pastel wall, taped caption strip
+        lw=5.5, wob=0.0, boil=1, offset_fill=False,
+        ink="#1E1E1E", skin="#FFFFFF", hair="#A3622F", dress="#5A77A6",
+        phone="#3B3F4A", green="#6CBF7B", red="#D9645E", accent="#C9585E", paper="#FFFDF7", shadow=True,
+        bg=["#FFFDF8"] * 4, wall=["#F6D9D5", "#D6E6F0", "#DCEBD3", "#E6DDF3"],
+    ),
 }[STYLE]
 for k, v in dict(eye_fill="#FFFFFF", pupil=None, screen="#F4F7FB", avatar="#E9DFF5", cert="#FFF3D6", cert_line="#C99A4E",
                  seal="#E8B04B", cert_ink="#5A3E12", wood="#D9B48F",
@@ -465,6 +496,62 @@ def render(fi):
     if STYLE == "F":  # slow cinematic push-in per scene
         s = 1 + 0.035 * lt
         c.translate(540, CY - 300); c.scale(s, s); c.translate(-540, -(CY - 300))
+    if STYLE in "IJKM":
+        c.restore(); c.save()
+        c.set_source_rgba(*hexc(STY["wall"][sc])); c.paint()
+        k = min(1, lt / 0.28); e = 1 - (1 - k) ** 3
+        rot = [-2.0, 1.6, -1.2, 2.0][sc] * (0.4 if STYLE == "J" else 1)
+        if STYLE == "J":  # slide in from the right
+            c.translate(540 + (1 - e) * 900, 820)
+        elif STYLE == "I":  # gentle drop + settle
+            c.translate(540, 820 - (1 - e) * 60)
+        else:
+            c.translate(540, 820); s0 = 1.08 - 0.08 * e; c.scale(s0, s0)
+        c.rotate(math.radians(rot))
+        def sh(path, a=0.13, dx=10, dy=14):
+            c.save(); c.translate(dx, dy); path(); c.set_source_rgba(0, 0, 0, a); c.fill(); c.restore()
+        if STYLE == "I":
+            sq = lambda: c.rectangle(-400, -400, 800, 800)
+            sh(sq); sq(); c.set_source_rgba(*hexc(STY["bg"][sc])); c.fill()
+            c.set_source_rgba(0, 0, 0, 0.05); c.rectangle(-400, -400, 800, 60); c.fill()
+            fit = 0.74
+        elif STYLE == "J":
+            rc = lambda: c.rectangle(-440, -340, 880, 680)
+            sh(rc); rc(); c.set_source_rgba(1, 1, 1, 1); c.fill()
+            c.set_line_width(4); c.set_source_rgba(*hexc("#E57373", 0.8)); c.move_to(-440, -250); c.line_to(440, -250); c.stroke()
+            c.set_line_width(2); c.set_source_rgba(*hexc("#8FB8DE", 0.5))
+            for yy in range(-190, 340, 60):
+                c.move_to(-440, yy); c.line_to(440, yy)
+            c.stroke()
+            fit = 0.68
+            c.translate(0, 30)
+        elif STYLE == "K":
+            pr = lambda: c.rectangle(-380, -430, 760, 900)
+            sh(pr, 0.18); pr(); c.set_source_rgba(1, 1, 1, 1); c.fill()
+            c.rectangle(-340, -390, 680, 680); c.set_source_rgba(*hexc(STY["bg"][sc])); c.fill()
+            for tx, ta in ((-300, -18), (300, 18)):  # tape
+                c.save(); c.translate(tx, -430); c.rotate(math.radians(ta)); c.rectangle(-70, -22, 140, 44)
+                c.set_source_rgba(*hexc("#F3E7C9", 0.85)); c.fill(); c.restore()
+            fit = 0.62
+        else:  # M torn paper
+            rng = np.random.default_rng(sc + 21)
+            pts = []
+            for i in range(41): pts.append((-420 + i * 21, -420 + rng.uniform(-7, 7)))
+            for i in range(41): pts.append((420 + rng.uniform(-7, 7), -420 + i * 21))
+            for i in range(41): pts.append((420 - i * 21, 420 + rng.uniform(-9, 9)))
+            for i in range(41): pts.append((-420 + rng.uniform(-7, 7), 420 - i * 21))
+            def tp():
+                c.move_to(*pts[0])
+                for q in pts[1:]: c.line_to(*q)
+                c.close_path()
+            sh(tp, 0.15); tp(); c.set_source_rgba(*hexc(STY["bg"][sc])); c.fill()
+            for tx, ty, ta in ((-400, -400, -40), (400, -400, 40)):
+                c.save(); c.translate(tx, ty); c.rotate(math.radians(ta)); c.rectangle(-75, -24, 150, 48)
+                c.set_source_rgba(*hexc("#F3E7C9", 0.8)); c.fill(); c.restore()
+            fit = 0.76
+        if STYLE == "K":
+            c.translate(0, -50)
+        c.scale(fit, fit); c.translate(-540, -(CY - 330))
     if STYLE == "G":  # sticky note slaps on, slightly rotated
         k = min(1, lt / 0.22); s = 1.25 - 0.25 * (1 - (1 - k) ** 3)
         rot = [-2.5, 2.0, -1.5, 2.5][sc]
@@ -645,6 +732,56 @@ def render(fi):
                 tw = ld.textlength(ln, font=f); ld.text(((W - tw) / 2, 22 + i * 72), ln, font=f, fill="#1A1A1A")
             lab = lab.rotate(-1, resample=Image.BICUBIC)
             img.paste(lab, (0, 1300), lab); d = ImageDraw.Draw(img)
+    elif STYLE in "IJKM":
+        if sc == 0:
+            text_center(d, 150, [BRAND], font("CourierPrime-Bold.ttf", 26), "#222222")
+            text_center(d, 192, ["How to Answer", "a Phone Call"], font("Gelasio-Bold.ttf", 70), "#1A1A1A", 1.1)
+        if STYLE == "K":
+            ex = "Exhibit " + "ABCD"[sc]
+            lab = pil_text_surface([ex], font("Kalam.ttf", 54), "#333333")
+            # re-draw label onto PIL image, rotated with the photo
+            f = font("Kalam.ttf", 54); li_ = Image.new("RGBA", (500, 90), (0, 0, 0, 0)); ld = ImageDraw.Draw(li_)
+            ld.text(((500 - ld.textlength(ex, font=f)) / 2, 6), ex, font=f, fill="#333333")
+            li_ = li_.rotate(-[-2.0, 1.6, -1.2, 2.0][sc], expand=True, resample=Image.BICUBIC)
+            img.paste(li_, (540 - li_.width // 2, 1138 - li_.height // 2), li_); d = ImageDraw.Draw(img)
+        if li > 0:
+            f = font("Inter-ExtraBold.ttf", 46)
+            lines = wrap(d, LINES[li], f, 800)
+            y0 = {"I": 1290, "J": 1240, "K": 1330, "M": 1310}[STYLE]
+            if STYLE == "M":  # taped white strip
+                hh = 30 + len(lines) * 58
+                lab = Image.new("RGBA", (W, hh + 60), (0, 0, 0, 0)); ld = ImageDraw.Draw(lab)
+                ld.rectangle([90, 20, W - 90, hh + 20], fill="#FFFFFF")
+                ld.rectangle([470, 4, 610, 40], fill=(243, 231, 201, 210))
+                for i, ln in enumerate(lines):
+                    ld.text(((W - ld.textlength(ln, font=f)) / 2, 34 + i * 58), ln, font=f, fill="#141414")
+                lab = lab.rotate(-0.8, resample=Image.BICUBIC)
+                img.paste(lab, (0, y0 - 30), lab); d = ImageDraw.Draw(img)
+            else:
+                text_center(d, y0, lines, f, "#141414", 1.22)
+    elif STYLE == "L":
+        def sticky(img, lines, f, cy, rot, col, pad=34, lh=None):
+            lh = lh or int(f.size * 1.25)
+            tmp = ImageDraw.Draw(img)
+            wmax = max(tmp.textlength(l, font=f) for l in lines)
+            w_, h_ = int(wmax + pad * 2), int(len(lines) * lh + pad * 2 - (lh - f.size))
+            lab = Image.new("RGBA", (w_ + 30, h_ + 30), (0, 0, 0, 0)); ld = ImageDraw.Draw(lab)
+            ld.rectangle([12, 14, w_ + 12, h_ + 14], fill=(0, 0, 0, 40))
+            ld.rectangle([0, 0, w_, h_], fill=col)
+            ld.rectangle([0, 0, w_, 22], fill=tuple(int(cc * 0.93) for cc in col))
+            for i, ln in enumerate(lines):
+                ld.text(((w_ - ld.textlength(ln, font=f)) / 2, pad + i * lh), ln, font=f, fill="#1A1A1A")
+            lab = lab.rotate(rot, expand=True, resample=Image.BICUBIC)
+            img.paste(lab, (540 - lab.width // 2, int(cy - lab.height / 2)), lab)
+        if sc == 0:
+            text_center(d, 150, [BRAND], font("CourierPrime-Bold.ttf", 26), "#222222")
+            sticky(img, ["How to Answer", "a Phone Call"], font("PermanentMarker.ttf", 72), 330, 2, (255, 229, 102))
+        if li > 0:
+            f = font("PermanentMarker.ttf", 50)
+            k = min(1, (t - segs[li]["start"] + 0.05) / 0.18)
+            lines = wrap(d, LINES[li], f, 760)
+            sticky(img, lines, f, 1230 - (1 - k) * 30, [-1.5, 1.2, -1.0, 1.5, -1.2][li], (255, 229, 102))
+        d = ImageDraw.Draw(img)
     elif STYLE == "H":
         if sc == 0:
             f = font("Bangers.ttf", 112)
