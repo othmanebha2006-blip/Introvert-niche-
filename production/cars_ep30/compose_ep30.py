@@ -742,6 +742,18 @@ def hook(L, t):
         draw_car(L, k, cx, y, sc, travel=trav * sc / HERO_SC + cx + i * 50, t=t)
 
 
+@functools.lru_cache(None)
+def map_pin(size=110):
+    S = 3; w, h = int(size * 0.8) * S, size * S
+    im = Image.new('RGBA', (w + 12 * S, h + 12 * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    cx, r = w / 2 + 6 * S, w / 2
+    d.polygon([(cx - r * 0.75, r * 1.5), (cx + r * 0.75, r * 1.5), (cx, h)], fill=(230, 50, 45), outline=INK)
+    d.ellipse((cx - r, 6 * S, cx + r, 6 * S + 2 * r), fill=(230, 50, 45), outline=INK, width=5 * S)
+    d.line([(cx - r * 0.72, r * 1.55), (cx, h), (cx + r * 0.72, r * 1.55)], fill=INK, width=5 * S)
+    d.ellipse((cx - r * 0.4, 6 * S + r * 0.6, cx + r * 0.4, 6 * S + r * 1.4), fill=(255, 255, 255), outline=INK, width=4 * S)
+    return im.resize((im.width // S, im.height // S), Image.LANCZOS)
+
+
 def siren(L, x, y, t, t0):
     if t < t0:
         return
@@ -836,7 +848,7 @@ def beats(L, t, cars):
         else:
             kc(L, t, 'NAMES', a('names'), 540, BAR_Y, 'yellow', 90)
             if t >= a('where'):
-                route(L, t - a('where'), 330, IY - 60, dur=0.9)
+                pop(L, map_pin(110), 540, IY + 10, t - a('where'))
     # ---- Bronco Sport / Escape
     if between(t, a('The Bronco Sport'), a('Escape')):
         name_key(L, t, 'BRONCO SPORT', a('The Bronco Sport'), 'orange', 84, hi_t=a('The Bronco Sport'))

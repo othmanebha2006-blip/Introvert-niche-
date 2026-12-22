@@ -706,7 +706,7 @@ def cheat_sheet(fr, tr):
         (['EXPLORER'], 'blue', 'MIDSIZE, 3 ROWS'),
         (['EXPEDITION', 'MAX'], 'dark', 'BIGGEST'),
         (['BRONCO'], 'orange', 'WILD HORSE'),
-        (['BIG BEND', 'OUTER BANKS', 'BADLANDS'], 'gold', 'REAL PLACES'),
+        (['BIG BEND', 'OUTER BANKS', 'BADLANDS'], 'gold', 'PLACES'),
         (['WILDTRAK', 'RAPTOR'], 'red', 'OFF ROAD'),
         (['ST'], 'red', 'FAST EXPLORER'),
         (['TIMBERLINE'], 'green', 'OFF ROAD EXPLORER'),
