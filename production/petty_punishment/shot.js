@@ -1,6 +1,6 @@
 // node shot.js style outdir t1,t2,...   |  node shot.js style outdir range a b fps
 const{chromium}=require('/opt/node22/lib/node_modules/playwright');const fs=require('fs');
 (async()=>{const[,,st,out,ts,a,b,f]=process.argv;fs.mkdirSync(out,{recursive:true});const br=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await br.newPage({viewport:{width:1080,height:1920}});p.on('console',m=>{if(m.type()=='error'||m.type()=='warning'&&!/GPU stall|ReadPixels/.test(m.text()))console.log(m.text().slice(0,900))});p.on('pageerror',e=>console.log('ERR',e.stack));
-await p.goto('http://127.0.0.1:8123/index.html?style='+st+'&ss='+(process.env.SS||1.5));await p.waitForFunction('window.ready');await p.evaluate('window.ready');if(process.env.PROF)await p.evaluate('window.prof=1');
+await p.goto('http://127.0.0.1:8123/'+(st=='ep'?'ep.html?':'index.html?style='+st+'&')+'ss='+(process.env.SS||1.5));await p.waitForFunction('window.ready',null,{timeout:60000});await p.evaluate('window.ready');if(process.env.PROF)await p.evaluate('window.prof=1');
 const L=ts=='range'?Array.from({length:b-a},(_,i)=>[+a+i,(+a+i)/f]):ts.split(',').map((t,i)=>[i,+t]);const t0=Date.now();
 for(const[i,t]of L){const fn=`${out}/${String(i).padStart(4,'0')}.jpg`;if(ts=='range'&&fs.existsSync(fn))continue;const d=await p.evaluate(t=>window.frame(t),t);fs.writeFileSync(fn,Buffer.from(d.split(',')[1],'base64'))}console.log(st,L.length,'frames',(Date.now()-t0)/1000,'s');await br.close()})()
