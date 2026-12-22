@@ -139,127 +139,175 @@ def pop(p, cx, cy, k):
     p.c.save(); p.c.translate(cx, cy); p.c.scale(s, s); p.c.translate(-cx, -cy)
 
 
-# ---------------------------------------------------------------- characters
+# ---------------------------------------------------------------- characters (v2: smooth hand-drawn curves, modelled on the reference)
+INK = "#222222"
+
+
+def _cr(pts, closed):
+    """Catmull-Rom spline -> list of cubic segments (p1, c1, c2, p2)."""
+    n = len(pts)
+    segs = []
+    rng = range(n) if closed else range(n - 1)
+    for i in rng:
+        p0 = pts[(i - 1) % n] if closed or i > 0 else pts[i]
+        p1 = pts[i]; p2 = pts[(i + 1) % n]
+        p3 = pts[(i + 2) % n] if closed or i + 2 < n else p2
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+        c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+        segs.append((p1, c1, c2, p2))
+    return segs
+
+
+def smooth(p, pts, fill=None, stroke=INK, lw=6, closed=True, alpha=1.0):
+    c = p.c
+    def path():
+        c.new_path(); c.move_to(*pts[0])
+        for _, c1, c2, p2 in _cr(pts, closed):
+            c.curve_to(*c1, *c2, *p2)
+        if closed:
+            c.close_path()
+    if fill:
+        path(); c.set_source_rgba(*hexc(fill, alpha)); c.fill()
+    if stroke:
+        path(); c.set_source_rgba(*hexc(stroke, alpha)); c.set_line_width(lw)
+        c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_join(cairo.LINE_JOIN_ROUND); c.stroke()
+
+
+def _off(pts, dx, dy):
+    return [(x + dx, y + dy) for x, y in pts]
+
+
 def shadow(c, w=75):
-    c.new_path(); c.save(); c.scale(1, 0.18); c.arc(0, 8 / 0.18, w, 0, 6.3); c.restore()
-    c.set_source_rgba(0, 0, 0, 0.07); c.fill()
+    c.new_path(); c.save(); c.scale(1, 0.16); c.arc(0, 10 / 0.16, w, 0, 6.3); c.restore()
+    c.set_source_rgba(0, 0, 0, 0.08); c.fill()
 
 
-def eyes(p, hy, face, blink, look=(0, 0), sep=21):
-    ey = hy + 8
+def face(p, cx, cy, kind="neutral", look=(0, 0), talk=False, blink=False, sep=18, alpha=1.0):
+    lx, ly = look[0] * 4, look[1] * 3
     for ex in (-sep, sep):
+        x, y = cx + ex + lx, cy + ly
         if blink:
-            p.line([(ex - 7, ey), (ex + 7, ey)], lw=4)
-        elif face in ("shock", "panic"):
-            p.circle(ex, ey, 11, fill="#FFFFFF", lw=3.5)
-            p.dot(ex + look[0] * 4, ey + 1 + look[1] * 4, 5)
-        elif face == "flat":  # unimpressed: half-closed lids
-            p.dot(ex + look[0] * 3, ey + 2 + look[1] * 3, 5.5)
-            p.line([(ex - 10, ey - 3), (ex + 10, ey - 3)], lw=4)
+            smooth(p, [(x - 7, y + 1), (x, y + 3), (x + 7, y + 1)], None, INK, 3.5, False, alpha)
+        elif kind in ("shock", "panic"):
+            p.c.new_path(); p.c.save(); p.c.translate(x, y); p.c.scale(1, 1.25); p.c.arc(0, 0, 8.5, 0, 6.3); p.c.restore()
+            p.c.set_source_rgba(1, 1, 1, alpha); p.c.fill_preserve(); p.c.set_source_rgba(*hexc(INK, alpha)); p.c.set_line_width(3); p.c.stroke()
+            p.c.new_path(); p.c.arc(x + lx * 0.4, y + 1, 4, 0, 6.3); p.c.set_source_rgba(*hexc(INK, alpha)); p.c.fill()
+        elif kind == "happy":
+            smooth(p, [(x - 7, y + 2), (x, y - 4), (x + 7, y + 2)], None, INK, 4, False, alpha)
         else:
-            p.dot(ex + look[0] * 4, ey + look[1] * 4, 5.5)
-    if face == "suspicious":
-        p.line([(-32, ey - 22), (-10, ey - 16)], lw=4); p.line([(10, ey - 12), (32, ey - 12)], lw=4)
-
-
-def mouth(p, hy, face, talk=False):
-    if talk or face in ("shock", "talk"):
-        p.ellipse(0, hy + 36, 8, 10 if talk else 11, fill="#FFFFFF", lw=4)
-    elif face == "happy":
-        p.arc(0, hy + 24, 16, 20, 160, lw=4.5)
-    elif face == "panic":
-        p.line([(-14, hy + 36), (-7, hy + 31), (0, hy + 36), (7, hy + 31), (14, hy + 36)], lw=4)
-    elif face == "flat":
-        p.line([(-12, hy + 36), (12, hy + 36)], lw=4.5)
-    elif face == "suspicious":
-        p.line([(-10, hy + 36), (10, hy + 33)], lw=4.5)
+            p.c.new_path(); p.c.save(); p.c.translate(x, y); p.c.scale(1, 1.4); p.c.arc(0, 0, 4.6, 0, 6.3); p.c.restore()
+            p.c.set_source_rgba(*hexc(INK, alpha)); p.c.fill()
+            if kind == "flat":  # heavy lids
+                smooth(p, [(x - 9, y - 4), (x, y - 5), (x + 9, y - 4)], None, INK, 4, False, alpha)
+    if kind == "suspicious":
+        smooth(p, [(cx - sep - 10, cy - 20), (cx - sep, cy - 17), (cx - sep + 9, cy - 12)], None, INK, 4, False, alpha)
+        smooth(p, [(cx + sep - 9, cy - 16), (cx + sep + 10, cy - 17)], None, INK, 4, False, alpha)
+    if kind == "panic":
+        smooth(p, [(cx - sep - 9, cy - 14), (cx - sep + 8, cy - 20)], None, INK, 3.5, False, alpha)
+        smooth(p, [(cx + sep - 8, cy - 20), (cx + sep + 9, cy - 14)], None, INK, 3.5, False, alpha)
+    my = cy + 30
+    if talk or kind in ("shock", "talk"):
+        p.c.new_path(); p.c.save(); p.c.translate(cx, my); p.c.scale(0.8, 1.05); p.c.arc(0, 0, 9, 0, 6.3); p.c.restore()
+        p.c.set_source_rgba(1, 1, 1, alpha); p.c.fill_preserve(); p.c.set_source_rgba(*hexc(INK, alpha)); p.c.set_line_width(3.5); p.c.stroke()
+    elif kind == "happy":
+        smooth(p, [(cx - 13, my - 4), (cx, my + 6), (cx + 13, my - 4)], None, INK, 4, False, alpha)
+    elif kind == "panic":
+        smooth(p, [(cx - 12, my), (cx - 6, my - 4), (cx, my), (cx + 6, my - 4), (cx + 12, my)], None, INK, 3.5, False, alpha)
+    elif kind == "suspicious":
+        smooth(p, [(cx - 9, my + 1), (cx + 9, my - 2)], None, INK, 4, False, alpha)
     else:
-        p.line([(-9, hy + 34), (9, hy + 34)], lw=4.5)
+        smooth(p, [(cx - 8, my), (cx, my + 1), (cx + 8, my)], None, INK, 4, False, alpha)
+
+
+MUM_HAIR = [(-56, 44), (-64, 8), (-60, -30), (-42, -55), (-12, -65), (20, -62), (46, -48), (61, -20), (63, 14), (57, 44),
+            (49, 36), (47, 6), (38, -18), (16, -26), (-8, -24), (-30, -14), (-44, 6), (-48, 36)]
+
+
+def mum_head(p, x, y, s=1.0, face_kind="neutral", look=(0, 0), talk=False, alpha=1.0, blink=False, glasses=False):
+    c = p.c
+    c.save(); c.translate(x, y); c.scale(s, s)
+    hair, dark = STY["hair"], "#7E4A22"
+    p.c.new_path(); c.arc(-4, -86, 27, 0, 6.3)  # bun
+    c.set_source_rgba(*hexc(hair, alpha)); c.fill_preserve(); c.set_source_rgba(*hexc(INK, alpha)); c.set_line_width(6); c.stroke()
+    smooth(p, [(-18, -94), (-6, -104), (8, -96)], None, dark, 3, False, alpha)
+    c.new_path(); c.save(); c.scale(1, 1.06); c.arc(0, 0, 57, 0, 6.3); c.restore()
+    c.set_source_rgba(1, 1, 1, alpha); c.fill_preserve(); c.set_source_rgba(*hexc(INK, alpha)); c.set_line_width(6); c.stroke()
+    smooth(p, MUM_HAIR, hair, INK, 6, True, alpha)
+    smooth(p, [(4, -27), (18, -44), (36, -52)], None, dark, 3, False, alpha)
+    face(p, 0, 8, face_kind, look, talk, blink, 18, alpha)
+    if glasses:
+        for ex in (-18, 18):
+            c.new_path(); c.arc(ex, 9, 14, 0, 6.3); c.set_source_rgba(*hexc(INK, alpha)); c.set_line_width(3.5); c.stroke()
+        smooth(p, [(-4, 9), (0, 7), (4, 9)], None, INK, 3.5, False, alpha)
+    c.restore()
+
+
+MUM_ARMS = {
+    "down": ([(-32, -252), (-56, -205), (-66, -152)], [(32, -252), (56, -205), (66, -152)]),
+    "cert": ([(-30, -252), (-64, -212), (-98, -210)], [(30, -252), (64, -212), (98, -210)]),
+    "point": ([(-32, -252), (-56, -205), (-66, -152)], [(30, -252), (64, -272), (96, -312)]),
+    "hips": ([(-30, -252), (-62, -208), (-40, -172)], [(30, -252), (62, -208), (40, -172)]),
+    "back": ([(-30, -252), (-42, -205), (-30, -170)], [(30, -252), (42, -205), (30, -170)]),
+    "cheek": ([(-32, -252), (-56, -205), (-66, -152)], [(30, -252), (58, -222), (44, -300)]),
+}
+MUM_DRESS = [(-14, -278), (14, -278), (30, -270), (38, -248), (47, -205), (58, -155), (68, -118), (36, -110), (0, -107),
+             (-36, -110), (-68, -118), (-58, -155), (-47, -205), (-38, -248), (-30, -270)]
 
 
 def mum(p, x, y, s=1.0, face="neutral", pose="down", blink=False, lean=0.0, look=(0, 0), glasses=False, talk=False):
-    """The mum (our main character): bun hair, blue dress. (x, y) = between the feet. lean = degrees, + leans right."""
     c = p.c
     c.save(); c.translate(x, y); c.scale(s, s)
     if STY["shadow"]:
         shadow(c)
-    p.line([(-22, -120), (-26, 0), (-44, 0)])
-    p.line([(22, -120), (26, 0), (44, 0)])
-    c.save(); c.translate(0, -118); c.rotate(math.radians(lean)); c.translate(0, 118)
-    if pose == "down":
-        p.line([(-18, -255), (-58, -150)]); p.line([(18, -255), (58, -150)])
-    elif pose == "cert":
-        p.line([(-18, -255), (-70, -200), (-95, -205)]); p.line([(18, -255), (70, -200), (95, -205)])
-    elif pose == "point":  # right arm points up-right (at a board)
-        p.line([(-18, -255), (-58, -150)]); p.line([(18, -255), (90, -300)])
-    elif pose == "hips":
-        p.line([(-18, -255), (-62, -200), (-34, -160)]); p.line([(18, -255), (62, -200), (34, -160)])
-    elif pose == "back":  # hands behind back
-        p.line([(-18, -255), (-40, -170)]); p.line([(18, -255), (40, -170)])
-    p.shape([(-24, -275), (24, -275), (66, -118), (-66, -118)], fill=STY["dress"])
-    hy = -335
-    p.circle(0, hy, 60, fill=STY["skin"])
-    cap = Pen.ell_pts(0, hy, 63, 63, 185, 355, 30) + [(48, hy - 22), (20, hy - 30), (-10, hy - 24), (-40, hy - 12)]
-    p.shape(cap, fill=STY["hair"])
-    p.circle(6, hy - 82, 25, fill=STY["hair"])
-    eyes(p, hy, face, blink, look)
-    mouth(p, hy, face, talk)
-    if glasses:
-        for ex in (-21, 21):
-            p.circle(ex, hy + 8, 15, lw=3.5)
-        p.line([(-6, hy + 8), (6, hy + 8)], lw=3.5)
+    smooth(p, [(-18, -112), (-20, -50), (-22, 0), (-40, 3)], None, INK, 5.5, False)
+    smooth(p, [(18, -112), (20, -50), (22, 0), (40, 3)], None, INK, 5.5, False)
+    c.save(); c.translate(0, -112); c.rotate(math.radians(lean)); c.translate(0, 112)
+    la, ra = MUM_ARMS[pose]
+    if pose in ("back",):
+        smooth(p, la, None, INK, 5.5, False); smooth(p, ra, None, INK, 5.5, False)
+    smooth(p, MUM_DRESS, STY["dress"], INK, 6)
+    smooth(p, [(-12, -272), (0, -262), (12, -272)], None, "#465F88", 3, False)
+    if pose not in ("back",):
+        smooth(p, la, None, INK, 5.5, False); smooth(p, ra, None, INK, 5.5, False)
+    mum_head(p, 0, -340, 1.0, face, look, talk, 1.0, blink, glasses)
     c.restore(); c.restore()
 
 
-def mum_head(p, x, y, s=1.0, face="neutral", look=(0, 0), talk=False, alpha=1.0):
-    c = p.c
-    c.save(); c.translate(x, y); c.scale(s, s)
-    hy = 0
-    p.circle(0, hy, 60, fill=STY["skin"], alpha=alpha)
-    cap = Pen.ell_pts(0, hy, 63, 63, 185, 355, 30) + [(48, hy - 22), (20, hy - 30), (-10, hy - 24), (-40, hy - 12)]
-    p.shape(cap, fill=STY["hair"], alpha=alpha)
-    p.circle(6, hy - 82, 25, fill=STY["hair"], alpha=alpha)
-    if alpha >= 1:
-        eyes(p, hy, face, False, look); mouth(p, hy, face, talk)
-    else:
-        for ex in (-21, 21):
-            c.new_path(); c.arc(ex + look[0] * 4, 8 + look[1] * 4, 5.5, 0, 6.3); c.set_source_rgba(*hexc(STY["ink"], alpha)); c.fill()
-        p.line([(-9, 34), (9, 34)], lw=4.5, alpha=alpha)
-    c.restore()
+KID_HAIR = [(-52, 4), (-56, -26), (-40, -50), (-12, -60), (20, -58), (44, -44), (56, -20), (53, 4), (44, -8), (36, -20),
+            (22, -14), (12, -26), (-2, -16), (-16, -26), (-28, -14), (-42, -18), (-47, -2)]
+KID_TEE = [(-14, -140), (14, -140), (32, -134), (50, -120), (58, -98), (42, -90), (37, -100), (38, -50), (36, -2), (0, 2),
+           (-36, -2), (-38, -50), (-37, -100), (-42, -90), (-58, -98), (-50, -120), (-32, -134)]
 
 
 def kid(p, x, y, s=1.0, face="neutral", pose="phone", blink=False, look=(0, 0), seated=True, t=0.0, screen_fn=None):
-    """The child: short dark hair, green t-shirt. (x, y) = hip point on the seat (seated) or between the feet."""
+    """The child: short dark hair, green t-shirt. (x, y) = hip on the seat (seated) or between the feet."""
     c = p.c
-    c.save(); c.translate(x, y if seated else y - 120); c.scale(s, s)
+    c.save(); c.translate(x, y if seated else y - 122); c.scale(s, s)
     if not seated and STY["shadow"]:
-        c.save(); c.translate(0, 120); shadow(c, 65); c.restore()
-    # legs
-    p.shape([(-30, -4), (30, -4), (30, 18), (-30, 18)], fill=STY["trousers"], lw=4.5)
-    p.line([(-16, 14), (-18, 120), (-34, 120)]); p.line([(16, 14), (18, 120), (34, 120)])
-    # arms
+        c.save(); c.translate(0, 122); shadow(c, 62); c.restore()
+    smooth(p, [(-16, 14), (-18, 70), (-19, 120), (-36, 123)], None, INK, 5.5, False)
+    smooth(p, [(16, 14), (18, 70), (19, 120), (36, 123)], None, INK, 5.5, False)
+    smooth(p, [(-36, -6), (36, -6), (38, 20), (0, 24), (-38, 20)], STY["trousers"], INK, 5)
+    smooth(p, KID_TEE, STY["kid_shirt"], INK, 6)
     if pose == "phone":
         tap = 3 * math.sin(t * 22)
-        p.line([(-30, -120), (-48, -60), (-12, -62)]); p.line([(30, -120), (48, -60), (14, -62 + tap)])
-    elif pose == "cert":
-        p.line([(-30, -120), (-62, -80), (-90, -86)]); p.line([(30, -120), (62, -80), (90, -86)])
-    else:
-        p.line([(-30, -120), (-48, -30)]); p.line([(30, -120), (48, -30)])
-    # t-shirt
-    p.shape([(-30, -132), (30, -132), (36, 0), (-36, 0)], fill=STY["kid_shirt"])
-    if pose == "phone":
-        p.rrect(-20, -112, 40, 66, 8, fill=STY["phone"], lw=4)
-        p.rrect(-14, -105, 28, 50, 4, fill="#CDE7F7", lw=2.5)
+        smooth(p, [(-50, -98), (-50, -64), (-16, -60)], None, INK, 5.5, False)
+        smooth(p, [(50, -98), (50, -64), (16, -60 + tap)], None, INK, 5.5, False)
+        p.rrect(-21, -114, 42, 68, 9, fill=STY["phone"], lw=4.5)
+        p.rrect(-15, -107, 30, 52, 5, fill="#CDE7F7", lw=2.5)
         if screen_fn:
             screen_fn()
-        p.line([(-12, -62), (-2, -62)], lw=5); p.line([(14, -62), (4, -62)], lw=5)
-    hy = -190
-    p.circle(0, hy, 55, fill=STY["skin"])
-    hair = Pen.ell_pts(0, hy, 58, 58, 180, 360, 30) + [(56, hy - 8), (40, hy - 26), (26, hy - 14), (10, hy - 30), (-8, hy - 16),
-                                                      (-26, hy - 30), (-40, hy - 14), (-56, hy - 8)]
-    p.shape(hair, fill=STY["kid_hair"])
-    eyes(p, hy, face, blink, look, sep=19)
-    mouth(p, hy - 4, face)
+    elif pose == "cert":
+        smooth(p, [(-50, -98), (-70, -80), (-94, -86)], None, INK, 5.5, False)
+        smooth(p, [(50, -98), (70, -80), (94, -86)], None, INK, 5.5, False)
+    else:
+        smooth(p, [(-50, -98), (-52, -60), (-50, -26)], None, INK, 5.5, False)
+        smooth(p, [(50, -98), (52, -60), (50, -26)], None, INK, 5.5, False)
+    hc = -196
+    c.new_path(); c.save(); c.translate(0, hc); c.scale(1, 1.03); c.arc(0, 0, 53, 0, 6.3); c.restore()
+    c.set_source_rgba(1, 1, 1, 1); c.fill_preserve(); c.set_source_rgba(*hexc(INK)); c.set_line_width(6); c.stroke()
+    smooth(p, _off(KID_HAIR, 0, hc), STY["kid_hair"], INK, 6)
+    globals()["face"](p, 0, hc + 12, face, look, False, blink, 17)
     c.restore()
 
 

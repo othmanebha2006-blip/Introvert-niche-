@@ -10,8 +10,16 @@ from PIL import Image, ImageDraw
 from doodle import *
 
 VOICE, SEGS, OUT = sys.argv[1:4]
-segs = json.load(open(SEGS))
+_J = json.load(open(SEGS))
+segs = _J["segs"] if isinstance(_J, dict) else _J
+T_LOOK, T_OPEN, T_ASK = (_J["look"], _J["open"], _J["ask"]) if isinstance(_J, dict) else (segs[13]["start"], segs[13]["start"] + 1.0, segs[14]["start"])
 DUR = segs[-1]["end"] + 0.6
+SFX = []  # (time, kind) collected while rendering, then mixed under the voice
+
+
+def sfx(t, kind):
+    if all(abs(t - a) > 0.05 or k != kind for a, k in SFX):
+        SFX.append((round(t, 3), kind))
 NF = int(DUR * FPS)
 
 CAPS = [
@@ -62,9 +70,11 @@ _MEME = {}
 
 
 # ---------------------------------------------------------------- recurring compositions
-def spy(p, t, kid_face="neutral", kid_look=(0, 1), mum_face="neutral", mum_look=(-1, 1), sight=False, screen_fn=None, blink=False):
-    """Kid on the sofa with a phone, mum behind the sofa leaning over his shoulder."""
-    mum(p, 700, 985, 1.0, mum_face, "back", blink, lean=-16, look=mum_look)
+def spy(p, t, kid_face="neutral", kid_look=(0, 1), mum_face="neutral", mum_look=(-1, 1), sight=False, screen_fn=None, blink=False, rise=1.0):
+    """Kid on the sofa with a phone, mum behind the sofa leaning over his shoulder. rise: 0 = hidden, 1 = peeking."""
+    p.c.save(); p.c.rectangle(0, 0, W, 900); p.c.clip()  # everything below the seat is hidden by the sofa
+    mum(p, 700, 985 + (1 - rise) * 340, 1.0, mum_face, "back", blink, lean=-16, look=mum_look)
+    p.c.restore()
     sofa(p, 540, 880)
     kid(p, 470, 880, 1.0, kid_face, "phone", False, kid_look, t=t, screen_fn=screen_fn)
     if sight:
@@ -76,7 +86,26 @@ def scene(p, sc, t, lt, li):
     blink = (int(t * 10) % 31) == 0
     c = p.c
     if sc == 0:
-        c.save(); c.translate(0, 40); spy(p, t, blink=blink); c.restore()
+        # HOOK: phone buzzes, mum rises over the sofa, a red marker circle lands on her face
+        sfx(0.0, "ding"); sfx(0.05, "buzz")
+        rise = 1 - (1 - min(1, max(0, (t - 0.35) / 0.45))) ** 3
+        if t > 0.35:
+            sfx(0.35, "rise")
+        c.save(); c.translate(0, 40)
+        spy(p, t, mum_face="shock" if t > 0.8 else "neutral", mum_look=(-1, 1), blink=False, rise=rise)
+        if t < 0.9:
+            buzz(p, 470, 880 - 80, t)
+        k = min(1, max(0, (t - 0.95) / 0.4))
+        if k > 0:
+            sfx(0.95, "scribble")
+            cx, cy = 652, 625
+            pts = [(cx + (96 + 6 * math.sin(a * 3)) * math.cos(a), cy + (88 + 5 * math.cos(a * 2)) * math.sin(a))
+                   for a in np.linspace(-2.2, -2.2 + 6.9 * k, max(2, int(70 * k)))]
+            p.line(pts, lw=8, color="#E2483D")
+            if k >= 1:
+                p.line([(870, 470), (770, 560)], lw=8, color="#E2483D")
+                p.line([(770, 560), (812, 552)], lw=8, color="#E2483D"); p.line([(770, 560), (776, 518)], lw=8, color="#E2483D")
+        c.restore()
     elif sc == 1:
         c.save(); c.translate(540, 820); c.scale(1.15, 1.15); c.translate(-540, -820)
         spy(p, t, sight=True, blink=blink); c.restore()
@@ -84,6 +113,7 @@ def scene(p, sc, t, lt, li):
         sofa(p, 680, 880, 360)
         kid(p, 680, 880, 1.0, "neutral", "phone", blink, (-1, 0), t=t)
         mum(p, 330, CY, 1.0, "neutral", "down", False, look=(1, 0), talk=(int(lt * 6) % 2 == 0 and lt < 1.4))
+        sfx(t0_of(2), "pop")
         bubble(p, 420, 560, "Who are you texting?", tail=(-40, 70), k=lt / 0.22)
     elif sc == 3:
         sx, sy, sw, sh = big_phone(p, 540, 740)
@@ -105,18 +135,21 @@ def scene(p, sc, t, lt, li):
             p.line([(ax - 10, ay + 30), (ax - 6, ay - 4)], lw=6, color=STY["accent"])
     elif sc == 4:
         spy(p, t, kid_face="flat", kid_look=(1, -1), mum_face="shock", mum_look=(-1, 0))
+        if lt > 0.6: sfx(t0_of(4) + 0.6, "wrong")
         tick(p, 840, 560, 26, k=(lt - 0.6) / 0.2, ok=False)
     elif sc == 5:
         sofa(p, 720, 880, 340)
         kid(p, 720, 880, 1.0, "flat", "phone", blink, (-1, 0), t=t)
-        buzz(p, 720, 880 - 79, t)
+        buzz(p, 720, 880 - 79, t); sfx(t0_of(5) + 0.05, "buzz")
         mum(p, 300, CY, 1.0, "neutral", "hips", False, look=(1, 0), talk=(int(lt * 6) % 2 == 0))
         for i, (bx, by) in enumerate(((300, 520), (470, 600), (220, 640))):
             if lt > i * 1.1:
+                sfx(t0_of(5) + i * 1.1, "pop")
                 bubble(p, bx, by, "Who's that?", tail=(-10 if i != 2 else 30, 60), k=(lt - i * 1.1) / 0.2)
     elif sc == 6:
         sofa(p, 540, 880, 380)
         kid(p, 540, 880, 1.05, "flat", "phone", blink, (0, 0), t=t)
+        if lt > 0.35: sfx(t0_of(6) + 0.35, "pop")
         bubble(p, 650, 560, "Nobody.", tail=(-60, 70), size=36, k=(lt - 0.35) / 0.2)
     elif sc == 7:
         sx, sy, sw, sh = big_phone(p, 540, 740)
@@ -155,6 +188,7 @@ def scene(p, sc, t, lt, li):
         c.restore()
         if lt > 0.15:
             pop(p, 720, 560, (lt - 0.15) / 0.25); heart(p, 720, 560, 55); c.restore()
+        if lt > 1.2: sfx(t0_of(10) + 1.2, "wrong")
         tick(p, 790, 615, 34, k=(lt - 1.2) / 0.2, ok=False)
     elif sc == 11:
         sx, sy, sw, sh = big_phone(p, 540, 740)
@@ -183,20 +217,20 @@ def scene(p, sc, t, lt, li):
                 bubble(p, cx + 55, 640, "?", tail=(-25, 35), size=30)
             label(p, cx, 875, txt, "Inter-ExtraBold.ttf", 26)
         # ticks: card 1 & 2 during "look… open your mouth", card 3 on "and ask"
-        if sub >= 1:
-            tick(p, 270, 960, 22, k=(t - segs[13]["start"]) / 0.2)
-            tick(p, 540, 960, 22, k=(t - segs[13]["start"] - 1.0) / 0.2)
-        if sub >= 2:
-            tick(p, 810, 960, 22, k=lt2 / 0.2)
+        for cx_, tt in ((270, T_LOOK), (540, T_OPEN), (810, T_ASK)):
+            if t >= tt:
+                sfx(tt, "tick"); tick(p, cx_, 960, 22, k=(t - tt) / 0.2)
     elif sc == 15:
         mum(p, 330, CY, 1.0, "neutral", "point", blink, look=(1, -1), glasses=True)
         p.line([(560, 760), (530, 1010)]); p.line([(820, 760), (850, 1010)])
         p.rrect(480, 560, 400, 230, 10, fill="#FFFFFF", lw=5)
         label(p, 680, 640, "Remarkable", "Gelasio-Bold.ttf", 54)
+        if lt > 0.2: sfx(t0_of(15) + 0.2, "tick")
         tick(p, 680, 720, 22, k=(lt - 0.2) / 0.2)
     elif sc == 16:
         kid(p, 770, CY, 1.0, "happy", "cert", blink, seated=False)
         mum(p, 330, CY, 1.0, "happy", "cert", blink)
+        sfx(t0_of(16) + 0.1, "tada")
         certificate(p, 550, 790, "Trust", 300, 170)
         sparkles(p, 545, 760, t, 1.25)
     elif sc == 17:
@@ -210,6 +244,10 @@ def scene(p, sc, t, lt, li):
         spy(p, t, kid_face="happy", kid_look=(0, 1), mum_face="neutral", mum_look=(-1, 1), sight=True, screen_fn=tiny_screen, blink=blink)
 
 
+def t0_of(li):
+    return max(0.0, segs[li]["start"] - 0.06)
+
+
 def render(fi):
     t = fi / FPS
     li = line_at(t)
@@ -221,7 +259,14 @@ def render(fi):
     c = cairo.Context(surf)
     c.set_source_rgba(*hexc(STY["bg"][first % 4])); c.paint()
     p = Pen(c)
-    c.save(); scene(p, sc, t, lt, li); c.restore()
+    c.save()
+    if sc != 0:  # slow push-in keeps every picture alive
+        z = 1 + 0.03 * min(1, lt / 4)
+        c.translate(540, 780); c.scale(z, z); c.translate(-540, -780)
+    else:  # hook: punch-in on the first frames
+        z = 1 + 0.10 * (1 - min(1, t / 0.35)) ** 2
+        c.translate(540, 760); c.scale(z, z); c.translate(-540, -760)
+    scene(p, sc, t, lt, li); c.restore()
     arr = np.ndarray((H, W, 4), np.uint8, surf.get_data())
     img = Image.fromarray(arr[:, :, [2, 1, 0]].copy())
     d = ImageDraw.Draw(img)
@@ -239,10 +284,69 @@ if os.environ.get("FRAMES"):
     for tt in os.environ["FRAMES"].split(","):
         render(int(float(tt) * FPS)).resize((540, 960)).save(f"{OUT}_{tt}.png")
     sys.exit()
+TMPV = OUT + ".noaudio.mp4"
 ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
-                       "-i", "-", "-i", VOICE, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "medium", "-crf", "18",
-                       "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", OUT], stdin=subprocess.PIPE)
+                       "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", TMPV], stdin=subprocess.PIPE)
 for fi in range(NF):
     ff.stdin.write(render(fi).tobytes())
 ff.stdin.close(); ff.wait()
+
+# ---- sound effects (synthesised, quiet, under the voice)
+import soundfile as sf
+SR = 44100
+
+
+def env(n, decay):
+    return np.exp(-np.arange(n) / (SR * decay))
+
+
+def tone(f, dur, decay, amp):
+    n = int(SR * dur); tt = np.arange(n) / SR
+    return amp * np.sin(2 * np.pi * f * tt) * env(n, decay) * np.minimum(1, np.arange(n) / 80)
+
+
+def make(kind):
+    if kind == "ding":
+        a = tone(1318.5, 0.5, 0.12, 0.5); b = tone(1760, 0.6, 0.16, 0.45)
+        out = np.zeros(int(SR * 0.75)); out[:len(a)] += a; out[int(SR * 0.11):int(SR * 0.11) + len(b)] += b; return out
+    if kind == "buzz":
+        n = int(SR * 0.7); tt = np.arange(n) / SR
+        gate = ((tt % 0.35) < 0.22).astype(float)
+        return 0.35 * np.sign(np.sin(2 * np.pi * 150 * tt)) * gate * np.minimum(1, np.arange(n) / 200) * 0.6
+    if kind == "pop":
+        n = int(SR * 0.09); tt = np.arange(n) / SR
+        f = 700 - 4500 * tt
+        return 0.5 * np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, 0.03)
+    if kind == "rise":
+        n = int(SR * 0.4); tt = np.arange(n) / SR
+        f = 300 + 900 * tt / 0.4
+        return 0.22 * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * tt / 0.4)
+    if kind == "scribble":
+        n = int(SR * 0.4); rng = np.random.default_rng(1)
+        noise = rng.standard_normal(n); noise = np.convolve(noise, np.ones(6) / 6, "same")
+        tt = np.arange(n) / SR
+        return 0.25 * noise * (0.6 + 0.4 * np.sin(2 * np.pi * 9 * tt)) * np.sin(np.pi * tt / 0.4)
+    if kind == "wrong":
+        return tone(220, 0.35, 0.12, 0.4) + tone(207, 0.35, 0.12, 0.3)
+    if kind == "tick":
+        a = tone(1046.5, 0.4, 0.1, 0.35); b = tone(1568, 0.4, 0.1, 0.3)
+        out = np.zeros(int(SR * 0.5)); out[:len(a)] += a; out[int(SR * 0.07):int(SR * 0.07) + len(b)] += b; return out
+    if kind == "tada":
+        out = np.zeros(int(SR * 1.2))
+        for i, f in enumerate((523.3, 659.3, 784, 1046.5)):
+            a = tone(f, 0.8, 0.25, 0.3); s0 = int(SR * 0.09 * i); out[s0:s0 + len(a)] += a
+        return out
+    return np.zeros(10)
+
+
+mix = np.zeros(int(SR * (DUR + 1.5)))
+for t_, k in SFX:
+    x = make(k); s0 = int(t_ * SR); mix[s0:s0 + len(x)] += x[:len(mix) - s0]
+mix *= 0.16  # keep effects well under the voice
+sfxwav = OUT + ".sfx.wav"; sf.write(sfxwav, mix.astype(np.float32), SR)
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", TMPV, "-i", VOICE, "-i", sfxwav, "-filter_complex",
+                "[1:a]aresample=44100,volume=1.0[v];[2:a]volume=1.0[s];[v][s]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[a]",
+                "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-t", f"{DUR:.2f}", OUT], check=True)
+os.remove(TMPV); os.remove(sfxwav)
+print("sfx", sorted(SFX))
 print("done", OUT, NF)
