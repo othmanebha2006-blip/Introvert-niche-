@@ -1,4 +1,4 @@
-# EP02: THE DRIP (he killed your dog)
+# UNUSED: THE DRIP (he killed your dog)
 Style: Ink Comic. Meter: DROPS. Secret word: THE. Crime shown only as an empty collar, never the act.
 Commas instead of full stops keep the generated voice moving.
 
