@@ -19,3 +19,9 @@ One 3D scene (three.js), one story, three render styles: `ink`, `clay`, `noir`.
 
       SS=1.25 node shot.js ep F range 0 3072 60
       ffmpeg -framerate 60 -i F/%04d.jpg -i mix.wav -c:v libx264 -crf 18 -pix_fmt yuv420p -shortest ep01.mp4
+
+# EP02: The Rack (60 fps)
+- `ep2.html`, `ep2.js`: 31 shots looked up by name in `ep02.json` (`shot`), so a new voice only needs new timings
+- `ep02/trim2.py` (pauses), then rubberband tempo 1.09, `ep02/caps2.py` (captions + shot starts), `ep02/epmix2.py` (voice + reference-video sounds only)
+
+      SS=1.5 node shot.js ep2 F range 0 4436 60
