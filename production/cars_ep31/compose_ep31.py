@@ -991,10 +991,10 @@ def beats(L, t, cars):
             kc(L, t, 'GR86', a('Toyota'), 780, BAR_Y + 40, 'red', 70)
             kc(L, t, 'TWINS', a('twin'), 540, IY + 60, 'yellow', 64)
     if between(t, a('Boxer is'), a('Wilderness')):
-        kc(L, t, 'BOXER ENGINE', a('Boxer is'), 540, BAR_Y - 30, 'blue', 70)
-        boxer_anim(L, t, a('Boxer is') + 0.2, 540, IY + 40)
+        kc(L, t, 'BOXER ENGINE', a('Boxer is'), 540, BAR_Y - 70, 'blue', 70)
+        boxer_anim(L, t, a('Boxer is') + 0.2, 540, IY - 30)
         if t >= a('punch'):
-            kc(L, t, 'PUNCH SIDE TO SIDE', a('punch'), 540, IY + 150, 'dark', 40)
+            kc(L, t, 'PUNCH SIDE TO SIDE', a('punch'), 540, IY + 70, 'dark', 40)
     # ---- Wilderness / Solterra
     if between(t, a('Wilderness'), a('Solterra')):
         name_key(L, t, 'WILDERNESS', a('Wilderness'), 'green', 96, hi_t=a('Wilderness'))
