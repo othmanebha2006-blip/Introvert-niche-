@@ -10,22 +10,22 @@ PX = 0.2  # px per mm in the SVG (rendered at 2x => 0.4 px/mm)
 
 # Real dimensions (mm) and shape points. d_* are distances from the FRONT bumper.
 CARS = {
- 'BRONCO_SPORT': dict(L=4387, H=1783, WB=2670, fo=772, r=360, name='Bronco Sport'),
- 'ESCAPE': dict(L=4585, H=1679, WB=2710, fo=843, r=355, name='Escape'),
- 'EXPLORER': dict(L=5049, H=1775, WB=3025, fo=910, r=380, name='Explorer'),
- 'EXPLORER_ST': dict(L=5049, H=1775, WB=3025, fo=910, r=385, name='Explorer ST'),
- 'EXPLORER_TIMBERLINE': dict(L=5049, H=1820, WB=3025, fo=910, r=390, name='Explorer Timberline'),
- 'EXPEDITION': dict(L=5334, H=1956, WB=3112, fo=999, r=420, name='Expedition'),
- 'EXPEDITION_MAX': dict(L=5636, H=1946, WB=3327, fo=1039, r=420, name='Expedition Max'),
- 'BRONCO_1966': dict(L=3850, H=1780, WB=2337, fo=680, r=365, name='Bronco 1966'),
- 'BRONCO_1993': dict(L=4620, H=1880, WB=2654, fo=884, r=380, name='Bronco 1993'),
- 'BIGBEND': dict(L=4811, H=1900, WB=2950, fo=837, r=405, name='Bronco Big Bend'),
- 'OUTERBANKS': dict(L=4811, H=1900, WB=2950, fo=837, r=400, name='Bronco Outer Banks'),
- 'BADLANDS': dict(L=4811, H=1930, WB=2950, fo=837, r=420, name='Bronco Badlands'),
- 'WILDTRAK': dict(L=4811, H=1950, WB=2950, fo=837, r=445, name='Bronco Wildtrak'),
- 'BRONCO_RAPTOR': dict(L=4810, H=2000, WB=2950, fo=837, r=470, name='Bronco Raptor'),
- 'EDGE': dict(L=4796, H=1735, WB=2849, fo=876, r=370, name='Edge'),
- 'MACH_E': dict(L=4724, H=1600, WB=2972, fo=788, r=360, name='Mustang Mach-E'),
+ 'OUTBACK': dict(L=4870, H=1675, WB=2745, fo=956, r=365, name='Outback'),
+ 'IMPREZA': dict(L=4475, H=1480, WB=2670, fo=812, r=330, name='Impreza'),
+ 'CROSSTREK': dict(L=4480, H=1615, WB=2670, fo=814, r=350, name='Crosstrek'),
+ 'FORESTER': dict(L=4655, H=1730, WB=2670, fo=893, r=355, name='Forester'),
+ 'ASCENT': dict(L=4998, H=1819, WB=2890, fo=948, r=375, name='Ascent'),
+ 'LEGACY': dict(L=4840, H=1500, WB=2750, fo=940, r=340, name='Legacy'),
+ 'WRX': dict(L=4669, H=1468, WB=2675, fo=897, r=340, name='WRX'),
+ 'WRX_STI': dict(L=4595, H=1475, WB=2650, fo=875, r=340, name='WRX STI'),
+ 'BRZ': dict(L=4265, H=1310, WB=2575, fo=760, r=325, name='BRZ'),
+ 'GR86': dict(L=4265, H=1310, WB=2575, fo=760, r=325, name='Toyota GR86'),
+ 'CROSSTREK_WILDERNESS': dict(L=4495, H=1660, WB=2670, fo=821, r=360, name='Crosstrek Wilderness'),
+ 'OUTBACK_WILDERNESS': dict(L=4890, H=1745, WB=2745, fo=965, r=375, name='Outback Wilderness'),
+ 'FORESTER_WILDERNESS': dict(L=4670, H=1760, WB=2670, fo=900, r=365, name='Forester Wilderness'),
+ 'SOLTERRA': dict(L=4690, H=1650, WB=2850, fo=828, r=365, name='Solterra'),
+ 'OUTBACK_1996': dict(L=4720, H=1550, WB=2630, fo=940, r=320, name='Outback 1996'),
+ 'IMPREZA_WRX_2002': dict(L=4415, H=1440, WB=2525, fo=850, r=315, name='Impreza WRX 2002'),
 }
 
 

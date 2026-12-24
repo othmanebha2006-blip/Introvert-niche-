@@ -700,18 +700,18 @@ def cheat_sheet(fr, tr):
     d.rounded_rectangle((4, 4, 944, 744), radius=36, fill=(255, 255, 255), outline=INK, width=6)
     d.rounded_rectangle((4, 4, 944, 104), radius=36, fill=(30, 30, 30))
     d.rectangle((4, 70, 944, 104), fill=(30, 30, 30))
-    d.text((474, 56), 'FORD SUVS · CHEAT SHEET', font=font(FONT_MONO, 38), fill=YEL, anchor='mm')
+    d.text((474, 56), 'SUBARU · CHEAT SHEET', font=font(FONT_MONO, 38), fill=YEL, anchor='mm')
     rows = [
-        (['BRONCO SPORT', 'ESCAPE'], 'orange', 'SMALL'),
-        (['EXPLORER'], 'blue', 'MIDSIZE, 3 ROWS'),
-        (['EXPEDITION', 'MAX'], 'dark', 'BIGGEST'),
-        (['BRONCO'], 'orange', 'WILD HORSE'),
-        (['BIG BEND', 'OUTER BANKS', 'BADLANDS'], 'gold', 'PLACES'),
-        (['WILDTRAK', 'RAPTOR'], 'red', 'OFF ROAD'),
-        (['ST'], 'red', 'FAST EXPLORER'),
-        (['TIMBERLINE'], 'green', 'OFF ROAD EXPLORER'),
-        (['EDGE'], 'ghost', 'GONE'),
-        (['MACH-E'], 'teal', 'ELECTRIC'),
+        (['IMPREZA'], 'blue', 'SMALL, BOLD FEAT'),
+        (['CROSSTREK'], 'orange', 'LIFTED IMPREZA'),
+        (['FORESTER'], 'green', 'FOREST'),
+        (['OUTBACK'], 'gold', 'AUSTRALIA'),
+        (['ASCENT'], 'blue', 'BIGGEST, CLIMB'),
+        (['LEGACY'], 'ghost', 'GONE'),
+        (['WRX', 'STI'], 'orange', 'RALLY, RACING'),
+        (['BRZ'], 'blue', 'TWIN OF GR86'),
+        (['WILDERNESS'], 'green', 'OFF ROAD'),
+        (['SOLTERRA'], 'teal', 'ELECTRIC'),
     ]
     y = 146
     for keys, st, lab in rows:

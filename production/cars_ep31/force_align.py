@@ -2,11 +2,10 @@
 import json, re, wave, sys
 from pocketsphinx import Decoder
 
-REP = {"you're": "you're", "it's": "it's", 'SUV': 's u v', 'SUVs': 's u vs', 'Bronco': 'bronco', 'bronco': 'bronco', 'Max': 'max',
-       '1966': 'nineteen sixty six', '1996': 'nineteen ninety six', '2021': 'twenty twenty one', 'Wildtrak': 'wild track',
-       'Raptor': 'raptor', 'ST': 's t', 'Timberline': 'timberline', 'Mach-E': 'mach e', 'Badlands': 'bad lands',
-       'Expedition': 'expedition', 'Explorer': 'explorer', 'Escape': 'escape', 'Edge': 'edge', 'Dakota': 'dakota',
-       'Carolina': 'carolina', 'Texas': 'texas', 'Bend': 'bend', 'Banks': 'banks', 'midsize': 'mid size', 'comfy': 'comfy', 'untamed': 'un tamed'}
+REP = {"that's": "that's", "it's": "it's", 'SUV': 's u v', 'WRX': 'w r x', 'STI': 's t i', 'BRZ': 'b r z', 'GR86': 'g r eighty six',
+       'Subaru': 'subaru', 'Impreza': 'im press a', 'Crosstrek': 'cross trek', 'Forester': 'forester', 'Outback': 'outback',
+       'Ascent': 'ascent', 'Legacy': 'legacy', 'Tecnica': 'tech nick a', 'Solterra': 'sol terra', 'Wilderness': 'wilderness',
+       'Toyota': 'toyota', 'trek': 'trek', 'zenith': 'zenith', 'Latin': 'latin', 'Experimental': 'experimental'}
 
 
 def main(wav, script, out):

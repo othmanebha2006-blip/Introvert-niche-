@@ -1,4 +1,4 @@
-"""Episode 30: "Every Ford SUV name explained in one minute" (US audience, grid hook) (Style 1, 60 fps).
+"""Episode 31: "Every Subaru name explained in one minute" (US audience, grid hook) (Style 1, 60 fps).
 Rear-view badge hook (rules 4a) ending by ~2 s, flat #E6E6E3 background (user, 10 Dec 2026), standard encode as the hit videos.
 
 usage: python3 compose_ep6.py [--frames t,t,...]
@@ -119,7 +119,7 @@ def glow(L, x, y, r, a):
 
 
 def T_OUT():
-    return ph('small')
+    return ph('star')
 
 
 def hook_zoom(t):
@@ -686,15 +686,14 @@ def lasso(L, x, y, t, t0, r=70):
 
 
 # ======================================================================= GRID HOOK (user, 22 Dec 2026)
-# The user asked for the old hook back: one famous car appears on "Every", then every car of the video shows up
-# driving slowly in place, row under row.
-HERO = 'OUTERBANKS'
-GRID_KEYS = ['BRONCO_SPORT', 'ESCAPE', 'EDGE', 'MACH_E',
-             'EXPLORER', 'EXPLORER_ST', 'EXPLORER_TIMBERLINE', 'EXPEDITION',
-             'EXPEDITION_MAX', 'BRONCO_1966', 'BRONCO_1993', 'BIGBEND',
-             'OUTERBANKS', 'BADLANDS', 'WILDTRAK', 'BRONCO_RAPTOR']
+# One famous car appears on "Every", then every car of the video shows up driving slowly in place, row under row.
+HERO = 'OUTBACK'
+GRID_KEYS = ['IMPREZA', 'CROSSTREK', 'FORESTER', 'OUTBACK',
+             'ASCENT', 'LEGACY', 'WRX', 'WRX_STI',
+             'BRZ', 'GR86', 'SOLTERRA', 'IMPREZA_WRX_2002',
+             'OUTBACK_1996', 'CROSSTREK_WILDERNESS', 'OUTBACK_WILDERNESS', 'FORESTER_WILDERNESS']
 HERO_SC = 0.19
-GRID_SC = 0.043
+GRID_SC = 0.045
 GRID = {k: (150 + 260 * (i % 4), 400 + 140 * (i // 4)) for i, k in enumerate(GRID_KEYS)}
 
 
@@ -704,7 +703,7 @@ def T_SHRINK():
 
 def hook(L, t):
     a = ph
-    t0, t_land = a('Every'), a('SUV') + 0.1
+    t0, t_land = a('Every'), a('Subaru') + 0.25
     t_sh, t_out = T_SHRINK(), T_OUT()
     trav = _V.CRUISE * t
     if t < t_sh:
@@ -742,63 +741,126 @@ def hook(L, t):
         draw_car(L, k, cx, y, sc, travel=trav * sc / HERO_SC + cx + i * 50, t=t)
 
 
+# ======================================================================= drawn props
+def star_pts(cx, cy, r, ri=None):
+    ri = ri or r * 0.42
+    return [(cx + (r if i % 2 == 0 else ri) * math.cos(math.radians(-90 + 36 * i)),
+             cy + (r if i % 2 == 0 else ri) * math.sin(math.radians(-90 + 36 * i))) for i in range(10)]
+
+
+LOGO_W, LOGO_H = 560, 340
+LOGO_STARS = [(175, 165, 78), (335, 118, 36), (420, 150, 36), (318, 215, 36), (400, 245, 36), (478, 210, 36)]
+
+
 @functools.lru_cache(None)
-def map_pin(size=110):
-    S = 3; w, h = int(size * 0.8) * S, size * S
-    im = Image.new('RGBA', (w + 12 * S, h + 12 * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    cx, r = w / 2 + 6 * S, w / 2
-    d.polygon([(cx - r * 0.75, r * 1.5), (cx + r * 0.75, r * 1.5), (cx, h)], fill=(230, 50, 45), outline=INK)
-    d.ellipse((cx - r, 6 * S, cx + r, 6 * S + 2 * r), fill=(230, 50, 45), outline=INK, width=5 * S)
-    d.line([(cx - r * 0.72, r * 1.55), (cx, h), (cx + r * 0.72, r * 1.55)], fill=INK, width=5 * S)
-    d.ellipse((cx - r * 0.4, 6 * S + r * 0.6, cx + r * 0.4, 6 * S + r * 1.4), fill=(255, 255, 255), outline=INK, width=4 * S)
-    return im.resize((im.width // S, im.height // S), Image.LANCZOS)
+def stars_logo():
+    S = 3
+    im = Image.new('RGBA', (LOGO_W * S, LOGO_H * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.ellipse((6 * S, 6 * S, (LOGO_W - 6) * S, (LOGO_H - 6) * S), fill=(20, 62, 150), outline=INK, width=9 * S)
+    d.ellipse((24 * S, 24 * S, (LOGO_W - 24) * S, (LOGO_H - 24) * S), outline=(200, 205, 215), width=5 * S)
+    for x, y, r in LOGO_STARS:
+        d.polygon([(px * S, py * S) for px, py in star_pts(x, y, r)], fill=(245, 245, 245))
+    return im.resize((LOGO_W, LOGO_H), Image.LANCZOS)
 
 
-def siren(L, x, y, t, t0):
+LOGO_CX, LOGO_CY = 540, 640
+
+
+def logo_scene(L, t, t0):
+    pop(L, stars_logo(), LOGO_CX, LOGO_CY, t - t0, dur=0.4)
+    a = ph
+    d = ImageDraw.Draw(L)
+    ox, oy = LOGO_CX - LOGO_W / 2, LOGO_CY - LOGO_H / 2
+    if a('one big') <= t < a('five'):
+        x, y, r = LOGO_STARS[0]
+        p = ease_out(clamp01((t - a('one big')) / 0.3))
+        rr = (r + 22) * p
+        d.ellipse((ox + x - rr, oy + y - rr, ox + x + rr, oy + y + rr), outline=YEL, width=10)
+    if t >= a('five'):
+        p = ease_out(clamp01((t - a('five')) / 0.3))
+        for x, y, r in LOGO_STARS[1:]:
+            rr = (r + 12) * p
+            d.ellipse((ox + x - rr, oy + y - rr, ox + x + rr, oy + y + rr), outline=YEL, width=7)
+    if a('six') <= t < a('one big'):
+        for i, (x, y, r) in enumerate(LOGO_STARS):
+            ti = a('six') + i * 0.12
+            if t >= ti:
+                pop(L, keycap(str(i + 1), 'yellow', 34, pad=8), ox + x, oy + y - r - 26, t - ti)
+
+
+@functools.lru_cache(None)
+def japan_flag(w=150):
+    h = int(w * 0.66)
+    im = Image.new('RGBA', (w + 8, h + 8), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rectangle((4, 4, w + 4, h + 4), fill=(255, 255, 255), outline=INK, width=5)
+    r = h * 0.3
+    d.ellipse((w / 2 + 4 - r, h / 2 + 4 - r, w / 2 + 4 + r, h / 2 + 4 + r), fill=(200, 16, 46))
+    return im
+
+
+@functools.lru_cache(None)
+def australia_flag(w=150):
+    h = w // 2
+    im = Image.new('RGBA', (w + 8, h + 8), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rectangle((4, 4, w + 4, h + 4), fill=(0, 36, 125), outline=INK, width=5)
+    hw, hh = w // 2, h // 2
+    d.rectangle((4, 4, hw + 4, hh + 4), fill=(0, 36, 125))
+    d.line((4, 4, hw + 4, hh + 4), fill=(255, 255, 255), width=7); d.line((hw + 4, 4, 4, hh + 4), fill=(255, 255, 255), width=7)
+    d.line((hw // 2 + 4, 4, hw // 2 + 4, hh + 4), fill=(255, 255, 255), width=10); d.line((4, hh // 2 + 4, hw + 4, hh // 2 + 4), fill=(255, 255, 255), width=10)
+    d.line((hw // 2 + 4, 4, hw // 2 + 4, hh + 4), fill=(200, 16, 46), width=5); d.line((4, hh // 2 + 4, hw + 4, hh // 2 + 4), fill=(200, 16, 46), width=5)
+    for (x, y, r) in [(hw * 0.5, h * 0.75, 14), (w * 0.75, h * 0.22, 8), (w * 0.86, h * 0.45, 8), (w * 0.75, h * 0.8, 8), (w * 0.64, h * 0.5, 8)]:
+        d.polygon(star_pts(x + 4, y + 4, r, r * 0.45), fill=(255, 255, 255))
+    d.rectangle((4, 4, w + 4, h + 4), outline=INK, width=5)
+    return im
+
+
+def boxer_anim(L, t, t0, cx, cy):
     if t < t0:
         return
-    on = int(t * 6) % 2
-    for dx, col in ((-34, (230, 40, 40)), (34, (40, 90, 240))):
-        a = 1.0 if (dx < 0) == bool(on) else 0.35
-        r = 46
-        over = Image.new('RGBA', (r * 2, r * 2), (0, 0, 0, 0))
-        ImageDraw.Draw(over).ellipse((0, 0, r * 2 - 1, r * 2 - 1), fill=col + (int(200 * a),))
-        over = over.filter(ImageFilter.GaussianBlur(10))
-        paste_clip(L, over, int(x + dx - r), int(y - r))
+    p = ease_out(clamp01((t - t0) / 0.3))
     d = ImageDraw.Draw(L)
-    d.rounded_rectangle((x - 64, y - 18, x + 64, y + 18), radius=14, outline=INK, width=6, fill=(250, 250, 250))
-    d.rounded_rectangle((x - 60, y - 14, x - 4, y + 14), radius=10, fill=(230, 40, 40) if on else (120, 30, 30))
-    d.rounded_rectangle((x + 4, y - 14, x + 60, y + 14), radius=10, fill=(40, 90, 240) if not on else (30, 40, 110))
+    s = 0.6 + 0.4 * p
+    k = math.sin((t - t0) * 9.0)
+    bw, bh = 90 * s, 120 * s
+    d.rounded_rectangle((cx - bw, cy - bh / 2, cx + bw, cy + bh / 2), radius=16, fill=(120, 126, 136), outline=INK, width=7)
+    d.ellipse((cx - 24 * s, cy - 24 * s, cx + 24 * s, cy + 24 * s), fill=(60, 64, 72), outline=INK, width=5)
+    for side in (-1, 1):
+        off = (40 + 30 * (k * side)) * s
+        x0 = cx + side * (bw + 10 * s)
+        x1 = x0 + side * (off + 60 * s)
+        xa, xb = sorted((x0, x1))
+        d.rounded_rectangle((xa, cy - 34 * s, xb, cy + 34 * s), radius=10, fill=(200, 204, 210), outline=INK, width=6)
+        for j in range(3):
+            xx = x1 - side * (14 + j * 12) * s
+            d.line((xx, cy - 34 * s, xx, cy + 34 * s), fill=INK, width=3)
+        cyl_x = cx + side * (bw + 120 * s)
+        d.rounded_rectangle((min(cx + side * bw, cyl_x), cy - 46 * s, max(cx + side * bw, cyl_x), cy + 46 * s), radius=12, outline=INK, width=7)
 
 
 def build():
     SEGS.clear()
     SHAKES.clear()
     a = ph
-    seg('BRONCO_SPORT', T_OUT(), a('The Bronco Sport'), kf=[(T_OUT(), 300, GY, 0.09)])
-    seg('EXPEDITION_MAX', a('huge'), a('The Bronco Sport'), kf=[(a('huge'), 770, GY, 0.09)])
-    seg('BRONCO_SPORT', a('The Bronco Sport'), a('Escape'))
-    seg('ESCAPE', a('Escape'), a('The Explorer'))
-    seg('EXPLORER', a('The Explorer'), a('The Expedition'))
-    seg('EXPEDITION', a('The Expedition'), a('Max'))
-    seg('EXPEDITION_MAX', a('Max'), a('Then the Bronco'))
-    seg('BIGBEND', a('Then the Bronco'), a('first one'))
-    seg('BRONCO_1966', a('first one'), a('died'))
-    seg('BRONCO_1993', a('died'), a('came back'))
-    seg('WILDTRAK', a('came back'), a('Big Bend'))
-    seg('BIGBEND', a('Big Bend'), a('Outer Banks'))
-    seg('OUTERBANKS', a('Outer Banks'), a('Badlands'))
-    seg('BADLANDS', a('Badlands'), a('national'))
-    seg('BIGBEND', a('national'), a('North Carolina'))
-    seg('OUTERBANKS', a('North Carolina'), a('rocky'))
-    seg('BADLANDS', a('rocky'), a('Wildtrak'))
-    seg('WILDTRAK', a('Wildtrak'), a('Bronco Raptor'))
-    seg('BRONCO_RAPTOR', a('Bronco Raptor'), a('On the Explorer'))
-    seg('EXPLORER_ST', a('On the Explorer'), a('Timberline'))
-    seg('EXPLORER_TIMBERLINE', a('Timberline'), a('The Edge'))
-    seg('EDGE', a('The Edge'), a('Mustang Mach-E'))
-    seg('MACH_E', a('Mustang Mach-E'), a('So a'))
-    seg('OUTERBANKS', a('So a'), a('And if you'))
+    seg('IMPREZA', a('The Impreza'), a('The Crosstrek'))
+    seg('CROSSTREK', a('The Crosstrek'), a('The Forester'))
+    seg('FORESTER', a('The Forester'), a('Outback'))
+    seg('OUTBACK', a('Outback'), a('famous'), swaps=[])
+    seg('OUTBACK_1996', a('famous'), a('The Ascent'))
+    seg('ASCENT', a('The Ascent'), a('The Legacy'))
+    seg('LEGACY', a('The Legacy'), a('Now the fast'))
+    seg('IMPREZA_WRX_2002', a('Now the fast'), a('WRX'))
+    seg('WRX', a('WRX'), a('STI'))
+    seg('WRX_STI', a('STI'), a('BRZ'))
+    seg('BRZ', a('BRZ'), a('twin'))
+    seg('BRZ', a('twin'), a('Boxer is'), kf=[(a('twin'), 300, GY, 0.1)])
+    seg('GR86', a('twin'), a('Boxer is'), kf=[(a('twin'), 780, GY, 0.1)])
+    seg('WRX', a('Boxer is'), a('Wilderness'))
+    seg('OUTBACK_WILDERNESS', a('Wilderness'), a('Solterra'))
+    seg('SOLTERRA', a('Solterra'), a('So a'))
+    seg('CROSSTREK_WILDERNESS', a('So a'), a('And if you'))
 
 
 # ======================================================================= scenes
@@ -807,7 +869,7 @@ def scene_layer(t):
     a = ph
     # user, 19 Dec 2026: faded mountains + asphalt road under every car
     road = t < T_SHRINK() or T_OUT() <= t < a('And if you')
-    if road:
+    if road and not between(t, T_OUT() + 0.3, a('The Impreza')):
         mountains_road(L, t, GY)
     if t < T_OUT() + 0.45:
         hook(L, t)
@@ -815,10 +877,8 @@ def scene_layer(t):
     if active and t >= T_OUT():
         k = max(seg_state(s, t)['lines'] for s in active)
         speed_lines(L, t, 400, GY - 20, k)
-    if between(t, a('longer'), a('Then the Bronco')):
-        ghost_behind(L, 'EXPEDITION', 'EXPEDITION_MAX', align='front')
-    if between(t, a('bones'), a('Escape')):
-        ghost_behind(L, 'ESCAPE', 'BRONCO_SPORT', align='front')
+    if between(t, a('lifted'), a('The Forester')):
+        ghost_behind(L, 'IMPREZA', 'CROSSTREK', align='front')
     cars = draw_cars(L, t)
     beats(L, t, cars)
     return L
@@ -840,132 +900,129 @@ def kc(L, t, label, t0, x, y, style='dark', size=50):
 def beats(L, t, cars):
     a = ph
     LX, RX, IY = 190, 890, 405
-    # ---- small to huge, names = where you're going
-    if between(t, T_OUT(), a('The Bronco Sport')):
-        if t < a('names'):
-            kc(L, t, 'SMALL', a('small'), 300, 560, 'dark', 54)
-            kc(L, t, 'HUGE', a('huge'), 770, 520, 'red', 64)
+    # ---- hook text over the grid
+    if between(t, a('Subaru is'), T_OUT()):
+        kc(L, t, 'SUBARU', a('Subaru is'), 540, BAR_Y, 'blue', 90)
+    # ---- six stars
+    if between(t, T_OUT(), a('The Impreza')):
+        logo_scene(L, t, T_OUT())
+        if t < a('six'):
+            pop(L, japan_flag(130), LX + 10, IY - 60, t - T_OUT())
+            kc(L, t, 'STAR CLUSTER', T_OUT(), 620, IY - 60, 'blue', 56)
+        elif t < a('one big'):
+            kc(L, t, '6 STARS', a('six'), 540, IY - 60, 'yellow', 64)
+        elif t < a('five'):
+            kc(L, t, 'PARENT COMPANY', a('parent'), 540, IY - 60, 'dark', 52)
         else:
-            kc(L, t, 'NAMES', a('names'), 540, BAR_Y, 'yellow', 90)
-            if t >= a('where'):
-                pop(L, map_pin(110), 540, IY + 10, t - a('where'))
-    # ---- Bronco Sport / Escape
-    if between(t, a('The Bronco Sport'), a('Escape')):
-        name_key(L, t, 'BRONCO SPORT', a('The Bronco Sport'), 'orange', 84, hi_t=a('The Bronco Sport'))
-        if t < a('bones'):
+            kc(L, t, '5 MERGED COMPANIES', a('five'), 540, IY - 60, 'dark', 48)
+    # ---- Impreza / Crosstrek / Forester
+    if between(t, a('The Impreza'), a('The Crosstrek')):
+        name_key(L, t, 'IMPREZA', a('The Impreza'), 'blue', 100, hi_t=a('The Impreza'))
+        if t < a('Italian'):
             kc(L, t, 'SMALL ONE', a('small one'), 540, IY, 'dark', 56)
         else:
-            kc(L, t, 'SAME BONES', a('bones'), 540, IY, 'dark', 56)
-    if between(t, a('Escape'), a('The Explorer')):
-        name_key(L, t, 'ESCAPE', a('Escape'), 'blue', 96, hi_t=a('Escape'))
-        if t < a('daily'):
-            kc(L, t, 'COMPACT FAMILY SUV', a('compact'), 540, IY, 'blue', 46)
+            kc(L, t, 'ITALIAN', a('Italian'), LX + 90, IY, 'green', 52)
+            kc(L, t, 'BOLD FEAT', a('bold'), 770, IY, 'gold', 56)
+    if between(t, a('The Crosstrek'), a('The Forester')):
+        if t < a('cross plus'):
+            name_key(L, t, 'CROSSTREK', a('The Crosstrek'), 'orange', 96, hi_t=a('The Crosstrek'))
+            if t >= a('lifted'):
+                pop(L, up_arrow(110), LX + 20, IY, t - a('lifted'))
+                kc(L, t, 'LIFTED IMPREZA', a('lifted'), 620, IY, 'dark', 50)
         else:
-            kc(L, t, 'DAILY COMMUTE', a('daily'), 540, IY, 'dark', 52)
-    # ---- Explorer / Expedition
-    if between(t, a('The Explorer'), a('The Expedition')):
-        name_key(L, t, 'EXPLORER', a('The Explorer'), 'blue', 96, hi_t=a('The Explorer'))
-        if t < a('best'):
-            kc(L, t, 'MIDSIZE', a('midsize'), LX + 90, IY, 'dark', 54)
-            kc(L, t, '3 ROWS', a('three'), 760, IY, 'blue', 56)
+            boxes = keys_row(L, t, [('CROSS', 'orange', a('cross plus')), ('+', 'white', a('cross plus') + 0.2),
+                                    ('TREK', 'orange', a('cross plus') + 0.45)], a('cross plus'), size=84, gap=16)
+    if between(t, a('The Forester'), a('Outback')):
+        name_key(L, t, 'FORESTER', a('The Forester'), 'green', 100, hi_t=a('The Forester'))
+        kc(L, t, 'MADE FOR THE FOREST', a('forest'), 540, IY, 'dark', 46)
+    # ---- Outback
+    if between(t, a('Outback'), a('The Ascent')):
+        name_key(L, t, 'OUTBACK', a('Outback'), 'gold', 100, hi_t=a('Outback'))
+        if t < a('famous'):
+            if t >= a('Australian'):
+                pop(L, australia_flag(140), LX + 20, IY, t - a('Australian'))
+                kc(L, t, 'AUSTRALIAN DESERT', a('Australian'), 640, IY, 'gold', 46)
         else:
-            if t >= a('American'):
-                pop(L, usa_flag(120), LX + 10, IY, t - a('American'))
-            kc(L, t, 'BEST SELLING SUV', a('best'), 640, IY, 'gold', 48)
-    if between(t, a('The Expedition'), a('Max')):
-        name_key(L, t, 'EXPEDITION', a('The Expedition'), 'dark', 90, hi_t=a('The Expedition'))
-        kc(L, t, 'BIGGEST', a('biggest'), 540, IY, 'red', 60)
-    if between(t, a('Max'), a('Then the Bronco')):
-        boxes = keys_row(L, t, [('EXPEDITION', 'dark', a('Max') - 0.2), ('MAX', 'red', a('Max'))], a('Max') - 0.2, size=76, gap=18)
-        circle_key(L, t, boxes, 1, a('Max'))
-        if t < a('cargo'):
-            kc(L, t, 'LONGER', a('longer'), 540, IY, 'dark', 58)
+            pop(L, usa_flag(120), LX + 10, IY, t - a('America'))
+            kc(L, t, 'FAMOUS IN AMERICA', a('famous'), 640, IY, 'dark', 46)
+    # ---- Ascent / Legacy
+    if between(t, a('The Ascent'), a('The Legacy')):
+        name_key(L, t, 'ASCENT', a('The Ascent'), 'blue', 100, hi_t=a('The Ascent'))
+        if t < a('climb'):
+            kc(L, t, 'BIGGEST', a('biggest'), LX + 80, IY, 'red', 56)
+            kc(L, t, '3 ROWS', a('three'), 780, IY, 'blue', 56)
         else:
-            pop(L, crate(100), LX + 40, IY, t - a('cargo'))
-            kc(L, t, 'MORE CARGO', a('cargo'), 620, IY, 'dark', 54)
-    # ---- the Bronco story
-    if between(t, a('Then the Bronco'), a('Now the trims')):
-        name_key(L, t, 'BRONCO', a('Then the Bronco'), 'orange', 100, hi_t=a('Then the Bronco'))
-        if t < a('first one'):
-            kc(L, t, 'UNTAMED WILD HORSE', a('untamed'), 540, IY, 'dark', 46)
-        elif t < a('died'):
-            kc(L, t, 'FIRST ONE', a('first one'), LX + 110, IY, 'dark', 52)
-            kc(L, t, '1966', a('1966'), 780, IY, 'gold', 60)
-        elif t < a('white'):
-            kc(L, t, 'DIED', a('died'), LX + 90, IY, 'red', 56)
-            kc(L, t, '1996', a('1996'), 760, IY, 'gold', 60)
-        elif t < a('came back'):
-            siren(L, LX + 40, IY, t, a('white'))
-            kc(L, t, 'POLICE CHASE', a('chase'), 640, IY, 'dark', 52)
+            pop(L, icon('rocks', 120), LX + 20, IY, t - a('climb'))
+            kc(L, t, 'ASCENT = CLIMB', a('climb'), 640, IY, 'dark', 50)
+    if between(t, a('The Legacy'), a('Now the fast')):
+        boxes = name_key(L, t, 'LEGACY', a('The Legacy'), 'red', 100, hi_t=a('The Legacy'))
+        if t < a('gone'):
+            kc(L, t, 'FAMILY SEDAN', a('family sedan'), 540, IY, 'dark', 54)
         else:
-            kc(L, t, 'CAME BACK', a('came back'), LX + 120, IY, 'green', 52)
-            kc(L, t, '2021', a('2021'), 790, IY, 'gold', 60)
-    # ---- trims = real places
-    if between(t, a('Now the trims'), a('Wildtrak')):
-        if t < a('Big Bend'):
-            kc(L, t, 'TRIMS', a('trims'), 540, BAR_Y, 'yellow', 100)
-        elif t < a('real'):
-            boxes = keys_row(L, t, [('BIG BEND', 'gold', a('Big Bend')), ('OUTER BANKS', 'green', a('Outer Banks')),
-                                    ('BADLANDS', 'red', a('Badlands'))], a('Big Bend'), size=48, gap=12)
-            cur = cur_of(t, [(a('Big Bend'), 0), (a('Outer Banks'), 1), (a('Badlands'), 2)])
-            circle_key(L, t, boxes, cur[1], cur[0])
-        elif t < a('national'):
-            pop(L, usa_flag(130), LX + 20, IY, t - a('real'))
-            kc(L, t, 'REAL PLACES', a('real'), 640, IY, 'dark', 56)
-        elif t < a('North Carolina'):
-            name_key(L, t, 'BIG BEND', a('national'), 'gold', 90)
-            kc(L, t, 'NATIONAL PARK', a('national'), LX + 140, IY, 'green', 46)
-            kc(L, t, 'TEXAS', a('Texas'), 820, IY, 'red', 54)
-        elif t < a('rocky'):
-            name_key(L, t, 'OUTER BANKS', a('North Carolina'), 'green', 84)
-            kc(L, t, 'NORTH CAROLINA COAST', a('North Carolina'), 540, IY, 'blue', 44)
-        else:
-            name_key(L, t, 'BADLANDS', a('rocky'), 'red', 90)
-            pop(L, icon('rocks', 120), LX + 20, IY, t - a('rocky'))
-            kc(L, t, 'SOUTH DAKOTA', a('South Dakota'), 640, IY, 'dark', 52)
-    if between(t, a('Wildtrak'), a('Bronco Raptor')):
-        name_key(L, t, 'WILDTRAK', a('Wildtrak'), 'blue', 96, hi_t=a('Wildtrak'))
-        kc(L, t, 'HIGH SPEED OFF ROAD', a('high'), 540, IY, 'dark', 46)
-    if between(t, a('Bronco Raptor'), a('On the Explorer')):
-        keys_row(L, t, [('BRONCO', 'orange', a('Bronco Raptor')), ('RAPTOR', 'red', a('Bronco Raptor') + 0.25)], a('Bronco Raptor'), size=84, gap=18)
-        kc(L, t, 'DESERT RACER', a('desert'), 540, IY, 'gold', 54)
-    # ---- Explorer trims
-    if between(t, a('On the Explorer'), a('The Edge')):
-        second = ('ST', 'red', a('ST')) if t < a('Timberline') else ('TIMBERLINE', 'green', a('Timberline'))
-        boxes = keys_row(L, t, [('EXPLORER', 'blue', a('On the Explorer')), second], a('On the Explorer'), size=74, gap=18)
-        circle_key(L, t, boxes, 1, second[2])
-        if t < a('Timberline'):
-            if t < a('Ford Performance'):
-                kc(L, t, 'FAST ONE', a('fast'), 540, IY + 20, 'red', 56)
-            else:
-                kc(L, t, 'FORD PERFORMANCE', a('Ford Performance'), 540, IY + 20, 'blue', 48)
-        else:
-            kc(L, t, 'OFF ROAD', a('off', 2), 540, IY + 20, 'green', 58)
-    # ---- Edge / Mach-E
-    if between(t, a('The Edge'), a('Mustang Mach-E')):
-        boxes = name_key(L, t, 'EDGE', a('The Edge'), 'dark', 110, hi_t=a('The Edge'))
-        if t >= a('gone'):
             red_x(L, boxes[0][0], boxes[0][1], 70, t - a('gone'))
-            pop(L, usa_flag(120), LX + 20, IY, t - a('gone'))
-            kc(L, t, 'GONE IN AMERICA', a('gone'), 640, IY, 'red', 48)
-    if between(t, a('Mustang Mach-E'), a('So a')):
-        name_key(L, t, 'MUSTANG MACH-E', a('Mustang Mach-E'), 'blue', 76, hi_t=a('Mustang Mach-E'))
-        if t < a('borrowed'):
+            kc(L, t, 'GONE', a('gone'), 540, IY, 'red', 64)
+    # ---- fast ones
+    if between(t, a('Now the fast'), a('WRX')):
+        kc(L, t, 'FAST ONES', a('Now the fast'), 540, BAR_Y, 'yellow', 96)
+    if between(t, a('WRX'), a('STI')):
+        if t < a('World'):
+            name_key(L, t, 'WRX', a('WRX'), 'orange', 110, hi_t=a('WRX'))
+        else:
+            boxes = keys_row(L, t, [('W', 'orange', a('World')), ('R', 'orange', a('World') + 0.35), ('X', 'orange', a('World') + 0.7)],
+                             a('World'), size=96, gap=20)
+            kc(L, t, 'WORLD RALLY EXPERIMENTAL', a('World'), 540, IY + 10, 'dark', 40)
+    if between(t, a('STI'), a('BRZ')):
+        name_key(L, t, 'STI', a('STI'), 'blue', 110, hi_t=a('STI'))
+        if t < a('racing'):
+            kc(L, t, 'SUBARU TECNICA INTERNATIONAL', a('Subaru Tecnica'), 540, IY, 'dark', 36)
+        else:
+            pop(L, icon('trophy', 110), LX + 20, IY, t - a('racing'))
+            kc(L, t, 'RACING TEAM', a('racing'), 640, IY, 'gold', 54)
+    if between(t, a('BRZ'), a('Boxer is')):
+        if t < a('twin'):
+            items = [('B', 'blue', a('boxer engine')), ('R', 'blue', a('rear')), ('Z', 'blue', a('zenith'))]
+            boxes = keys_row(L, t, items, a('BRZ'), size=100, gap=20)
+            cur = cur_of(t, [(a('boxer engine'), 0), (a('rear'), 1), (a('zenith'), 2)])
+            if cur:
+                circle_key(L, t, boxes, cur[1], cur[0])
+                kc(L, t, ['BOXER ENGINE', 'REAR WHEEL DRIVE', 'ZENITH'][cur[1]], cur[0], 540, IY + 10, 'dark', 50)
+        else:
+            kc(L, t, 'BRZ', a('twin'), 300, BAR_Y + 40, 'blue', 70)
+            kc(L, t, 'GR86', a('Toyota'), 780, BAR_Y + 40, 'red', 70)
+            kc(L, t, 'TWINS', a('twin'), 540, IY + 60, 'yellow', 64)
+    if between(t, a('Boxer is'), a('Wilderness')):
+        kc(L, t, 'BOXER ENGINE', a('Boxer is'), 540, BAR_Y - 30, 'blue', 70)
+        boxer_anim(L, t, a('Boxer is') + 0.2, 540, IY + 40)
+        if t >= a('punch'):
+            kc(L, t, 'PUNCH SIDE TO SIDE', a('punch'), 540, IY + 150, 'dark', 40)
+    # ---- Wilderness / Solterra
+    if between(t, a('Wilderness'), a('Solterra')):
+        name_key(L, t, 'WILDERNESS', a('Wilderness'), 'green', 96, hi_t=a('Wilderness'))
+        if t < a('clearance'):
+            kc(L, t, 'OFF ROAD TRIM', a('off road'), 540, IY, 'dark', 54)
+        else:
+            pop(L, up_arrow(110), LX + 20, IY, t - a('clearance'))
+            kc(L, t, 'MORE CLEARANCE', a('clearance'), 640, IY, 'green', 50)
+    if between(t, a('Solterra'), a('So a')):
+        if t < a('sun'):
+            name_key(L, t, 'SOLTERRA', a('Solterra'), 'teal', 96, hi_t=a('Solterra'))
             if t >= a('electric'):
                 pop(L, icon('bolt', 90), LX + 40, IY, t - a('electric'))
-                kc(L, t, 'ELECTRIC SUV', a('electric'), 620, IY, 'teal', 54)
+                kc(L, t, 'ELECTRIC', a('electric'), 640, IY, 'teal', 58)
         else:
-            kc(L, t, 'BORROWED NAME', a('borrowed'), 540, IY, 'dark', 54)
+            boxes = keys_row(L, t, [('SOL', 'gold', a('sun')), ('TERRA', 'green', a('sun') + 0.35)], a('sun'), size=96, gap=18)
+            kc(L, t, 'SUN + EARTH', a('sun') + 0.35, LX + 130, IY + 10, 'dark', 50)
+            kc(L, t, 'LATIN', a('Latin'), 820, IY + 10, 'red', 50)
     # ---- recap
     if between(t, a('So a'), a('And if you')):
-        boxes = keys_row(L, t, [('BRONCO', 'orange', a('Bronco Outer Banks')), ('OUTER BANKS', 'green', a('Bronco Outer Banks') + 0.3)],
-                         a('Bronco Outer Banks'), size=74, gap=18)
-        cur = cur_of(t, [(a('wild horse', 2), 0), (a('comfy'), 1), (a('North Carolina', 2), 1)])
+        boxes = keys_row(L, t, [('CROSSTREK', 'orange', a('Crosstrek Wilderness')), ('WILDERNESS', 'green', a('Crosstrek Wilderness') + 0.3)],
+                         a('Crosstrek Wilderness'), size=70, gap=18)
+        cur = cur_of(t, [(a('small Impreza'), 0), (a('trail', 2), 0), (a('toughest'), 1)])
         if cur:
             circle_key(L, t, boxes, cur[1], cur[0])
-            lbl, st = {a('wild horse', 2): ('WILD HORSE SUV', 'orange'), a('comfy'): ('COMFY TRIM', 'green'),
-                       a('North Carolina', 2): ('NORTH CAROLINA COAST', 'blue')}[cur[0]]
-            kc(L, t, lbl, cur[0], 540, IY + 20, st, 48)
+            lbl, st = {a('small Impreza'): ('SMALL IMPREZA', 'blue'), a('trail', 2): ('LIFTED FOR THE TRAIL', 'orange'),
+                       a('toughest'): ('TOUGHEST OFF ROAD TRIM', 'green')}[cur[0]]
+            kc(L, t, lbl, cur[0], 540, IY + 20, st, 44)
     if a('And if you') <= t < END - 0.25:
         C.cheat_sheet(L, t - a('And if you'))
 

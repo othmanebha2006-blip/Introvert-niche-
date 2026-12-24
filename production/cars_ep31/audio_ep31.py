@@ -1,4 +1,4 @@
-"""Ep30 sound design keyed to the Ford SUVs timeline."""
+"""Ep31 sound design keyed to the Subaru timeline."""
 import os, wave, subprocess
 import numpy as np
 import compose as C
@@ -32,17 +32,9 @@ def main():
     add(whoosh(0.5), ph('Every'), 0.45)
     for i in range(len(A.GRID_KEYS)):
         add(pop(700 + 40 * i), A.T_SHRINK() + 0.04 + i * 0.05, 0.2)        # grid cars arriving
-    for p, k in [('small', 1), ('huge', 1), ('names', 1), ('where', 1), ('The Bronco Sport', 1), ('small one', 1), ('bones', 1),
-                 ('Escape', 1), ('compact', 1), ('daily', 1), ('The Explorer', 1), ('midsize', 1), ('three', 1), ('best', 1),
-                 ('American', 1), ('The Expedition', 1), ('biggest', 1), ('Max', 1), ('longer', 1), ('cargo', 1), ('Then the Bronco', 1),
-                 ('untamed', 1), ('first one', 1), ('1966', 1), ('1996', 1), ('chase', 1), ('came back', 1), ('2021', 1), ('trims', 1),
-                 ('Big Bend', 1), ('Outer Banks', 1), ('Badlands', 1), ('real', 1), ('national', 1), ('Texas', 1), ('North Carolina', 1),
-                 ('rocky', 1), ('South Dakota', 1), ('Wildtrak', 1), ('high', 1), ('Bronco Raptor', 1), ('desert', 1),
-                 ('On the Explorer', 1), ('ST', 1), ('fast', 1), ('Ford Performance', 1), ('Timberline', 1), ('off', 2), ('The Edge', 1),
-                 ('Mustang Mach-E', 1), ('electric', 1), ('borrowed', 1), ('Bronco Outer Banks', 1), ('wild horse', 2), ('comfy', 1),
-                 ('North Carolina', 2)]:
+    for p, k in [('Subaru is', 1), ('star', 1), ('six', 1), ('one big', 1), ('parent', 1), ('five', 1), ('The Impreza', 1), ('small one', 1), ('Italian', 1), ('bold', 1), ('The Crosstrek', 1), ('lifted', 1), ('cross plus', 1), ('The Forester', 1), ('forest', 1), ('Outback', 1), ('Australian', 1), ('famous', 1), ('The Ascent', 1), ('biggest', 1), ('three', 1), ('climb', 1), ('The Legacy', 1), ('family sedan', 1), ('Now the fast', 1), ('WRX', 1), ('World', 1), ('STI', 1), ('Subaru Tecnica', 1), ('racing', 1), ('BRZ', 1), ('boxer engine', 1), ('rear', 1), ('zenith', 1), ('twin', 1), ('Toyota', 1), ('Boxer is', 1), ('punch', 1), ('Wilderness', 1), ('off road', 1), ('clearance', 1), ('Solterra', 1), ('electric', 1), ('sun', 1), ('Latin', 1), ('Crosstrek Wilderness', 1), ('small Impreza', 1), ('toughest', 1), ('trail', 2)]:
         add(pop(760 + (hash(p) % 5) * 90), ph(p, k), 0.3)
-    add(thud(), ph('died'), 0.5); add(thud(), ph('gone'), 0.5)
+    add(thud(), ph('gone'), 0.5)
     add(ding(), ph('And if you'), 0.4)
     # ---- house sound rule (Nov 2026): continuous bass-heavy bed ~12 dB under the voice, light ducking,
     #      sound effects soft and short so the voice always leads
