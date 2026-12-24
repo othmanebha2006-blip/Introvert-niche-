@@ -25,3 +25,9 @@ One 3D scene (three.js), one story, three render styles: `ink`, `clay`, `noir`.
 - `ep02/trim2.py` (pauses), then rubberband tempo 1.09, `ep02/caps2.py` (captions + shot starts), `ep02/epmix2.py` (voice + reference-video sounds only)
 
       SS=1.5 node shot.js ep2 F range 0 4436 60
+
+## Series rule: the dance
+In all three reference videos dance music starts right after "by this guy" and the villain bobs his head to it.
+- Music: 12 beats from reference video 3 (starts 2.927 s, one beat = 0.39 s), looped on the beat (`ep02/epmix3.py`)
+- `music` in `ep02.json` lists the [start, end] of each dance; `bop(T)` in `ep2.js` tilts the head on every beat
+- A gap in the voice (`dance`) before "Minute one" leaves room for the solo dance and the flash-forwards to his suffering

@@ -25,6 +25,8 @@ A smug villain does something unforgivable to **you** in the first 2 seconds. Yo
 | 11 | **Mystery** | The narrator is confused too | "Wait. YOUR something hired him. Your WHAT?" | ~90% |
 | 12 | **Vote** | Picks the next episode | "Next, YOU pick. A, BLACK HOLE. Or B, LABYRINTH?" | last 5 s |
 
+**Music + head dance (always):** dance music starts right after "this guy", and the villain bobs his head to the beat through the punishment set-up until "Minute one". Flash-forwards to his suffering cut into the dance.
+
 The word clues join up across episodes ("I never killed your dog. ▇▇ hired me. Run."), which gives people a reason to follow.
 
 ## 3. Writing rules
