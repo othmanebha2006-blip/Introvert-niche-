@@ -15,7 +15,7 @@ E=[('air',.0,-16),('ping',at('dog',1),-14),('blast',.99,-8),('pops',1.05,-12),('
 ('whip',at('guy')-.10,-14),('pop',at('guy')+.42,-10),('bigboom',at('guy')+.36,-13),
 ('whip',at('rack')-.12,-12),('slam',at('rack',1)+.05,-8),
 ('thud',at('hands')+.42,-10),('hit',at('feet')+.42,-11),('slide',at('turn')+.05,-15),('clk',at('turn')+.5,-9),('clk',at('turn',3)+.0,-7),
-('boom',9.08,-9),('blast',9.10,-12),('hit',10.25,-9),('blast',10.27,-12),('tick',at('m1'),-13),('slam',at('crack')+.03,-6),('bell',at('crack',2),-13),
+('tick',at('m1'),-13),('slam',at('crack')+.03,-6),('bell',at('crack',2),-13),
 ('tick',at('m10'),-13),('clk',at('m10',1)+.32,-6),('squeak',at('m10',1)+.36,-15),('boom',at('m10',3),-11),
 ('whip',at('muscle')-.12,-13),('squeak',at('muscle')+.35,-15),('bpair',at('muscle')+.95,-14),('hit',at('muscle',3),-10),
 ('tk',at('switch')+.45,-10),('pop',at('switch')+.72,-11),('tk',at('switch')+1.12,-10),('pop',at('switch')+1.39,-11),('tk',at('switch',2)+.42,-10),('pop',at('switch',2)+.69,-8),
@@ -43,7 +43,7 @@ def calm(v,l,a,b,no=None):
         if no and abs(t-no)<l:continue
         if best is None or s<best[0]:best=(s,t,np.median(w))
     return best
-bed=np.zeros((N,2));pos=J['music'][1][1]
+bed=np.zeros((N,2));pos=J['music'][0][1]
 for v,l in((3,14),(2,12),(3,14)):
     pass
 A=calm(3,12,10,68);B=calm(2,12,7,56);A2=calm(3,12,10,68,A[1]);print('beds',A,B,A2)
@@ -60,13 +60,12 @@ for a,b in J['music']:
     while q<n:
         z=loop.copy();z[:xf]*=np.linspace(0,1,xf)[:,None];z[-xf:]*=np.linspace(1,0,xf)[:,None];seg[q:q+len(z)]+=z;q+=LB
     seg=seg[xf:n+xf];k=int(.03*SR);seg[-k:]*=np.linspace(1,0,k)[:,None];mus[i:i+n]+=seg;gate[i:i+n]=0
-t=np.arange(N)/SR;lv=np.full(N,10**(-20.5/20));lv[(t>=7.967)&(t<J['music'][0][1])]=10**(-15.5/20)
-for a,b in((9.08,9.47),(10.25,10.66)):lv[(t>=a)&(t<b)]=0
+t=np.arange(N)/SR;lv=np.full(N,10**(-20.5/20));lv[(t>=7.62)&(t<8.08)]=10**(-17/20)
 sm=np.ones(960)/960;lv=np.convolve(lv,sm,'same');mus*=lv[:,None]
 g2=np.ones(9600)/9600;bed*=np.convolve(gate,g2,'same')[:,None]
 fz=int(1.2*SR);bed[-fz:]*=np.linspace(1,0,fz)[:,None]
 h=(0,0)
-vo,_=sf.read('ep2/voice.wav');cu=int(7.967*SR);kf=240;vo[cu-kf:cu]*=np.linspace(1,0,kf);vo[cu:cu+kf]*=np.linspace(0,1,kf);vo=np.concatenate([vo[:cu],np.zeros(int(152*SR/60)),vo[cu:]]);vo=vo/np.sqrt((vo[np.abs(vo)>.01]**2).mean())*10**(-17/20)
+vo,_=sf.read('ep2/voice.wav');vo=vo/np.sqrt((vo[np.abs(vo)>.01]**2).mean())*10**(-17/20)
 env=np.convolve(np.abs(vo),np.ones(2400)/2400,'same');duck=1-.45*np.clip(env/.06,0,1);duck=np.pad(duck,(0,max(0,N-len(duck))),constant_values=1)[:N,None]
 o=fx*duck+bed+mus;o[:len(vo)]+=vo[:,None];o=np.tanh(o*1.05)
 sf.write('ep2/music.wav',mus,SR);sf.write('ep2/mix.wav',o,SR);print('peak',np.abs(o).max(),'len',len(o)/SR, 'fx/vo dB',20*np.log10(np.sqrt((fx*duck)[:len(vo)].std()**2)/vo.std()))
