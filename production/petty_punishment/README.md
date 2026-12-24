@@ -22,13 +22,18 @@ One 3D scene (three.js), one story, three render styles: `ink`, `clay`, `noir`.
 
 # EP02: The Rack (60 fps)
 - `ep2.html`, `ep2.js`: 31 shots looked up by name in `ep02.json` (`shot`), so a new voice only needs new timings
-- `ep02/trim2.py` (pauses), then rubberband tempo 1.09, `ep02/caps2.py` (captions + shot starts), `ep02/epmix4.py` (voice + reference-video sounds only)
+- `ep02/trim2.py` (pauses), then ffmpeg atempo=1.09 (rubberband smears the voice), `ep02/caps2.py` (captions + shot starts), `ep02/epmix5.py` (voice + reference-video sounds only)
 
       SS=1.5 node shot.js ep2 F range 0 4436 60
 
 ## Series rule: the dance
 In all three reference videos dance music starts right after "by this guy" and the villain bobs his head to it.
-- Music: 12 beats from reference video 3 (starts 2.927 s, one beat = 0.39 s), looped on the beat (`ep02/epmix4.py`)
+- Music: 12 beats from reference video 3 (starts 2.927 s, one beat = 0.39 s), looped on the beat (`ep02/epmix5.py`)
 - `music` in `ep02.json` lists the [start, end] of each dance; `bop(T)` in `ep2.js` tilts the head on every beat
 - Never add a pause to the voice for the dance: he dances while the narrator talks
 - ONLY the head moves. Tied hands, legs and body stay still, or it looks illogical
+
+## Voice clarity (user rule: the voice must be clear)
+- Voice chain: `trim2.py` > `atempo=1.09` > `highpass=f=75,equalizer=f=260:t=q:w=1:g=-2.5,equalizer=f=3200:t=q:w=0.9:g=4,treble=g=2.5:f=8000,acompressor=threshold=-22dB:ratio=2.2:attack=8:release=120,deesser=i=0.25` > `ep2/v_clear.wav`
+- While he talks, music and effects are ducked and carved out of 0.9-6.5 kHz; the voice should sit about 20 dB above them at 1-5 kHz (`epmix5.py` prints it)
+- Master `ep2/pre.wav`: `volume=-0.8dB,aresample=192000,alimiter=limit=0.80:attack=4:release=60:level=false,aresample=48000`. No tanh

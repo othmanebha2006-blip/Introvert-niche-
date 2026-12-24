@@ -65,7 +65,18 @@ sm=np.ones(960)/960;lv=np.convolve(lv,sm,'same');mus*=lv[:,None]
 g2=np.ones(9600)/9600;bed*=np.convolve(gate,g2,'same')[:,None]
 fz=int(1.2*SR);bed[-fz:]*=np.linspace(1,0,fz)[:,None]
 h=(0,0)
-vo,_=sf.read('ep2/voice.wav');vo=vo/np.sqrt((vo[np.abs(vo)>.01]**2).mean())*10**(-17/20)
-env=np.convolve(np.abs(vo),np.ones(2400)/2400,'same');duck=1-.45*np.clip(env/.06,0,1);duck=np.pad(duck,(0,max(0,N-len(duck))),constant_values=1)[:N,None]
-o=fx*duck+bed+mus;o[:len(vo)]+=vo[:,None];o=np.tanh(o*1.05)
-sf.write('ep2/music.wav',mus,SR);sf.write('ep2/mix.wav',o,SR);print('peak',np.abs(o).max(),'len',len(o)/SR, 'fx/vo dB',20*np.log10(np.sqrt((fx*duck)[:len(vo)].std()**2)/vo.std()))
+from scipy.signal import butter,sosfiltfilt
+vo,_=sf.read('ep2/v_clear.wav');vo=vo[:int(L*SR)];vo=vo/np.sqrt((vo[np.abs(vo)>.01]**2).mean())*10**(-16/20)
+ev=np.convolve(np.abs(vo),np.ones(1440)/1440,'same');ev=np.pad(ev,(0,N-len(ev)));on=(ev>.02).astype(float)
+# hold 0.25 s so the music does not pump between words, then smooth
+H=int(.25*SR);cs=np.cumsum(np.r_[0,on]);on=((cs[np.minimum(np.arange(N)+int(.06*SR),N)]-cs[np.maximum(np.arange(N)-H,0)])>0).astype(float)
+w_=np.hanning(int(.12*SR));w_/=w_.sum();from scipy.signal import fftconvolve;on=np.clip(fftconvolve(on,w_,'same'),0,1)[:,None]
+sos=butter(2,[900,6500],'band',fs=SR,output='sos')
+def under(x,db,cut):  # duck by db and carve out the speech range while the voice talks
+    m=sosfiltfilt(sos,x,axis=0);return (x-m*(1-10**(-cut/20))*on)*10**(-db*on/20)
+mu,fu,bu=under(mus,6,10),under(fx,5,5),under(bed,6,8)
+back=mu+fu+bu;V=np.zeros((N,2));V[:len(vo)]=vo[:,None]
+o=V+back;sf.write('ep2/pre.wav',o.astype(np.float32),SR,subtype='FLOAT')
+def bd(x,a,b):
+    y=sosfiltfilt(butter(3,[a,b],'band',fs=SR,output='sos'),x);q=(np.arange(N)>2.5*SR)&(np.arange(N)<11.6*SR)&(on[:,0]>.9);return 10*np.log10((y[q]**2).mean())
+for a,b in((300,1000),(1000,2500),(2500,5000),(5000,9000)):print(a,b,'voice over the rest dB',round(bd(V[:,0],a,b)-bd(back.mean(1),a,b),1))
