@@ -10,3 +10,7 @@ One story, three art directions (`A` midnight outline, `B` paper cut, `C` shadow
 2. `scene_ep01.js` holds the owl, mice, school kids, sets and the shot list. Shots start on script lines, so a new voice take moves the pictures with it.
 3. `audio_ep01.py` builds `mix.wav` (update the end time in `build.sh` if the voice length changes).
 4. `build.sh <work dir>` renders styles A and C at 60 fps. `node render_ep01.js still out/ 3.6,25 AC` renders test frames.
+
+## Episode 2, The Heron Who Fed the Fish (`ep02/`)
+Same steps, with `ep02.html`, `render_ep02.js`, `ep02/scene_ep02.js`, `ep02/audio_ep02.py`, `ep02/build.sh`.
+Voice: `voice_prep.py` gives word times, then `python3 louder.py in.wav ep02/voice.wav 4.5` makes it louder and changes nothing else. The final mix gets no loudness processing.
