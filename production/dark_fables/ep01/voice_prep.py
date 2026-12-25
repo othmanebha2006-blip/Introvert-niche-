@@ -1,6 +1,9 @@
-# voice_prep.py <voice.wav 48k mono> <ctc model dir> : cuts pauses, writes voice.wav + words.json (lines of [word, start, red])
+# voice_prep.py <voice.wav 48k mono> <ctc model dir> [--cut-pauses]
+# The voice is kept exactly as recorded, pauses included (user's rule, 2026-12-25). --cut-pauses is how EP01 was made; the user disliked it.
+# Writes voice.wav + words.json (lines of [word, start, red])
 import sys,json,difflib,re,glob,numpy as np,soundfile as sf,sherpa_onnx as so
 from scipy.signal import resample_poly
+CUT='--cut-pauses' in sys.argv
 a,R=sf.read(sys.argv[1]);assert R==48000
 H=480;e=np.array([np.sqrt((a[i:i+H]**2).mean()) for i in range(0,len(a)-H,H)]);q=e<10**(-38/20)
 runs=[];i=0
@@ -32,8 +35,12 @@ for k,(s,x) in enumerate(seg):
         if tk[0] in ' ▁' or not ws:ws.append([tk.strip(' ▁'),t-.2])
         else:ws[-1][0]+=tk
     line=' '.join(w[0] for w in ws);gap=.28 if any(line.startswith(b) for b in big) else .035
-    if k:out=np.concatenate([out,np.zeros(int(gap*R))])
-    b=len(out)/R;heard+=[[w,b+max(0,t)] for w,t in ws];out=np.concatenate([out,c])
+    if CUT:
+        if k:out=np.concatenate([out,np.zeros(int(gap*R))])
+        b=len(out)/R;out=np.concatenate([out,c])
+    else:b=max(0,s-PAD)/R
+    heard+=[[w,b+max(0,t)] for w,t in ws]
+if not CUT:out=a
 sm=difflib.SequenceMatcher(None,[w[1].lower() for w in W],[h[0].lower() for h in heard],autojunk=False)
 T=[None]*len(W)
 for m in sm.get_matching_blocks():
