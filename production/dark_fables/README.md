@@ -14,3 +14,6 @@ One story, three art directions (`A` midnight outline, `B` paper cut, `C` shadow
 ## Episode 2, The Heron Who Fed the Fish (`ep02/`)
 Same steps, with `ep02.html`, `render_ep02.js`, `ep02/scene_ep02.js`, `ep02/audio_ep02.py`, `ep02/build.sh`.
 Voice: `voice_prep.py` gives word times, then `python3 louder.py in.wav ep02/voice.wav 4.5` makes it louder and changes nothing else. The final mix gets no loudness processing.
+
+## Episode 3, The Snake Who Asked for One Feather (`ep03/`)
+Same steps with the `ep03` files. The recording was quieter, so the voice got +9 dB with `louder.py`; nothing else was changed in it.
