@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-export let ST='A';export const setStyle=s=>{ST=s};
+export let ST='A',LOW=false;export const setLow=v=>{LOW=v};export const setStyle=s=>{ST=s};
 export const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 export const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 let grad,noise;const cache={};
@@ -26,14 +26,14 @@ p=instanceMatrix*p;n=mat3(instanceMatrix)*n;
 vec4 mv=modelViewMatrix*p;float w=clamp(-mv.z*.0042,.008,.05);mv.xyz+=normalize(normalMatrix*n)*w;gl_Position=projectionMatrix*mv;}`,fragmentShader:`void main(){gl_FragColor=vec4(.055,.035,.09,1.);}`});
 const tex8=(g,w,h,d)=>{const u=g.attributes.uv,n=g.attributes.normal;for(let i=0;i<u.count;i++){const X=Math.abs(n.getX(i))>.5,Y=Math.abs(n.getY(i))>.5;u.setXY(i,u.getX(i)*(X?d:w)*.8+w*3.1,u.getY(i)*(Y?d:h)*.8+h*2.3)}return g};
 export const G={
- box:(w,h,d,r=.06)=>ST=='C'?tex8(new T.BoxGeometry(w,h,d),w,h,d):new RoundedBoxGeometry(w,h,d,5,Math.min(r,w/2.01,h/2.01,d/2.01)),
- ball:(x,y,z)=>{if(ST=='C')return G.box(x*1.75,y*1.75,z*1.75);const g=new T.SphereGeometry(1,36,26);g.scale(x,y,z);g.computeVertexNormals();
+ box:(w,h,d,r=.06)=>ST=='C'?tex8(new T.BoxGeometry(w,h,d),w,h,d):new RoundedBoxGeometry(w,h,d,LOW?1:5,Math.min(r,w/2.01,h/2.01,d/2.01)),
+ ball:(x,y,z)=>{if(ST=='C')return G.box(x*1.75,y*1.75,z*1.75);const g=new T.SphereGeometry(1,LOW?12:36,LOW?8:26);g.scale(x,y,z);
    // sphere seams stay smooth: analytic normals
    const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++){const v=V(p.getX(i)/x/x,p.getY(i)/y/y,p.getZ(i)/z/z).normalize();n.setXYZ(i,v.x,v.y,v.z)}return g},
  cyl:(a,b,h,s=40)=>ST=='C'?G.box(a*1.8,h,a*1.8):new T.CylinderGeometry(a,b,h,s),
- ring:(R,r)=>new T.TorusGeometry(R,r,14,48),
- tube:(pts,r)=>new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>V(...p))),28,r,10),
- cap:(r,l)=>ST=='C'?G.box(r*1.9,l+r*1.2,r*1.9):new T.CapsuleGeometry(r,l,8,20)};
+ ring:(R,r)=>new T.TorusGeometry(R,r,LOW?5:14,LOW?14:48),
+ tube:(pts,r)=>new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>V(...p))),LOW?8:28,r,LOW?4:10),
+ cap:(r,l)=>ST=='C'?G.box(r*1.9,l+r*1.2,r*1.9):new T.CapsuleGeometry(r,l,LOW?3:8,LOW?8:20)};
 export function add(p,g,c,x=0,y=0,z=0,o={}){const m=new T.Mesh(g,c.isMaterial?c:mat(c,o));m.position.set(x,y,z);if(o.r)m.rotation.set(...o.r);if(o.s)m.scale.set(...o.s);
  m.castShadow=o.cast??!o.glow;m.receiveShadow=o.recv??true;p.add(m);
  if(ST=='B'&&!o.glow&&!o.noOut){const h=new T.Mesh(g,OUT());m.add(h)}return m}
@@ -58,7 +58,7 @@ export function makeChar(d){const C=ST=='C',root=new T.Group(),up=new T.Group(),
  const w=d.w||.74;
  add(up,G.box(w,.88,.5,.17),d.top,0,.42,0);add(up,G.cyl(.15,.17,.2),d.skin,0,.9,0);
  // head: soft pear shape, narrower at the jaw
- let hg;if(C)hg=G.box(1.02,.94,.9);else{hg=new T.SphereGeometry(1,48,36);const p=hg.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);p.setXYZ(i,p.getX(i)*.57*(1+.09*y),y*.54,p.getZ(i)*.5*(1+.04*y))}hg.computeVertexNormals();const n=hg.attributes.normal;for(let j=0;j<=36;j++){const a=j*49,b=a+48,q=V(n.getX(a)+n.getX(b),n.getY(a)+n.getY(b),n.getZ(a)+n.getZ(b)).normalize();n.setXYZ(a,q.x,q.y,q.z);n.setXYZ(b,q.x,q.y,q.z)}}
+ let hg;if(C)hg=G.box(1.02,.94,.9);else{const a1=LOW?16:48,b1=LOW?12:36;hg=new T.SphereGeometry(1,a1,b1);const p=hg.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);p.setXYZ(i,p.getX(i)*.57*(1+.09*y),y*.54,p.getZ(i)*.5*(1+.04*y))}hg.computeVertexNormals();const n=hg.attributes.normal;for(let j=0;j<=b1;j++){const a=j*(a1+1),b=a+a1,q=V(n.getX(a)+n.getX(b),n.getY(a)+n.getY(b),n.getZ(a)+n.getZ(b)).normalize();n.setXYZ(a,q.x,q.y,q.z);n.setXYZ(b,q.x,q.y,q.z)}}
  add(H,hg,d.skin);for(const s of[-1,1])if(!d.noEars)add(H,G.ball(.09,.12,.07),d.skin,s*(C?.55:.575),-.03,0);
  const fz=(x,y)=>C?.45:.5*Math.sqrt(1-(x/.57)**2-(y/.54)**2);
  const eyes=[],pup=[],brow=[],lids=[];
@@ -66,10 +66,10 @@ export function makeChar(d){const C=ST=='C',root=new T.Group(),up=new T.Group(),
   add(E,C?G.box(.27,.27,.03):G.ball(.155,.18,.085),'#ffffff',0,0,0,{flat:1,rough:.2,clear:1,cast:false});
   const P=new T.Group();E.add(P);add(P,C?G.box(.14,.17,.03):G.ball(.083,.1,.035),d.eye||'#1c1118',0,0,C?.01:.07,{flat:1,rough:.15,clear:1,noOut:1,cast:false});add(P,C?G.box(.05,.05,.02):G.ball(.028,.032,.016),'#ffffff',.03,.045,C?.022:.1,{glow:1});
   const lid=new T.Group();E.parent.add(lid);lid.position.set(s*.205,.02,fz(.205,.02)+.012);lid.rotation.y=C?0:s*.35;add(lid,C?G.box(.27,.05,.03):G.tube([[-.13,0,0],[0,-.045,.02],[.13,0,0]],.02),'#1c1118',0,0,0,{flat:1,noOut:1});lid.visible=false;
-  const B=add(H,C?G.box(.3,.075,.05):G.cap(d.browR||.034,.17),d.brow||d.hair||'#2a1a14',s*.21,.27,fz(.21,.27)+.01,{flat:1,noOut:0});eyes.push(E);pup.push(P);brow.push(B);lids.push(lid);
-  if(d.liner){add(H,G.box(.16,.035,.03,.012),'#1c1118',s*.38,.05,fz(.38,.05)+.02,{r:[0,s*.7,s*.25],flat:1,noOut:1})}}
+  const B=add(H,C?G.box(.3,.075,.05):G.cap(d.browR||.034,.17),d.brow||d.hair||'#2a1a14',s*.21,.255,fz(.21,.255)+.022,{flat:1,noOut:0});eyes.push(E);pup.push(P);brow.push(B);lids.push(lid);
+  if(d.liner){add(H,G.box(.1,.03,.03,.012),'#1c1118',s*.365,.1,fz(.365,.1)+.015,{r:[0,s*.8,s*.35],flat:1,noOut:1})}}
  if(!C)add(H,G.ball(.075,.062,.07),d.nose||d.skin,0,-.1,fz(0,-.1)+.02);else add(H,G.box(.14,.14,.1),d.nose||d.skin,0,-.12,.49);
- const M=new T.Group();H.add(M);M.position.set(0,-.27,fz(0,-.27)+.004);M.rotation.x=C?0:.3;const mt={};
+ const M=new T.Group();H.add(M);M.position.set(0,-.27,fz(0,-.27)+.004+(d.mouthZ||0));M.rotation.x=C?0:.3;const mt={};
  const ln=k=>{const g=new T.Group();M.add(g);if(C){add(g,G.box(.26,.05,.03),'#3a1420',0,0,0,{flat:1});if(k)for(const s of[-1,1])add(g,G.box(.05,.05,.03),'#3a1420',s*.15,k*.05,0,{flat:1})}else add(g,G.tube([[-.13,k*.05,-.03],[-.06,-k*.012,.0],[.06,-k*.012,.0],[.13,k*.05,-.03]],.016),'#3a1420',0,0,0,{noOut:1});return g};
  mt.smile=ln(1);mt.flat=ln(0);mt.sad=ln(-1);
  const O=new T.Group();M.add(O);mt.open=O;add(O,C?G.box(.3,.24,.03):G.ball(.15,.12,.035),'#3d0f1d',0,0,0,{flat:1,rough:.5});add(O,C?G.box(.2,.08,.03):G.ball(.085,.045,.025),'#ff5a6e',0,-.06,C?.01:.02,{flat:1,noOut:1});add(O,G.box(.17,.035,.02,.012),'#ffffff',0,.075,.026,{flat:1,noOut:1});
@@ -83,8 +83,11 @@ export function makeChar(d){const C=ST=='C',root=new T.Group(),up=new T.Group(),
   up.position.y=HIP+q.bob;up.rotation.set(q.lean,q.turn,q.tilt);H.rotation.set(...q.head);
   for(const s of[-1,1]){const k=s<0?'R':'L',i=s<0?0:1;
    const a=V(s*(w/2+.02),.68,0);const t=V(...q['h'+k]),[e,b]=ik(a,t,la,q['p'+k]||[s*.7,-.5,-.6]);seg(L['a'+k][0],a,e);seg(L['a'+k][1],e,b);L['h'+k].position.copy(b).addScaledVector(V().copy(b).sub(e).normalize(),.075);
-   const ft=q['f'+k],h=V(s*.18,HIP+q.bob,0),F=V(ft[0],.13+ft[1],ft[2]);const [e2,b2]=ik(h,V(F.x,F.y+.06,F.z),ll*.95,[0,0,1]);seg(L['l'+k][0],h,e2);seg(L['l'+k][1],e2,b2);L['f'+k].position.copy(b2).y-=.06;L['f'+k].rotation.x=ft[3]||0;
+   const ft=q['f'+k],h=V(s*.18,HIP+q.bob,0),F=V(ft[0],.13+ft[1],ft[2]);const [e2,b2]=ik(h,V(F.x,F.y+.06,F.z),ll*.95,[0,0,1]);seg(L['l'+k][0],h,e2);seg(L['l'+k][1],e2,b2);L['f'+k].position.copy(b2).y-=.06;L['f'+k].rotation.x=ft[3]||0;if(ft[3])L['f'+k].position.addScaledVector(V().copy(b2).sub(e2).normalize(),.13*Math.abs(Math.sin(ft[3])));
    const bl=Array.isArray(q.blink)?q.blink[i]:q.blink;eyes[i].visible=bl<.6;eyes[i].scale.set(1,(q.wide||1)*(1-bl*.7),1);lids[i].visible=bl>=.6;
    pup[i].position.set(q.look[0]*.065,q.look[1]*.07,-Math.abs(q.look[0])*.012);pup[i].scale.set(q.pupil||1,q.pupil||1,1);
-   brow[i].position.y=.27+q.browUp*.07-(bl>=.6?.04:0);brow[i].rotation.set(0,0,(C?0:Math.PI/2)+s*q.brow*.38)}
+   brow[i].position.y=.255+q.browUp*.07-(bl>=.6?.04:0);brow[i].rotation.set(0,0,(C?0:Math.PI/2)+s*q.brow*.38)}
   for(const k in mt)mt[k].visible=k==q.mouth;mt.open.scale.set(.75+.35*q.open,Math.max(.12,q.open),1);return this}}}
+
+// bake a posed character into one vertex-coloured geometry, for crowds
+export function bake(root){root.updateMatrixWorld(true);const L=[],k=new T.Color();root.traverseVisible(m=>{if(!m.isMesh)return;let g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();g.applyMatrix4(m.matrixWorld);for(const a in g.attributes)if(a!='position'&&a!='normal')g.deleteAttribute(a);const n=g.attributes.position.count,c=new Float32Array(n*3);k.copy(m.material.color);for(let i=0;i<n;i++)c.set([k.r,k.g,k.b],i*3);g.setAttribute('color',new T.BufferAttribute(c,3));L.push(g)});return mergeGeometries(L)}

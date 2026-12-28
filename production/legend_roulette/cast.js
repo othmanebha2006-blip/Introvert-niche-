@@ -2,9 +2,9 @@
 import * as T from 'three';import {G,add,makeChar,ST} from './kit.js';
 const gold='#f0b429',M={metal:1};
 const mess=(H,col,list)=>{for(const[x,y,z,r]of list)add(H,G.ball(r,r*.92,r),col,x,y,z)};
-const cap=(H,col,o={})=>ST=='C'?(add(H,G.box(1.1,.34,.98),col,0,.37,-.02),add(H,G.box(1.1,.62,.3),col,0,.0,-.36)):add(H,G.ball(.6,.5,.545),col,0,o.y??.14,o.z??-.075);
+const cap=(H,col,o={})=>ST=='C'?(add(H,G.box(1.1,.34,.98),col,0,.37,-.02),add(H,G.box(1.1,.62,.3),col,0,.0,-.36)):add(H,G.ball(.6,.5,.545),col,0,o.y??.22,o.z??-.13);
 export const YOU=()=>makeChar({skin:'#f2b48c',nose:'#ee9a74',hair:'#5b3322',top:'#ffb81c',legs:'#3c5a8c',shoes:'#ffffff',sole:'#ff6b4a',build({H,up,C}){const h='#5b3322';cap(H,h);
- if(C){add(H,G.box(.3,.14,.12),h,-.3,.36,.47);add(H,G.box(.2,.22,.12),h,.1,.35,.47);add(H,G.box(.14,.12,.12),h,.42,.38,.47)}else{mess(H,h,[[-.4,.33,.22,.17],[-.2,.42,.33,.19],[.05,.45,.35,.2],[.28,.4,.29,.18],[.45,.28,.14,.15],[-.12,.58,.05,.22],[.2,.56,.02,.2]]);add(H,G.cap(.05,.14),h,.06,.76,.0,{r:[.2,0,-.5]})}
+ if(C){add(H,G.box(.3,.14,.12),h,-.3,.36,.47);add(H,G.box(.2,.22,.12),h,.1,.35,.47);add(H,G.box(.14,.12,.12),h,.42,.38,.47)}else{mess(H,h,[[-.4,.4,.18,.17],[-.2,.49,.28,.19],[.05,.52,.3,.2],[.28,.47,.24,.18],[.45,.34,.1,.15],[-.12,.58,.05,.22],[.2,.56,.02,.2]]);add(H,G.cap(.05,.14),h,.06,.76,.0,{r:[.2,0,-.5]})}
  // headphones resting on the neck: the introvert's uniform
  add(up,G.ring(.31,.045),'#2b2440',0,.87,-.02,{r:[Math.PI/2+.12,0,0]});for(const s of[-1,1])add(up,G.ball(.1,.14,.13),'#ff6b4a',s*.31,.85,.12);
  if(!C)for(const s of[-1,1])add(up,G.cap(.017,.17),'#ffffff',s*.09,.6,.262);else for(const s of[-1,1])add(up,G.box(.04,.2,.03),'#ffffff',s*.1,.6,.26);
