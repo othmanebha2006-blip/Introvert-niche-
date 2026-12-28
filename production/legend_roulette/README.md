@@ -11,3 +11,10 @@
 - Voice split: sherpa-onnx with `UVR-MDX-NET-Voc_FT.onnx`, 10 s pieces, one process only (two run out of memory).
 - `python3 audio_drake.py voice_stem.wav mix.wav`: voice gets gain only; effects and beat are synthesised here.
 - The split voice and the reference videos are not stored in git.
+
+## Rapper Roulette rebuild (drake.js)
+Entry `drake.js` joins one module per scene: `hook.js` + `reel.js` (red spin machine), `street.js`, `kitchen.js`, `studio.js`, `studio_b.js`, `hall.js`, `arena.js`; people in `cast_rap.js` / `cast_reel.js`; rig in `kit.js`; captions, chips and glow in `finish.js`.
+- Build: `./bundle.sh <folder with node_modules> drake.js`
+- Full render: `DUR=97.15 node render.js A out.mp4 60 4`; part of it: add `START=<seconds>`.
+- The original audio is muxed unchanged with `-c:a copy`. Audio and video files are not kept in this repo.
+- Style test only: voice and script belong to @blueroomfiles.
