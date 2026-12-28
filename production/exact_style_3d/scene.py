@@ -68,11 +68,11 @@ box(W,(-.83,-.175,-.405),(.83,.25,-.362),TR,.008);box(W,(-.87,-.205,-.452),(.87,
 box(W,(-1.9,-.02,-.50),(-.80,.25,-.45),TRd,.006);box(W,(.80,-.02,-.50),(1.9,.25,-.45),TRd,.006)
 for sx in(-1,1):box(W,(min(sx*.90,sx*1.05),.06,-2.4),(max(sx*.90,sx*1.05),.25,-.5),TRd,.01)
 # top of the wall as seen from above (dark slabs), then the lower ledge behind it
-DK=stone('dks','#23222a','#3a3840',(1.5,1.5,1.5));gl=flat('seam','#a08a5c',.6)
+DK=stone('dks','#12131c','#23242f',(1.5,1.5,1.5));gl=flat('seam','#a08a5c',.6)
 for i,x in enumerate(np.arange(-3,3.6,.82)):box(W,(x+.004,-.02,.60),(x+.812,1.07,.671),DK,.006)
 box(W,(-3,.0,-.30),(3,1.06,.60),DK,0);box(W,(-3,.45,-2.3),(3,1.06,-.30),DK,0);box(W,(-1.9,-.24,.60),(1.9,-.02,.67),TRd,.01)
 for sx in(-1,1):box(W,(min(sx*1.05,sx*3),.0,-2.4),(max(sx*1.05,sx*3),.4,-.45),DK,0)
-BL=flat('blueslab','#27304f',.5);reg(Hl,cube('ledge',(.42,1.22,-2.34),(3.0,2.62,-.02),BL,.02))
+BL=flat('blueslab','#1b2138',.6);reg(Hl,cube('ledge',(.42,1.22,-2.34),(3.0,2.62,-.28),BL,.02))
 def ellm(c,r,n=18,k=12):
     u=np.linspace(0,2*np.pi,n,False);w=np.linspace(0,np.pi,k+1);V=np.array([[c[0]+r[0]*np.sin(b)*np.cos(a),c[1]+r[1]*np.sin(b)*np.sin(a),c[2]+r[2]*np.cos(b)] for b in w for a in u]);F=[[i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j] for i in range(k) for j in range(n)];return V,np.array(F)
 def join(L):
@@ -130,6 +130,10 @@ for i in range(10):
     c.keyframe_insert('rotation_euler',frame=0);roll(t1,0,math.pi/2);roll((187 if i<5 else 199)+(i%5),math.pi/2,math.pi);interp(c)
 for o in list(W):
     if o.parent is None:o.location.y+=.133
+for o in W:
+    if o.type=='MESH' and o.data.materials and o.data.materials[0]==DK:
+        z0=o.location.z
+        for f,v in((0,0),(299,0),(302,-.13),(304,-.21),(306,-.27),(308,-.48),(311,-1.0)):key(o,'location',f,z0+v,2)
 # ---------------------------------------------------------------- curtain, counter
 nx,nz=900,24;X=np.linspace(-1.25,1.25,nx);r=np.random.default_rng(3);ph=r.uniform(0,6.28,6)
 yy=.010*np.sin(46*X+1.3*np.sin(7*X+ph[0]))+.006*np.sin(81*X+2*np.sin(5*X+ph[1]))+.012*np.sin(17*X+ph[2])
@@ -200,7 +204,7 @@ def yaw(o,K,pitch={}):
 yaw(hN,[(0,0),(48,0),(76,-46),(148,-46),(162,-4),(228,-4),(246,-42),(300,-42)],{76:3,148:3});yaw(hE,[(0,0),(60,2),(120,-3),(200,0),(240,6),(300,6)])
 # ---------------------------------------------------------------- the hall
 zf,yw,xr,xl,zt,zb,xc,yc,dy=[H[k] for k in('zf','yw','xr','xl','zt','zb','xc','yc','dy')];ZC=3.95
-m=N('navy');p=m.n('NewGeometry').outputs['Position'];NV=m.set(Base_Color=m.mix(m.noise(1.2,5,p),C('#222a4c'),C('#2f3a63')),Roughness=.75).m
+m=N('navy');p=m.n('NewGeometry').outputs['Position'];NV=m.set(Base_Color=m.mix(m.noise(1.2,5,p),C('#222a4c'),C('#2f3a63')),Roughness=.75,Emission_Color=C('#26305a'),Emission_Strength=.10).m
 m=N('floor');p=m.n('NewGeometry').outputs['Position'];br=m.n('TexBrick',offset=0.,i={'Vector':p,'Color1':C('#1d2440'),'Color2':C('#252d4c'),'Mortar':C('#0b0e1a'),'Scale':1.,'Mortar Size':.006,'Brick Width':.95,'Row Height':.95});FLm=m.set(Base_Color=m.mix(.35,br.outputs[0],m.mix(m.noise(1.4,6,p),C('#161c34'),C('#333c60'))),Roughness=.30).m
 reg(Hl,cube('floor',(-9,1.1,zf-.2),(9,17,zf-.012),FLm))
 fr=.17
@@ -358,7 +362,8 @@ hide(FG,[(0,True),(367,False)]);hide([o for o in Hl if o.type!='EMPTY'],[(0,True
 for o in D.objects:
     if o.name in('sky','sea'):o.visible_diffuse=False
     if o.type=='LIGHT':o.visible_camera=False
-0;hide([o for o in W if o.type!='EMPTY'],[(0,False),(316,True)])
+0;isd=lambda o:o.type=='MESH' and len(o.data.materials)>0 and o.data.materials[0]==DK
+hide([o for o in W if o.type!='EMPTY' and not isd(o)],[(0,False),(299,True)]);hide([o for o in W if isd(o)],[(0,False),(310,True)])
 for f,v in[(0,.10),(262,.10),(282,.80),(449,.80)]:BG.inputs[1].default_value=v;BG.inputs[1].keyframe_insert('default_value',frame=f)
 s.render.use_motion_blur=True;s.render.motion_blur_shutter=.5
 print('objects',len(D.objects))

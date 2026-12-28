@@ -68,8 +68,8 @@ h=.72-r+.07*N1(120)+.05*N1(45)+.03*N1(16);cv2.imwrite('snow.png',(np.clip(h*9,0,
 w,hh=4096,1024;yv=np.linspace(1,0,hh)[:,None]*np.ones((1,w));sky=lerp(yv,[(0,'f4f9ff'),(.10,'e6f2ff'),(.3,'a9cdf7'),(.7,'5b8fdc'),(1,'3f72c8')])
 xs=np.arange(w);hl=lambda s,A:A*G(rng.normal(size=w),s,mode='wrap')*np.sqrt(s)*1.9
 h1=42+hl(110,14)+hl(38,5);h2=9+hl(16,4)
-row=np.arange(hh)[::-1][:,None];k=G((row<h1[None]).astype(float),1.2)[...,None];sky=sky*(1-k)+c('a3bfe2')*k
+row=np.arange(hh)[::-1][:,None];k=G((row<h1[None]).astype(float),1.2)[...,None];sky=sky*(1-k)+c('8ba6cd')*k
 tr_=h2.copy()
 for _ in range(60):
     p=rng.integers(20,w-20);g=rng.integers(6,17);u=np.arange(w)-p;tr_=np.maximum(tr_,h2+(20+g*.6)*np.clip(1-np.abs(u/g)**1.5,0,1))
-k=G((row<tr_[None]).astype(float),1.)[...,None];sky=sky*(1-k)+c('7f9cc8')*k;cv2.imwrite('sky.png',sky[...,::-1].astype(np.uint8))
+k=G((row<tr_[None]).astype(float),1.)[...,None];sky=sky*(1-k)+c('5f7cab')*k;cv2.imwrite('sky.png',sky[...,::-1].astype(np.uint8))
