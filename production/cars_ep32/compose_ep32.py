@@ -39,14 +39,18 @@ def rear_aligned(key, t0, y, sc, rear=150):
 
 
 # ======================================================================= HOOK (rules 4a)
-HOOK_W = 640
-HOOK_TOP = 400
+HOOK_W = 560
+HOOK_TOP = 330
 HOOK_ZOOM = 0.45
 HOOK_ZOOM_ANCHOR = (540, 920)
 HOOK_T0 = 0.05
-HOOK_BADGES = []   # grid hook this episode (no rear view)
+HOOK_BADGES = [  # label, colours, origin on the rear (source px), row  (user, 28 Dec 2026: back to the old rear-view hook)
+    ('ROLLS-ROYCE', ((235, 190, 70), (185, 140, 30)), (597, 548), 0),      # chrome trunk handle
+    ('PHANTOM', ((70, 74, 82), (30, 32, 36)), (420, 650), 1),              # trunk lid left
+    ('BLACK BADGE', ((240, 120, 30), (180, 80, 15)), (775, 650), 1),       # trunk lid right
+]
 HOOK_GAP = 0.15
-TAIL_LIGHTS = []
+TAIL_LIGHTS = [(130, 665), (1065, 665)]
 
 
 @functools.lru_cache(None)
@@ -119,7 +123,7 @@ def glow(L, x, y, r, a):
 
 
 def T_OUT():
-    return ph('Charles')
+    return ph('minute')
 
 
 def hook_zoom(t):
@@ -700,7 +704,7 @@ def T_SHRINK():
     return ph('explained')
 
 
-def hook(L, t):
+def grid_hook(L, t):
     a = ph
     t0, t_land = a('Every'), a('name') + 0.1
     t_sh, t_out = T_SHRINK(), T_OUT()
@@ -738,6 +742,54 @@ def hook(L, t):
                 x1 = cx - CAR_META[k]['L'] * sc / 2 - 12 - rng.uniform(0, 16) - ((t * 260 + j * 37) % 30)
                 d.line((x1 - ln, yy, x1, yy), fill=(190, 194, 200), width=4)
         draw_car(L, k, cx, y, sc, travel=trav * sc / HERO_SC + cx + i * 50, t=t)
+
+
+def hook(L, t):  # old rear-view hook (ep28)
+    t_brand = HOOK_T0                      # user, 10 Dec 2026: badges pop right at the start of the video
+    t_out = T_OUT()
+    im, bb, k = hook_car()
+    z = hook_zoom(min(t, t_out))
+    ax, ay = HOOK_ZOOM_ANCHOR   # as the Toyota hook the user showed (10 Dec 2026): the car grows and rises
+    zim = im.resize((int(im.width * z), int(im.height * z)), Image.BICUBIC) if z > 1.001 else im
+    slide = ease_in(clamp01((t - t_out) / 0.4))
+    bx0 = W / 2 - im.width / 2
+    X = lambda x: ax + (x - ax) * z - slide * (W + 400)
+    Y = lambda y: ay + (y - ay) * z
+    paste_clip(L, zim, int(X(bx0)), int(Y(HOOK_TOP)))
+
+    def scr(p):
+        x, y = src_to_screen(p, bx0)
+        return X(x), Y(y)
+    for p in TAIL_LIGHTS:
+        x, y = scr(p)
+        glow(L, x, y, 30 * z, 0.75 + 0.25 * math.sin(t * 5))
+    keys = [hook_key(lbl, tp, bt, size=54) for lbl, (tp, bt), _, _ in HOOK_BADGES]
+    rows = {}
+    for i, (_, _, _, r) in enumerate(HOOK_BADGES):
+        rows.setdefault(r, []).append(i)
+    target = {}
+    for r, idx in rows.items():
+        total = sum(keys[i].width for i in idx) + 14 * (len(idx) - 1)
+        x = W / 2 - total / 2
+        for i in idx:
+            target[i] = (x + keys[i].width / 2, 120 + r * 80)
+            x += keys[i].width + 14
+    fade = 1 - clamp01((t - t_out) / 0.35)
+    for i, ((lbl, (tp, bt), org, r), kk) in enumerate(zip(HOOK_BADGES, keys)):
+        ta = t_brand + i * HOOK_GAP
+        if t < ta:
+            continue
+        ox, oy = scr(org)
+        burst(L, ox, oy, t - ta, tp)
+        p = ease_back(clamp01((t - ta) / 0.45))
+        sc = lerp(0.25, 1.0, p)
+        cx, cy = lerp(ox, target[i][0], ease_out(clamp01((t - ta) / 0.45))), lerp(oy, target[i][1], p)
+        kim = kk if abs(sc - 1) < 0.01 else kk.resize((max(1, int(kk.width * sc)), max(1, int(kk.height * sc))), Image.BILINEAR)
+        if fade < 1:
+            a = np.asarray(kim).copy(); a[..., 3] = (a[..., 3] * fade).astype(np.uint8); kim = Image.fromarray(a)
+        if fade > 0:
+            paste_clip(L, kim, int(cx - kim.width / 2), int(cy - kim.height / 2))
+
 
 
 # ======================================================================= drawn props
@@ -815,11 +867,11 @@ def scene_layer(t):
     L = Image.new('RGBA', (W, 1000), (0, 0, 0, 0))
     a = ph
     # user, 19 Dec 2026: faded mountains + asphalt road under every car
-    road = t < T_SHRINK() or T_OUT() <= t < a('And if you')
-    if road:
-        mountains_road(L, t, GY)
     if t < T_OUT() + 0.45:
         hook(L, t)
+    road = T_OUT() <= t < a('And if you')
+    if road:
+        mountains_road(L, t, GY)
     active = [s for s in SEGS if seg_state(s, t)]
     if active and t >= T_OUT():
         k = max(seg_state(s, t)['lines'] for s in active)
@@ -846,11 +898,11 @@ def beats(L, t, cars):
     a = ph
     LX, RX, IY = 190, 890, 405
     # ---- hook text over the grid
-    if between(t, a('Rolls-Royce is'), T_OUT()):
+    if between(t, T_OUT(), a('Charles')):
         kc(L, t, 'ROLLS-ROYCE', a('Rolls-Royce is'), 540, BAR_Y, 'gold', 84)
-        kc(L, t, '2 MEN', a('two men'), 540, BAR_Y + 75, 'dark', 50)
+        kc(L, t, '2 MEN', a('two men'), 540, IY, 'dark', 60)
     # ---- the two men
-    if between(t, T_OUT(), a('almost')):
+    if between(t, a('Charles'), a('almost')):
         kc(L, t, 'ROLLS', a('Charles'), 300, BAR_Y, 'gold', 84)
         kc(L, t, 'ROYCE', a('Henry'), 780, BAR_Y, 'gold', 84)
         kc(L, t, 'SOLD THE CARS', a('sold'), 300, IY, 'dark', 44)

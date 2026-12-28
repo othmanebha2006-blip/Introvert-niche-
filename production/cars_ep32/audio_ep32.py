@@ -29,9 +29,8 @@ def main():
         add(whoosh(0.4), s['t_out'] - 0.02, 0.35)
         for ts_, _ in s.get('swaps', []):
             add(thud(), ts_, 0.5); add(rev(0.6, 70, 280), ts_, 0.45)
-    add(whoosh(0.5), ph('Every'), 0.45)
-    for i in range(len(A.GRID_KEYS)):
-        add(pop(700 + 40 * i), A.T_SHRINK() + 0.04 + i * 0.05, 0.2)        # grid cars arriving
+    for i in range(len(A.HOOK_BADGES)):
+        add(pop(700 + 140 * i), A.HOOK_T0 + i * A.HOOK_GAP, 0.4)          # hook badges
     for p, k in [('Rolls-Royce is', 1), ('two men', 1), ('Charles', 1), ('sold', 1), ('Henry', 1), ('built', 1), ('almost', 1), ('ghost', 1), ('quiet', 1), ('started', 1), ('1907', 1), ('Silver Ghost', 1), ('best', 1), ('The Phantom', 1), ('biggest', 1), ('expensive', 1), ('around', 1), ('The Ghost', 1), ('smaller', 1), ('Black Badge', 1), ('darker', 1), ('powerful', 1), ('The Wraith', 1), ('fast coupe', 1), ('warns', 1), ('the Dawn', 1), ('convertible', 1), ('first light', 1), ('Both', 1), ('Then the Cullinan', 1), ('SUV', 1), ('diamond', 1), ('crown', 1), ('The Spectre', 1), ('electric', 1), ('haunts', 1), ('The lady', 1), ('Spirit', 1), ('hood', 1), ('back doors', 1), ('open', 1), ('coach', 1), ('The Boat Tail', 1), ('one of one', 1), ('twenty', 1), ('most expensive new', 1), ('Cullinan Black Badge', 1), ('diamond SUV', 1), ('dark', 1)]:
         add(pop(760 + (hash(p) % 5) * 90), ph(p, k), 0.3)
     add(thud(), ph('gone'), 0.5)
