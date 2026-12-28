@@ -172,6 +172,7 @@ function draw(tt){const t=clay?Math.floor(tt*15+1e-6)/15:tt;camAt(tt);
  if(t<K.kick){place(cit,Z-.12+fx,-.25-.35*turn,-.15+turn*PI*.96,0);cit.torso.rotation.set(turn*.2,0,0);cit.root.rotation.x=0}
  else{cit.root.position.set(Z+.05,.95+Math.sin(kt*PI*.6)*2.0,-.6-kt*9.5);cit.root.rotation.set(-kt*11,PI*.96,kt*1.5)}cit.body.position.y=t<K.kick?0:-.95;cit.root.visible=t<K.slam-.02;
  cit.sk.scale.set(1+.42*lift,Math.max(.2,1-.68*lift+.02*Math.sin(t*25)*lift),1+.42*lift);
+ {const k=mix(.62,1,cl(lift));cit.legs.forEach(l=>l.h.scale.set(k,1,k));cit.pel.scale.set(mix(.8,1,cl(lift)),1,mix(.75,1,cl(lift)))} // slim under the toga until the reveal
  const hs=ss(K.house,K.house+.2,t)*(1-turn);cit.head.rotation.set(-.25*hs,.55*hs-.5*fear*(1-hs)*(1-turn)*Math.sign(Math.sin(t*9)),0);
  const up=fear*(1-hs*.3);arm(cit,0,mix(.2,.9+.3*kt,up),mix(-.35,-.6,up),mix(-.8,-1.9+1.5*kt,up));arm(cit,1,mix(.2,.9+.8*hs+.3*kt,up),mix(-.35,-.6-.6*hs,up),mix(-.8,-1.9+1.5*hs+kt,up));
  cit.legs.forEach(l=>{l.h.rotation.set(t>K.kick?l.s*.7*Math.sin(t*16)-.2:0,0,l.s*.07);l.kn.rotation.x=t>K.kick?.6:.0+fear*.12});
