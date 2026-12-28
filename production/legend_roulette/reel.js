@@ -15,7 +15,7 @@ const tile=(y0,y1,f,q=3)=>ctex(288*q,(y1-y0)*q,c=>{c.scale(q,q);c.translate(144,
 const foam=(c,a)=>{for(let y=352,j=0;y<792;y+=38,j++)for(let i=0;i<8;i++){const x=-152+i*38;for(let k=0;k<6;k++){c.fillStyle=`rgba(0,0,0,${a*(k%2?1:.45)})`;(i+j)%2?c.fillRect(x+k*6.33,y,1.6+(k%2),38):c.fillRect(x,y+k*6.33,38,1.6+(k%2))}c.fillStyle=`rgba(255,190,180,${a*.16})`;if((i*7+j*3)%4==0)c.fillRect(x,y,38,38)}};
 export function buildReel(S,REEL){const pods=[],reel=new T.Group();S.add(reel);
  const back=tile(300,860,c=>{
-  c.fillStyle=lg(c,0,352,0,830,[[0,44,56,92],[.12,38,56,100],[.32,32,46,86],[.58,38,52,94],[.73,48,64,114],[.83,60,84,142],[.9,90,122,202],[.95,112,146,222],[1,96,130,222]]);c.fillRect(-150,300,300,560);foam(c,.17);
+  c.fillStyle=lg(c,0,352,0,830,[[0,52,66,108],[.12,46,67,119],[.32,39,56,103],[.58,46,63,113],[.73,55,74,131],[.83,65,91,153],[.9,90,122,202],[.95,112,146,222],[1,96,130,222]]);c.fillRect(-150,300,300,560);foam(c,.17);
   c.fillStyle=lg(c,0,300,0,352,[[0,38,50,74],[.6,42,54,80],[.92,62,68,86],[1,52,60,84]]);c.fillRect(-150,300,300,52);
   // side returns of the booth
   for(const s of[-1,1]){const g=c.createLinearGradient(s*118,0,s*146,0);g.addColorStop(0,rd(52,78,130,0));g.addColorStop(.45,rd(58,80,122,.7));g.addColorStop(1,rd(66,86,122,.95));c.fillStyle=g;c.fillRect(s>0?118:-146,334,28,500)}
@@ -42,7 +42,7 @@ export function buildReel(S,REEL){const pods=[],reel=new T.Group();S.add(reel);
   for(const[l,b,k]of[[30,12,[70,125,250,.5]],[15,6,[90,170,255,.8]],[7,2.5,[150,215,255,.95]],[3.8,.7,[255,255,255,1]]]){c.filter=`blur(${b*3}px)`;c.strokeStyle=rd(...k);c.lineWidth=l;path(l>30?7:0);c.stroke()}c.filter='none';
   for(const x of[-144,144]){c.save();c.translate(x,799);for(const[sx,sy,a]of[[62,7,1],[9,44,.5],[30,18,.8]]){c.save();c.scale(sx,sy);c.fillStyle=rg(c,0,0,1,[[0,255,255,255,a],[.25,170,225,255,.55*a],[1,80,140,250,0]]);c.fillRect(-1,-1,2,2);c.restore()}c.restore()}
   c.globalCompositeOperation='destination-out';const g=c.createLinearGradient(0,824,0,846);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');c.fillStyle=g;c.fillRect(-144,824,288,40)});
- const deckT=tile(822,1300,c=>{c.fillStyle=lg(c,0,822,0,1300,[[0,24,36,70,0],[.03,14,24,48,.9],[.05,9,16,36],[.12,11,19,42],[.2,9,16,36],[.36,4,10,24],[1,2,8,20]]);c.fillRect(-144,822,288,480);
+ const deckT=tile(822,1300,c=>{c.fillStyle=lg(c,0,822,0,1300,[[0,16,24,46,0],[.03,9,15,32,.92],[.05,6,11,25],[.12,11,19,42],[.2,8,14,33],[.3,4,8,18],[.42,1,4,10],[1,0,3,8]]);c.fillRect(-144,822,288,480);
   c.fillStyle=rg(c,0,872,120,[[0,28,42,88,.7],[.5,20,30,66,.4],[1,10,20,44,0]]);c.save();c.translate(0,872);c.scale(1,.6);c.translate(0,-872);c.fillRect(-144,860,288,190);c.restore();
   c.fillStyle=rd(28,40,78);c.fillRect(-144,848,288,18);c.save();c.beginPath();c.rect(-144,848,288,18);c.clip();c.fillStyle=rd(3,8,16);for(let i=-1;i<11;i++){const x=-144+i*28.8;c.beginPath();c.moveTo(x,866);c.lineTo(x+16.5,866);c.lineTo(x+30.5,848);c.lineTo(x+14,848);c.fill()}c.restore();c.fillStyle=rd(18,32,62);c.fillRect(-144,847,288,1.2)});
  const at=(g,y0,y1,tex,z,ord,o={})=>{const m=plane(g,SP,(y1-y0)*U,tex,0,Y((y0+y1)/2),z,{depthTest:false,...o});m.renderOrder=ord;return m};

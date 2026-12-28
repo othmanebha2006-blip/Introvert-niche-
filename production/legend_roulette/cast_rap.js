@@ -1,6 +1,8 @@
 // cast_rap.js : toy caricatures for the "day with a rapper" episode + the story's other people.
 // Hair and beards are shells grown from the real head mesh, so they follow the rig when its proportions change.
 import * as T from 'three';import {G,add,makeChar,LOW} from './kit.js';
+// thin sole line, as in the reference (gold for Drake)
+const mk=d=>{const b=d.build;return makeChar({sole:'#77737c',...d,build(q){for(const k of['L','R']){const m=q.L['f'+k].children[1];if(m){m.scale.y=.4;m.position.y=-.1035}}b(q)}})};
 export const gold='#e6a836',M={metal:1},GM={rough:.35,clear:.3},K='#1a1214',DK='#454b63',HAIR='#1e151a';
 export const HR={rough:.85,clear:0};
 const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},mx=(a,b,k)=>a+(b-a)*k;
@@ -19,7 +21,7 @@ export const headZ=(H,x,y)=>{let lo=0,hi=1.57;const X=Math.abs(x);for(let i=0;i<
 // raised oval that follows the face (muzzle under the moustache)
 const patch=(H,c,cx,cy,rx,ry,h,o={})=>{const A=LOW?14:48,B=LOW?4:12,g=new T.PlaneGeometry(1,1,A,B),p=g.attributes.position;let n=0;for(let j=0;j<=B;j++)for(let i=0;i<=A;i++){const r=Math.sin(j/B*1.5708),a=i/A*6.28319,x=cx+Math.cos(a)*rx*r,y=cy+Math.sin(a)*ry*r;p.setXYZ(n++,x,y,headZ(H,x,y)-.03+(h+.03)*Math.pow(Math.max(0,1-r**4),.5))}g.computeVertexNormals();return add(H,g,c,0,0,0,o)};
 // shell between height lo(a) and hi(a) (null = to the pole) with rounded edges, th(a,y,e) thick
-export function shell(H,c,{lo,hi,th,ed=.07,o=HR,post}){const R=surf(H),A=LOW?22:88,B=LOW?7:26,g=new T.PlaneGeometry(1,1,A,B),p=g.attributes.position;let n=0;for(let j=0;j<=B;j++)for(let i=0;i<=A;i++){const a=(i/A-.5)*Math.PI*2,e0=lo?elev(R,a,lo(a)):-1.57,e1=hi?elev(R,a,hi(a)):1.57;let v=j/B;v=lo&&hi?.5-.5*Math.cos(v*Math.PI):lo?1-(1-v)**1.7:v**1.7;v=lo&&!hi?1-(1-v)**1:v; // rows bunch up at the free edges
+export function shell(H,c,{lo,hi,th,ed=.07,o=HR,post,res=1}){const R=surf(H),A=LOW?22:88*res,B=LOW?7:26*res,g=new T.PlaneGeometry(1,1,A,B),p=g.attributes.position;let n=0;for(let j=0;j<=B;j++)for(let i=0;i<=A;i++){const a=(i/A-.5)*Math.PI*2,e0=lo?elev(R,a,lo(a)):-1.57,e1=hi?elev(R,a,hi(a)):1.57;let v=j/B;v=lo&&hi?.5-.5*Math.cos(v*Math.PI):lo?1-(1-v)**1.7:v**1.7;v=lo&&!hi?1-(1-v)**1:v; // rows bunch up at the free edges
    const w=lo&&!hi?1-(1-j/B)**.6:0;const vv=lo&&!hi?(j/B)**1.7:!lo?1-(1-j/B)**1.7:v,e=mx(e0,e1,vv),r=R(a,e);const d=Math.min(lo?(e-e0)*r:9,hi?(e1-e)*r:9),k=d>=ed?1:Math.sqrt(Math.max(0,1-(1-d/ed)**2));const t=mx(-.03,th(a,r*Math.sin(e),e),k);let P=[Math.sin(a)*Math.cos(e)*(r+t),Math.sin(e)*(r+t),Math.cos(a)*Math.cos(e)*(r+t)];if(post)P=post(P,a);p.setXYZ(n++,...P)}
  const ix=g.index.array;for(let i=0;i<ix.length;i+=3){const t=ix[i];ix[i]=ix[i+1];ix[i+1]=t}g.computeVertexNormals();const q=g.attributes.normal;for(let j=0;j<=B;j++){const a=j*(A+1),b=a+A,w=new T.Vector3(q.getX(a)+q.getX(b),q.getY(a)+q.getY(b),q.getZ(a)+q.getZ(b)).normalize();q.setXYZ(a,w.x,w.y,w.z);q.setXYZ(b,w.x,w.y,w.z)}
  return add(H,g,c,0,0,0,o)}
@@ -34,7 +36,7 @@ function bar(p,a,b,r,c,o=c==gold?GM:M){const A=new T.Vector3(...a),B=new T.Vecto
 // full beard hugging the jaw all the way round, sideburn bars, muzzle, moustache
 const OB=outer(.565,.64,.575,2.6);
 export const beard=(H,c,skin,o={})=>{const f=o.top??-.2,R=surf(H);shell(H,c,{hi:a=>{const q=Math.abs(a);return f-.24*sm(1.4,2.8,q)},th:(a,y,e)=>Math.max(.05,OB(a,e)-R(a,e)),ed:.06});
- for(const s of[-1,1]){const p=onHead(H,s*1.27,.0,.02),q=onHead(H,s*1.27,-.27,.05);bar(H,p,q,.075,c,HR)}
+ for(const s of[-1,1]){const p=onHead(H,s*1.27,.03,.02),q=onHead(H,s*1.27,-.27,.05);bar(H,p,q,.075,c,HR)}
  if(o.small){patch(H,skin,0,-.29,.235,.14,.115);add(H,G.cap(.026,.1),c,0,-.185,headZ(H,0,-.185)+.115,{...HR,r:[0,0,Math.PI/2]});return}
  if(o.lip)patch(H,skin,0,-.285,.2,.105,.115);const Z=(x,y,k)=>headZ(H,x,y)+k;
  add(H,G.tube([[-.235,-.225,Z(.235,-.225,.1)],[-.12,-.175,Z(.12,-.175,.115)],[0,-.182,Z(0,-.182,.12)],[.12,-.175,Z(.12,-.175,.115)],[.235,-.225,Z(.235,-.225,.1)]],.034),c,0,0,0,HR);for(const s of[-1,1])add(H,G.ball(.035,.035,.035),c,s*.235,-.225,Z(.235,-.225,.1),HR)};
@@ -49,23 +51,26 @@ export const curlyTop=(H,c,o={})=>{const R=surf(H),h=o.line??.33;shell(H,c,{lo:a
  if(o.top)add(H,G.ball(.062,.08,.062),c,...[.3,.71,.1],{...HR,r:[0,0,-.4]})};
 const V2=(up,y,w,h,r,c=gold)=>{const z=.27;for(const s of[-1,1])bar(up,[s*w,y,z],[0,y-h,z+.012],r,c)};
 // ---- people
-export const YOU=()=>makeChar({skin:'#a56c56',nose:'#d04a30',hair:HAIR,browR:.036,top:'#1a58c8',legs:DK,shoes:'#ffffff',build({H,up}){curlyTop(H,HAIR,{top:1});hood(up,'#1a58c8');for(const s of[-1,1]){spike(up,[s*.115,.57,.262],[s*.117,.47,.266],.017,'#f2f3f8',{})}}});
-export const heart=(H,c='#e08a5a')=>{const a=.4,e=.8,w=new T.Group();H.add(w);const r=OF(a,e)+.004;w.position.set(Math.sin(a)*Math.cos(e)*r,Math.sin(e)*r,Math.cos(a)*Math.cos(e)*r);w.rotation.set(-.5,a*.8,-.06,'YXZ');w.scale.setScalar(.88);const P=[[0,-.1],[-.095,.005],[-.052,.072],[0,.022],[.052,.072],[.095,.005],[0,-.1]];for(let i=0;i<6;i++)bar(w,[...P[i],0],[...P[i+1],0],.013,c,{flat:1})};
+export const YOU=()=>mk({skin:'#a56c56',nose:'#bf553b',hair:HAIR,browR:.036,top:'#1a58c8',legs:DK,shoes:'#ffffff',build({H,up}){curlyTop(H,HAIR,{top:1});hood(up,'#1a58c8');for(const s of[-1,1]){spike(up,[s*.115,.57,.262],[s*.117,.47,.266],.017,'#f2f3f8',{})}}});
+export const heart=(H,c='#e08a5a')=>{const a=.47,w=new T.Group();H.add(w);const e=.75,r=OF(a,e)+lobe(a,e)+.008;w.position.set(Math.sin(a)*Math.cos(e)*r,Math.sin(e)*r,Math.cos(a)*Math.cos(e)*r);w.rotation.set(-.42,a*.85,-.14,'YXZ');w.scale.set(.92,1.1,1);const P=[[0,-.108],[-.102,0],[-.07,.062],[0,.022],[.048,.078],[.104,.022],[0,-.108]];for(let i=0;i<6;i++)bar(w,[...P[i],0],[...P[i+1],0],.0155,c,{flat:1})};
 // flat-topped fade: a skin-coloured block makes the sides of the skull straight, the hair block sits on it
-const OF=outer(.54,.71,.55,3.1),OS=outer(.52,.62,.505,3);
+const OD=outer(.53,.725,.54,2.7),OE=outer(.53,.725,.585,2.7),OF=(a,e)=>mx(OD(a,e),OE(a,e),sm(1.2,2.4,Math.abs(a))),OB2=outer(.55,.71,.55,3.1),OS=outer(.52,.62,.505,3);
 export const block=(H,skin)=>{const R=surf(H),y0=a=>mx(.26,-.12,sm(.75,1.3,Math.abs(a)));shell(H,skin,{lo:()=>-.475,th:(a,y,e)=>.004+Math.max(0,OS(a,e)-R(a,e)-.004)*sm(0,.36,y-y0(a)),ed:.02,o:{}})};
 // hair block with two soft swells over each ear: all one surface, no separate balls
-const SW=[[1.0,.74,.4,.34,.006],[1.62,.6,.46,.36,.04]];
-export const fade=(H,c,skin)=>{block(H,skin);const R=surf(H);shell(H,c,{lo:a=>{const q=Math.abs(a);return .35-.1*sm(.8,1.35,q)+.018*Math.cos((q-1.62)*6)*sm(.7,1,q)*sm(2.3,2,q)+.03*sm(2.0,3.0,q)},th:(a,y,e)=>{const q=Math.abs(a);let b=0;for(const[a0,e0,w,h,k]of SW)b=Math.max(b,k*Math.sqrt(Math.max(0,1-((q-a0)/w)**2-((e-e0)/h)**2)));return Math.max(.035,OF(a,e)-R(a,e)-.012*sm(.5,1,q)*sm(.75,.45,e))+b},ed:.055})};
+// lobes swept back from the parting: [azimuth, elevation, half width, half height, bulge]; union of the lobes gives the creases
+const SW=[[.88,.8,.46,.36,.055],[1.52,.56,.4,.36,.045],[2.2,.68,.5,.36,.022]];
+const lobe=(a,e)=>{const q=Math.abs(a);let b=0;for(const[a0,e0,w,h,k]of SW)b=Math.max(b,k*Math.max(0,1-((q-a0)/w)**2-((e-e0)/h)**2)**.52);return b};
+const hairline=a=>{const q=Math.abs(a);return .375-.045*sm(.1,.65,q)-.09*sm(.6,1.05,q)-.075*sm(1.02,1.3,q)+.01*sm(1.8,2.1,q)+.05*sm(2.1,3.1,q)};
+export const fade=(H,c,skin)=>{block(H,skin);const R=surf(H);shell(H,c,{lo:hairline,th:(a,y,e)=>Math.max(.04,OF(a,e)-R(a,e))+lobe(a,e),ed:.075,res:2})};
 const TOPS={'#5a2f9c':'#45237f','#262230':'#1c2030'};
-export const DRAKE=(top='#f6eeea',sl='#1a1a26',o={})=>{top=TOPS[top]||top;sl=TOPS[sl]||sl;let g1,g2;const SK=o.skin||'#c47d5a';const ch=makeChar({skin:SK,nose:'#cc7c58',hair:HAIR,browR:.04,top,sleeve:sl,legs:DK,shoes:'#ffffff',sole:o.hook?'#e9e9f0':'#e0a838',mouthZ:.118,mouthY:-.275,build({H,up,L}){const day=top=='#f6eeea';fade(H,HAIR,SK);beard(H,HAIR,SK);heart(H);
+export const DRAKE=(top='#f6eeea',sl='#1a1a26',o={})=>{top=TOPS[top]||top;sl=TOPS[sl]||sl;let g1,g2;const SK=o.skin||'#c47d5a';const ch=mk({skin:SK,nose:'#cc7c58',hair:HAIR,browR:.04,top,sleeve:sl,legs:DK,shoes:'#ffffff',sole:o.hook?'#e9e9f0':'#d2a040',mouthZ:.118,mouthY:-.275,build({H,up,L}){const day=top=='#f6eeea';fade(H,HAIR,SK);beard(H,HAIR,SK);heart(H);
  studs(H,o.hook?gold:'#eef0f6',.042,o.hook?GM:undefined);if(!day)hood(up,top);
  if(o.hook){for(const k of['L','R']){L['l'+k][0].geometry=new T.CapsuleGeometry(.139,.2,6,24);L['l'+k][1].geometry=new T.CylinderGeometry(.1129,.1129,.34,24)} // widths assume hook.js legs(): x1.08 / x1.33
   V2(up,.79,.17,.13,.022);V2(up,.72,.16,.17,.022);tag(up,.32,1.2);for(const k of['L','R'])add(L['a'+k][1],G.cyl(.106,.111,.1),'#e9ae45',0,-.125,0,{rough:.4})}else{g1=new T.Group();g2=new T.Group();up.add(g1,g2);chain(g1);if(day)tag(g1,.24,1.05);for(const s of[-1,1])spike(g2,[0,.4,.285],[s*.2,.84,.262],.021,gold)}}});
  const pose=ch.pose;ch.pose=(p={})=>{if(g1){g2.visible=p.chain=='v';g1.visible=!g2.visible}pose.call(ch,p);if(o.hook)for(const k of['L','R']){const[a,z]=ch.L['l'+k],x=ch.L['f'+k].position.x;a.position.set(x,.56,0);z.position.set(x,.3,0);a.quaternion.identity();z.quaternion.identity()}return ch};return ch};
 function tag(up,y,s){add(up,G.box(.16*s,.19*s,.05,.02),'#14111a',0,y,.262,{rough:.35});for(const k of[-1,1])bar(up,[k*.055*s,y+.045*s,.293],[0,y-.005*s,.293],.013*s,gold)}
 export const DRAKE_HOOK=()=>DRAKE('#f6eeea','#2a1c26',{hook:1,skin:'#bf7158'});
-export const GIRL=(o={})=>makeChar({skin:'#945649',nose:'#a83c2c',hair:HAIR,top:'#e6adba',legs:'#e6adba',shoes:'#ffffff',liner:1,w:.74,browR:.032,...o,build({H,up}){const c=o.hair||HAIR;curlyTop(H,c,{seed:o.seed||1});for(const s of[-1,1]){add(H,G.ball(.17,.56,.17),c,s*.53,-.3,-.16,{...HR,r:[0,0,s*.05]});add(H,G.ball(.062,.062,.062),gold,s*.6,-.17,.05,GM)}add(H,G.ball(.46,.66,.2),c,0,-.28,-.36,HR);V2(up,.66,.065,.06,.014)}});
+export const GIRL=(o={})=>mk({skin:'#945649',nose:'#a83c2c',hair:HAIR,top:'#e6adba',legs:'#e6adba',shoes:'#ffffff',liner:1,w:.74,browR:.032,...o,build({H,up}){const c=o.hair||HAIR;curlyTop(H,c,{seed:o.seed||1});for(const s of[-1,1]){add(H,G.ball(.17,.56,.17),c,s*.53,-.3,-.16,{...HR,r:[0,0,s*.05]});add(H,G.ball(.062,.062,.062),gold,s*.6,-.17,.05,GM)}add(H,G.ball(.46,.66,.2),c,0,-.28,-.36,HR);V2(up,.66,.065,.06,.014)}});
 export const phones=(H,y=.0)=>{for(const s of[-1,1]){add(H,G.cyl(.2,.2,.13),'#171c2c',s*.66,y,-.02,{r:[0,0,Math.PI/2]});add(H,G.ball(.075,.165,.165),'#1f5fe0',s*.735,y,-.02)}add(H,G.tube([-1.45,-1,-.55,0,.55,1,1.45].map(a=>[Math.sin(a)*.66,.02+Math.cos(a)*.76,-.03-.05*Math.cos(a)]),.045),'#171c2c')};
 const OP=outer(.6,.75,.6,2.9);
 export const snapback=(H,c='#10192a')=>{const g=new T.Group();H.add(g);g.rotation.set(-.04,0,.07);g.userData.surf=surf(H);const R=surf(H),o={rough:.8,clear:.02};shell(g,c,{lo:a=>.2,th:(a,y,e)=>Math.max(.08,OP(a,e)-R(a,e)),ed:.05,o});
@@ -74,15 +79,15 @@ export const snapback=(H,c='#10192a')=>{const g=new T.Group();H.add(g);g.rotatio
  const a=-.22,e=.72,r=OP(a,e);add(g,G.box(.12,.13,.05,.025),'#f4f1ea',Math.sin(a)*Math.cos(e)*r,Math.sin(e)*r,Math.cos(a)*Math.cos(e)*r,{r:[-.35,a,.1]})};
 // people in shades: no eyes or brows behind the glass
 const noEyes=H=>{for(const c of H.children)if(Math.abs(c.position.x)>.1&&c.position.y>-.06&&c.position.y<.06&&c.isGroup&&!c.userData.keep)for(const k of c.children)k.visible=false};
-export const WR1=()=>makeChar({skin:'#7a4b3a',nose:'#744030',hair:HAIR,brow:'#7a4b3a',top:'#4c9b3a',legs:DK,shoes:'#ffffff',mouthZ:.118,mouthY:-.275,lip:false,build({H}){noEyes(H);snapback(H);shell(H,HAIR,{lo:a=>mx(.3,.02,sm(1.15,1.35,Math.abs(a))),th:()=>.04,ed:.05});beard(H,HAIR,'#7a4b3a',{small:1});const z=onHead(H,0,-.24)[2];for(const s of[-1,1])add(H,G.ball(.036,.045,.03),HAIR,s*.21,-.27,headZ(H,.21,-.27)+.09,HR);shades(H,'#0b0a12','#182238',.18,gold);studs(H,'#eef0f6',.05)}});
+export const WR1=()=>mk({skin:'#7a4b3a',nose:'#744030',hair:HAIR,brow:'#7a4b3a',top:'#4c9b3a',legs:DK,shoes:'#ffffff',mouthZ:.118,mouthY:-.275,lip:false,build({H}){noEyes(H);snapback(H);shell(H,HAIR,{lo:a=>mx(.3,.02,sm(1.15,1.35,Math.abs(a))),th:()=>.04,ed:.05});beard(H,HAIR,'#7a4b3a',{small:1});const z=onHead(H,0,-.24)[2];for(const s of[-1,1])add(H,G.ball(.036,.045,.03),HAIR,s*.21,-.27,headZ(H,.21,-.27)+.09,HR);shades(H,'#0b0a12','#182238',.18,gold);studs(H,'#eef0f6',.05)}});
 export const GING='#8a3a1a';
-export const WR2=(o={})=>makeChar({skin:'#dba26e',nose:'#dd6a3a',hair:GING,browR:.034,top:'#ee2f2c',legs:DK,shoes:'#ffffff',...o,build({H}){curlyTop(H,o.hair||GING,{seed:4});phones(H)}});
+export const WR2=(o={})=>mk({skin:'#dba26e',nose:'#dd6a3a',hair:GING,browR:.034,top:'#ee2f2c',legs:DK,shoes:'#ffffff',...o,build({H}){curlyTop(H,o.hair||GING,{seed:4});phones(H)}});
 // front-row fans: bun=1 curly bun girl, bun=2 long hair with lashes, earrings and necklace
-export const FAN=(skin,hair,top,bun)=>top=='#e8b52e'&&bun?FAN('#d89672',HAIR,'#f5d456',2-1):bun&&top=='#6a35a8'?FAN('#945649',HAIR,'#45237f',2):bun==2?GIRL({skin,hair,top,legs:DK,nose:'#c4432c',seed:2}):makeChar({skin,nose:'#dd6138',hair,browR:.034,top,legs:DK,shoes:'#ffffff',build({H}){curlyTop(H,hair,{seed:3});if(bun){add(H,G.ball(.3,.25,.28),hair,-.06,.86,-.1,HR);add(H,G.ring(.21,.04),'#e0387c',-.05,.7,-.09,{r:[Math.PI/2,0,0]})}}});
+export const FAN=(skin,hair,top,bun)=>top=='#e8b52e'&&bun?FAN('#d89672',HAIR,'#f5d456',2-1):bun&&top=='#6a35a8'?FAN('#945649',HAIR,'#45237f',2):bun==2?GIRL({skin,hair,top,legs:DK,nose:'#c4432c',seed:2}):mk({skin,nose:'#dd6138',hair,browR:.034,top,legs:DK,shoes:'#ffffff',build({H}){curlyTop(H,hair,{seed:3});if(bun){add(H,G.ball(.3,.25,.28),hair,-.06,.86,-.1,HR);add(H,G.ring(.21,.04),'#e0387c',-.05,.7,-.09,{r:[Math.PI/2,0,0]})}}});
 // ---- songwriter crowd (38-43 s): simple versions, cheap enough to bake. kind 'cap' | 'short' | 'ginger'
-export const SONGWRITER=(kind,skin,top)=>makeChar({skin,nose:skin,hair:kind=='ginger'?GING:HAIR,top,legs:DK,shoes:'#ffffff',build({H}){for(const c of H.children)if(c.isMesh&&Math.abs(c.position.x)>.15&&c.position.y>.18)c.visible=false; // no brows in the crowd
+export const SONGWRITER=(kind,skin,top)=>mk({skin,nose:skin,hair:kind=='ginger'?GING:HAIR,top,legs:DK,shoes:'#ffffff',build({H}){for(const c of H.children)if(c.isMesh&&Math.abs(c.position.x)>.15&&c.position.y>.18)c.visible=false; // no brows in the crowd
  if(kind=='cap'){noEyes(H);snapback(H);shades(H,'#0b0a12','#182238',.19)}
  else if(kind=='ginger'){shell(H,GING,{lo:()=>.24,th:()=>.07,ed:.07});for(const s of[-1,1])ball(H,GING,onHead(H,s*.95,.32,.05),.13);for(const s of[-1,1])add(H,G.ball(.09,.17,.17),'#171c2c',s*.62,-.02,-.02)}
- else{block(H,skin);const R=surf(H);shell(H,HAIR,{lo:()=>.3,th:(a,y,e)=>Math.max(.05,OF(a,e)-R(a,e)),ed:.05})}}});
+ else{block(H,skin);const R=surf(H);shell(H,HAIR,{lo:()=>.3,th:(a,y,e)=>Math.max(.05,OB2(a,e)-R(a,e)),ed:.05})}}});
 const s1='#dba26e',s2='#7a4b3a',s3='#a56c56',green='#4c9b3a',red='#ee2f2c',blue='#1a58c8',purp='#45237f';
 export const CREW=[['cap',s2,green],['ginger',s2,blue],['short',s1,red],['ginger',s1,purp],['cap',s1,green],['short',s2,green],['ginger',s1,blue],['short',s1,purp],['short',s3,red],['ginger',s3,blue]].map(a=>()=>SONGWRITER(...a));
