@@ -38,7 +38,7 @@ const at=(a,x)=>{x=cl(x,0,a.length-1);const i=Math.min(a.length-2,Math.floor(x))
 const wide=s=>{let w=0;for(const c of s)w+=GL[c][1];return w};
 // letters: cap height c, centre (x,y), sk = slant; f(char) paints one letter at the origin
 function letters(s,c,x,y,sk,paint){let p=x-wide(s)*c/2,i=0;cx.font=`${c/CAP}px Anton`;cx.textAlign='left';cx.textBaseline='alphabetic';for(const ch of s){const g=GL[ch];if(ch!=' '){cx.save();cx.transform(g[0],0,-sk,1,p+g[2]*c,y);paint(ch,i,c/2);cx.restore()}p+=g[1]*c;i++}}
-function caption(q,f){const t=(q[2]&&q[3]?q[2]+' ':q[2])+q[3],n0=q[2]?q[2].length+1:0,hook=f<HOOK,k=f-q[0];let c=Math.min(49,444.5/wide(t))*(q[3]=='DRAAAKE?!'?1.3:1)*at(POP,k);if(q[2]=='GIMME A')c=at(HUG,k);
+function caption(q,f){const t=(q[2]&&q[3]?q[2]+' ':q[2])+q[3],n0=q[2]?q[2].length+1:0,hook=f<HOOK,k=Math.floor(f)-q[0];let c=Math.min(49,444.5/wide(t))*(q[3]=='DRAAAKE?!'?1.3:1)*at(POP,k);if(q[2]=='GIMME A')c=at(HUG,k);
  const y=(ZONE(f)-(t.includes(',')?.059*c:0))*Q,x=q[4]*Q;c*=Q;cx.lineJoin='round';cx.strokeStyle=INK;cx.fillStyle=INK;const b=c/CAP*.024;
  cx.lineWidth=b+c*.185;for(const o of[.135,.068,0])letters(t,c,x,y+o*c,.165,(ch,i,h)=>cx.strokeText(ch,0,h));
  cx.lineWidth=b;letters(t,c,x,y,.165,(ch,i,h)=>{cx.fillStyle=cx.strokeStyle=i<n0?'#fff':hook?RED:CYAN;cx.strokeText(ch,0,h);cx.fillText(ch,0,h)})}
@@ -69,13 +69,13 @@ const LOGO=[0,-1,-2,-3,-4,-5,-6,-7,-8,-9,-9,-9,-10,-11,-13,-15,-16,-15,-12,-8,-2
 export function initFinish(){cv=document.createElement('canvas');cv.width=W;cv.height=HH;cx=cv.getContext('2d');sm=document.createElement('canvas');sm.width=W/6;sm.height=HH/6;sx=sm.getContext('2d')}
 export function finish(t){const f=t*24+1e-4,hook=reel.visible;
  cx.globalAlpha=1;cx.globalCompositeOperation='source-over';cx.drawImage(R.domElement,0,0);
- const gl=hook?.05:t>78.83?.12:t>34.17?.12:0;if(gl){sx.filter='brightness(.9) contrast(1.6) blur(6px)';sx.drawImage(cv,0,0,sm.width,sm.height);cx.globalCompositeOperation='screen';cx.globalAlpha=gl;cx.imageSmoothingQuality='high';cx.drawImage(sm,0,0,W,HH);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
+ const gl=hook?.05:t>78.83?.07:t>34.17?.1:0;if(gl){sx.filter='brightness(.9) contrast(1.6) blur(6px)';sx.drawImage(cv,0,0,sm.width,sm.height);cx.globalCompositeOperation='screen';cx.globalAlpha=gl;cx.imageSmoothingQuality='high';cx.drawImage(sm,0,0,W,HH);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
  // soft ambient haze: the reference never goes to pure black and its skin is less saturated
- cx.globalCompositeOperation='screen';cx.fillStyle=hook?'#080909':t>78.83?'#04080a':'#080d12';cx.fillRect(0,0,W,HH);cx.globalCompositeOperation='source-over';
+ cx.globalCompositeOperation='screen';cx.fillStyle=hook?'#070808':t>78.83?'#000203':t>34.17?'#040507':'#080a0d';cx.fillRect(0,0,W,HH);cx.globalCompositeOperation='source-over';
  if(D.rays>0)rays(D.rays);if(hook)hearts(f);
- if(D.tri>0){cx.globalAlpha=D.tri;cx.fillStyle='#ffe03a';cx.strokeStyle='#140204';cx.lineWidth=11;cx.lineJoin='miter';for(const[y,s]of[[430,1],[1624,-1]]){cx.beginPath();cx.moveTo(W/2-33,y);cx.lineTo(W/2+33,y);cx.lineTo(W/2,y+28.5*s);cx.closePath();cx.stroke();cx.fill()}cx.globalAlpha=1}
+ if(hook&&f<94){cx.fillStyle='#ffe03a';cx.strokeStyle='#140204';cx.lineWidth=11;cx.lineJoin='miter';for(const[y,s]of[[430,1],[1624,-1]]){cx.beginPath();cx.moveTo(W/2-33,y);cx.lineTo(W/2+33,y);cx.lineTo(W/2,y+28.5*s);cx.closePath();cx.stroke();cx.fill()}cx.globalAlpha=1}
  if(D.logo)cx.drawImage(logo,W/2-370,78+at(LOGO,f-93)*Q,740,329);
- const q=CAPS.find(q=>f>=q[0]&&f<q[1]);if(q)caption(q,f);
  if(D.flash>0){cx.fillStyle=`rgba(255,243,240,${D.flash})`;cx.fillRect(0,0,W,HH)}
+ const q=CAPS.find(q=>f>=q[0]&&f<q[1]);if(q)caption(q,f);
  for(const[a,b,s]of CHIPS)if(f>=a&&f<b)chip(s);
  return cv.toDataURL('image/jpeg',.94).split(',')[1]};
