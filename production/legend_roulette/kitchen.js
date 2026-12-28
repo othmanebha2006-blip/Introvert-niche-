@@ -84,6 +84,7 @@ const E4=new T.Quaternion(),Q4=new T.Quaternion();
 const fly=(c,h,rho,phi,p,hd)=>{put(c,0,0,0,0,p,SC);const r=c.root;r.rotation.order='ZYX';r.rotation.set(0,phi,-rho);const o=V(0,2.07*SC,0).applyEuler(r.rotation);r.position.set(h[0]-o.x,h[1]-o.y,h[2]-o.z);E4.setFromEuler(new T.Euler(...hd,'YXZ'));Q4.setFromEuler(r.rotation).invert();c.H.quaternion.copy(Q4.multiply(E4))};
 const kf2=(q,K)=>{let i=0;while(i<K.length-2&&q>K[i+1][0])i++;const k=cl((q-K[i][0])/(K[i+1][0]-K[i][0])),g=j=>K[Math.max(0,Math.min(K.length-1,j))][1];return g(i).map((_,c)=>crm(g(i-1)[c],g(i)[c],g(i+1)[c],g(i+2)[c],k))};
 const HD=[[0,[-3.535,1.835,5.1]],[4,[-3.427,2.035,5.15]],[7,[-3.27,2.519,5.25]],[10,[-3.037,2.977,5.45]],[13,[-2.831,3.296,5.65]],[16,[-2.558,3.42,5.8]],[20,[-2.146,3.356,5.85]],[25,[-1.522,3.322,5.85]],[30,[-0.888,3.347,5.85]],[38,[0.191,3.285,5.85]],[45,[1.14,3.109,5.85]],[50,[1.799,3.004,5.85]],[61,[2.966,2.627,5.85]],[74,[3.613,2.447,5.85]]];
+const WH=new T.Color('#f3f0e6');
 const EL={pL:[1,-1.1,-.4],pR:[-1,-1.1,-.4]},TB={hL:[.44,.53,.44],hR:[-.44,.53,.44],...EL};
 const me=(x,y,ry,p)=>put(P.you,x,y-.03,CZ,ry,p,.92),dr=(x,y,ry,p)=>put(P.dd,x,y,CZ,ry,{...CV,...p},SC);
 export const SHOTS=[
@@ -97,16 +98,16 @@ export const SHOTS=[
  dr(DX,RY+.03*up-.01,.0,{...TB,mouth:'grin',mouthW:.85,mouthY:.035,open:.6,look:[.62,0],blink:c?1:0,brow:[lerp(.2,-.05,up),-.4],browUp:[lerp(-.1,.35,up),lerp(.1,.4,up)],head:[-.12-.2*up,y+.07,.02+.02*up]});me(YX,RY,.0,{hR:[-.6,.2,.2]});track('drake',t)}],
 // what's he sniffing: glance at Drake, then towards the pie
 [25.54,'kitchen',(u,q,t)=>{const k=ss(.68,1.1,q);dr(DX,RY,.25,{...TB,head:[0,.5,0]});
- me(YX-.02,RY-.02,-.04,{look:kf(q,[[.7,[-1,.1]],[.92,[-.7,-.05]],[1.1,[-.1,.1]]]),mouth:'sad',mouthW:.85,pupil:.85,brow:[lerp(.1,-.35,k),lerp(-.7,-.55,k)],browUp:[.5,.35],blink:q<.09?1:0,head:[-.02,kf(q,[[.55,-.6],[.8,-.25],[1.0,.3],[1.17,.55]]),0],hL:[.62,1.0,.5],pL:[.7,-1,.2],hR:[-.72,.3,.3]});
- spoon([-1.66,1.5,5.56],[-1.82,1.72,5.56]);track('look',t)}],
-[26.706,'kitchen',(u,q,t)=>{curl(3.6-q*3.9);track('pie',t)}],
+ me(YX-.035,RY-.04,-.04,{look:kf(q,[[.7,[-1,.1]],[.92,[-.55,0]],[1.1,[-.1,.1]]]),mouth:'sad',mouthW:.85,pupil:.85,brow:[lerp(.1,-.35,k),lerp(-.7,-.55,k)],browUp:[.5,.35],blink:q<.09?1:0,head:[-.02,kf(q,[[.55,-.6],[.8,-.25],[1.0,.3],[1.17,.55]]),0],hL:[.62,1.0,.5],pL:[.7,-1,.2],hR:[-.72,.3,.3]});
+ spoon([-1.645,1.475,5.56],[-1.79,1.69,5.56]);track('look',t)}],
+[26.706,'kitchen',(u,q,t)=>{ch.steam.material.color.copy(WH);curl(3.6-q*3.9);track('pie',t)}],
 // smell drifts to the table, fast pan back
-[27.79,'kitchen',(u,q,t)=>{dr(DX,RY,.1,{...TB,mouth:'grin',look:[.6,0],brow:[.2,-.2],head:[-.06,.25,0]});me(YX,RY-.02,.05,{look:[.15,0],mouth:'sad',mouthW:.7,brow:-.35,browUp:.5,wide:1.08,head:[0,.22,0],hL:[.42,.78,.55],pL:[1,-.7,.1],hR:[-.6,.2,.2]});spoon([-1.78,1.4,5.6],[-1.93,1.58,5.68]);if(q>.02)ribbon(0,Math.max((q-.02)*.25,cl((q-.12)/.84))+.004,q*2.5);track('pan',t)}],
+[27.79,'kitchen',(u,q,t)=>{dr(DX,RY,.1,{...TB,mouth:'grin',look:[.6,0],brow:[.2,-.2],head:[-.06,.25,0]});me(YX,RY-.02,.05,{look:[.15,0],mouth:'sad',mouthW:.7,brow:-.35,browUp:.5,wide:1.08,head:[0,.22,0],hL:[.42,.78,.55],pL:[1,-.7,.1],hR:[-.6,.2,.2]});spoon([-1.78,1.4,5.6],[-1.93,1.58,5.68]);ch.steam.material.color.set('#d5cfc2').lerp(WH,ss(.2,.55,q));if(q>.02)ribbon(0,Math.max((q-.02)*.25,cl((q-.15)/.81))+.004,q*2.5);track('pan',t)}],
 // holy guacamole: hands come up and clasp by the cheek
 [29.415,'kitchen',(u,q,t)=>{const k=ss(.52,.86,q),b=.02*sin(q*9);dr(DX-.04,RY+b*.5,.2,{tilt:.05,...talk(t,'grin',1.2),mouthW:1.15,look:[.68,.12],brow:[lerp(-.1,-.25,k),-.55],browUp:[.35,.45],head:[-.12+b,lerp(.48,.53,k),lerp(.02,-.01,k)],hL:kf(k,[[0,[.46,.53,.44]],[1,[-.15,1.15,.78]]]),hR:kf(k,[[0,[-.46,.53,.44]],[1,[-.26,1.13,.74]]]),pL:[1,-.8,-.1],pR:[-1,-.8,-.1]});me(YX,RY,-.3,{});track('holy',t)}],
 // lift-off, then the float to the pie
 [31.04,'kitchen',(u,q,t)=>{const f=q*24,b=.03*sin(q*5)*ss(20,30,f);
  const h=kf2(f,HD),rho=kf(f,[[0,.02],[4,.04],[7,.17],[10,.46],[13,.78],[16,1.05],[20,1.28],[30,1.5]]),phi=kf(f,[[0,.15],[7,.3],[13,.5],[16,.7],[20,.95],[30,1.12]]),dn=ss(12,21,f);
- fly(P.dd,[h[0],h[1]+b,h[2]],rho,phi,{mouth:'grin',mouthW:.8,open:.6,look:[.6,.05],blink:f>=7?1:0,brow:[-.1,-.3],browUp:.5,hL:kf(dn,[[0,[.17,.9,.55]],[1,[.2,.52,.72]]]),hR:kf(dn,[[0,[-.17,.9,.55]],[1,[-.2,.44,.72]]]),pL:[1,-.6,0],pR:[-1,-.6,0],fL:[.17,lerp(0,.16,dn),-.34*ss(7,20,f),1.0*ss(7,20,f)],fR:[-.17,lerp(0,.08,dn),-.3*ss(8,22,f),1.0*ss(8,22,f)]},[kf(f,[[0,-.04],[10,-.14],[30,-.15]]),kf(f,[[0,.5],[8,.6],[16,.7],[30,.78]]),kf(f,[[0,0],[13,0],[30,.06]])]);
+ fly(P.dd,[h[0],h[1]+b+.04*ss(38,56,f),h[2]],rho,phi,{mouth:'grin',mouthW:.8,open:.6,look:[.6,.05],blink:f>=7?1:0,brow:[-.1,-.3],browUp:.5,hL:kf(dn,[[0,[.17,.9,.55]],[1,[.2,.52,.72]]]),hR:kf(dn,[[0,[-.17,.9,.55]],[1,[-.2,.44,.72]]]),pL:[1,-.6,0],pR:[-1,-.6,0],fL:[.17,lerp(0,.16,dn),-.34*ss(7,20,f),1.0*ss(7,20,f)],fR:[-.17,lerp(0,.08,dn),-.3*ss(8,22,f),1.0*ss(8,22,f)]},[kf(f,[[0,-.04],[10,-.14],[30,-.08]]),kf(f,[[0,.5],[8,.6],[16,.7],[30,.78]]),kf(f,[[0,0],[13,0],[30,.07]])]);
  const y=kf(f,[[0,0],[5,-.02],[10,-.2],[16,-.36],[22,-.42],[30,-.47]]);
- me(YX+.03,RY+y,0,{look:kf(f,[[8,[-.9,.1]],[16,[-.5,.25]],[26,[-.05,-.1]]]),mouth:'sad',mouthW:.9,pupil:.85,brow:[-.1,-.6],browUp:[.4,.4],wide:1.05,head:[kf(f,[[0,-.02],[14,-.05],[30,.05]]),kf(f,[[0,-.64],[8,-.62],[14,-.52],[20,-.42],[30,-.1],[60,.2]]),0],hL:[.6,.42,.4],hR:[-.6,.42,.4]});if(f>30)curl(q*2.5);track('fl',t)}]];
+ me(YX+.03,RY+y,0,{look:kf(f,[[8,[-.9,.1]],[16,[-.5,.25]],[26,[-.05,-.1]]]),mouth:'sad',mouthW:.9,pupil:.85,brow:[-.1,-.6],browUp:[.4,.4],wide:1.05,head:[kf(f,[[0,-.02],[14,-.05],[30,.05]]),kf(f,[[0,-.64],[8,-.62],[14,-.52],[20,-.42],[30,-.1],[60,.2]]),0],hL:[.6,.42,.4],hR:[-.6,.42,.4]});ch.steam.material.color.copy(WH);if(f>30)curl(q*2.5);track('fl',t)}]];
