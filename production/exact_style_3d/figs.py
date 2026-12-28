@@ -19,15 +19,15 @@ def tunic(P,seed=1,flare=.088,amp=.019,drop=1.185,nc=.066,wide=.268):
         f=smin(f,sl,.022)
         inner=cap(P,a,(b[0]+(b[0]-a[0])*.2,b[1],b[2]-.05),.05,flare-.012);f=np.maximum(f,-np.maximum(inner,(.82-t)*.28))
     return np.maximum(np.maximum(f,-neckcut(P,nc)),z-1.485)
-def sleeve_t(P,drop=1.185,wide=.268):
+def sleeve_t(P,drop=1.185,wide=.268,flare=.088):
     out=np.full(P.shape[:-1],-9.)
     for s in(-1,1):
-        t=tpar(P,(s*.15,.005,1.375),(s*wide,-.01,drop));m=(s*P[...,0]>.17);out=np.where(m,t,out)
+        a,b=(s*.15,.005,1.375),(s*wide,-.01,drop);t=tpar(P,a,b);m=(s*P[...,0]>.17)&(cap(P,a,b,.068,flare)>-.020)&(loft(P,SK1)>.002);out=np.where(m,t,out)
     return out
 def arms_down(P):
     f=9.
     for s in(-1,1):
-        f=np.minimum(f,smin(cap(P,(s*.19,.005,1.36),(s*.268,.0,1.09),.047,.041),cap(P,(s*.268,.0,1.09),(s*.275,-.05,.85),.040,.028),.03));f=smin(f,hand(P,(s*.29,-.052,.845),(0,-.12,-1),(-s,0,0),-s),.02)
+        f=np.minimum(f,smin(cap(P,(s*.225,.0,1.255),(s*.268,.0,1.09),.044,.041),cap(P,(s*.268,.0,1.09),(s*.275,-.05,.85),.040,.028),.03));f=smin(f,hand(P,(s*.29,-.052,.845),(0,-.12,-1),(-s,0,0),-s),.02)
     return f
 # ---- the emperor's toga
 PV=(.13,1.50)
@@ -43,8 +43,8 @@ def toga(P):
     hang=loft(P-v(.27,-.07,0),[(.3,.075,.12),(.9,.07,.115),(1.05,.04,.06)]);hang=smax(hang,z-1.15,.04);fo=smin(fo,hang,.06);fo=smax(fo,(T0-1.08)*.21,.01);base=smin(base,fo,.05)
     dx,dz=x-PV[0],PV[1]-z;rho=np.hypot(dx,dz);ph=np.arctan2(dz,-dx)               # 0 = toward his right, pi/2 = down, pi= outward
     ph2=ph+.55*np.exp(-rho/.25)-.32*rho+.10*np.sin(5*rho+2*ph)
-    u=ph2*15+.9*np.sin(ph2*4.3)+.35*np.sin(rho*9);r1=(np.sin(u)**2+.03)**.40;r2=.5+.5*np.sin(u*3.1+1.)
-    amp=.026*ss(rho,.02,.22)*(.45+.55*ss(ph,.35,1.0))
+    u=ph2*15+.9*np.sin(ph2*4.3)+.35*np.sin(rho*9);r1=(np.sin(u)**2+.055)**.42;r2=.5+.5*np.sin(u*2.2+1.)
+    amp=.030*ss(rho,.02,.22)*(.45+.55*ss(ph,.35,1.0))
     f=base-.016-amp*(r1-.55)-.0035*r2*ss(rho,.05,.2)
     front=ss(-y,-.02,.03)
     f=smax(f,-edge(P)*.8,.008)
@@ -77,11 +77,11 @@ def person(kind,pose,seed,hw=1.):
     def skin(P):
         f=np.full(P.shape[:-1],9.)
         for s in(-1,1):
-            sh=(s*.185,.005,1.35)
+            sh=(s*.222,-.004,1.262) if pose!='face' else (s*.218,-.02,1.262)
             if pose=='clasp':el=(s*.268,-.03,1.09);wr=(s*.055,-.205,.985+.012*s);h=dict(dr=(-s*.86,-.10,-.42),nr=(0,1,.1),curl=.35)
             elif pose=='face':el=(s*.235,-.15,1.10);wr=(s*.062,-.20,1.33);h=dict(dr=(-s*.16,.10,1),nr=(-s*.25,1,-.1),curl=.18)
             else:el=(s*.272,.0,1.09);wr=(s*.283,-.055,.85);h=dict(dr=(0,-.12,-1),nr=(-s,0,0),curl=.3)
-            a=smin(cap(P,sh,el,.043,.037),cap(P,el,wr,.036,.025),.03);a=smin(a,hand(P,wr,h['dr'],h['nr'],-s if pose!='down' else -s,curl=h['curl'],s=.98,spread=.3 if pose=='face' else 0),.018);f=np.minimum(f,a)
+            a=smin(cap(P,sh,el,.041,.037),cap(P,el,wr,.036,.025),.03);a=smin(a,hand(P,wr,h['dr'],h['nr'],-s if pose!='down' else -s,curl=h['curl'],s=.98,spread=.3 if pose=='face' else 0),.018);f=np.minimum(f,a)
             f=np.minimum(f,smin(cap(P,(s*.085,.01,.60),(s*.095,.015,.10),.055,.032),ell(P,(s*.10,-.055,.035),(.042,.115,.038)),.04))
         return np.maximum(f,.012-P[...,2])
     return cloth,skin

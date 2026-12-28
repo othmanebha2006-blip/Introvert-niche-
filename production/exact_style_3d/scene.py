@@ -3,6 +3,7 @@ import json,sys
 from mathutils import Matrix,Vector
 S='/tmp/claude-0/s/273458668098/scratchpad/';z=np.load(S+'an/cams.npz');R,CC,Fo=z['R'],z['C'],float(z['F']);H=json.load(open(S+'an/hall.json'))['s']
 FT='/home/user/Introvert-niche-/production/ancient_opinions/fonts/'
+z6=np.load(S+'b/cams60.npz');R6,C6=z6['R'],z6['C'];R,CC=R6[::2],C6[::2]
 reset();s=setup();s.frame_start=0;s.frame_end=449
 def ray(f,x,y):   # f = file number
     return CC[f-1],R[f-1].T@np.array([(x-288)/Fo,(y-512)/Fo,1.])
@@ -25,7 +26,7 @@ def stone(name,c1,c2,streak=(1.2,1.2,9),pits=True,rough=.62):
         q2=m.n('Mapping',i={'Vector':p,'Scale':(16,16,42)}).outputs[0];v=m.n('TexVoronoi',i={'Vector':q2,'Scale':1.3,'Randomness':1.}).outputs[0];g=m.noise(3,2,p);pit=m.math('MULTIPLY',m.step(v,.17,.07),m.step(g,.52,.60));col=m.mix(pit,col,C('#3a2c1c'));h=m.math('SUBTRACT',b,m.math('MULTIPLY',pit,1.5))
     ao=m.n('AmbientOcclusion',samples=4,i={'Distance':.03}).outputs['AO'];col=m.mix(m.step(ao,.25,.85),C('#4a3a26'),col)
     return m.set(Base_Color=col,Roughness=rough).bump(h,.35,.004).m
-TR=stone('trav','#a89676','#cfc0a0');TRd=stone('travb','#8a7a60','#b8a888')
+TR=stone('trav','#9d917a','#d3c9b2');TRd=stone('travb','#7f745f','#b4a88f')
 def gold(name,c='#dcb458',rough=.27,b=.12,sc=60):
     m=N(name);return m.set(Base_Color=C(c),Metallic=1.,Roughness=rough).bump(m.noise(sc,3),b,.002).m
 GO=gold('gold');GOd=gold('goldd','#a8762a',.35)
@@ -48,7 +49,7 @@ def cloth(name,c1,c2,rough=.72,trim=None,w=.02,sheen=.12,tc='#c9973c',pattern=Fa
             q=m.noise(260,1,m.obj());ed=m.math('MAXIMUM',m.step(a,.004,.0032),m.step(a,w-.004,w-.0032));tr=m.mix(m.math('MAXIMUM',ed,m.step(q,.53,.56)),C('#4a1c22'),C(tc))
         col=m.mix(k,col,tr);met=m.math('MULTIPLY',k,.75);ro=m.n('MapRange',i={0:k,3:rough,4:.34}).outputs[0]
     m.set(Base_Color=col,Roughness=ro,Metallic=met,Sheen_Weight=sheen,Sheen_Roughness=.45)
-    return m.bump(m.noise(weave,2,m.obj()),.12,.001).m
+    return m.bump(m.math('ADD',m.noise(weave,2,m.obj()),m.math('MULTIPLY',m.noise(38,3,m.n('Mapping',i={'Vector':m.obj(),'Scale':(1,1,.25)}).outputs[0]),.9)),.16,.0012).m
 def gloss(name,c,rough=.22,coat=.4,sss=0.):
     m=N(name);m.set(Base_Color=C(c),Roughness=rough,Coat_Weight=coat,Coat_Roughness=.12)
     if sss:m.set(Subsurface_Weight=sss,Subsurface_Radius=(.02,.012,.008),Subsurface_Scale=1.)
@@ -68,11 +69,19 @@ box(W,(-.83,-.175,-.405),(.83,.25,-.362),TR,.008);box(W,(-.87,-.205,-.452),(.87,
 box(W,(-1.9,-.02,-.50),(-.80,.25,-.45),TRd,.006);box(W,(.80,-.02,-.50),(1.9,.25,-.45),TRd,.006)
 for sx in(-1,1):box(W,(min(sx*.90,sx*1.05),.06,-2.4),(max(sx*.90,sx*1.05),.25,-.5),TRd,.01)
 # top of the wall as seen from above (dark slabs), then the lower ledge behind it
-DK=stone('dks','#12131c','#23242f',(1.5,1.5,1.5));gl=flat('seam','#a08a5c',.6)
+def oldstone(name,c1,c2,edge):
+    m=N(name);p=m.n('NewGeometry').outputs['Position'];M=lambda op,*x,**k:m.math(op,*x,**k)
+    big=m.noise(3.2,6,p,.65,.8);fine=m.noise(38,6,p,.7);str_=m.noise(11,5,m.n('Mapping',i={'Vector':p,'Scale':(5,.7,1),'Rotation':(0,0,.5)}).outputs[0],.65)
+    col=m.ramp(M('ADD',M('MULTIPLY',big,.45),M('ADD',M('MULTIPLY',fine,.3),M('MULTIPLY',str_,.25))),[(.36,rgb(c1)),(.5,rgb(c2)),(.66,rgb(edge))])
+    w=m.n('VectorMath',operation='ADD',i={0:p,1:m.n('VectorMath',operation='SCALE',i={0:m.n('TexNoise',i={'Vector':p,'Scale':5.,'Detail':4.}).outputs[1],'Scale':.22}).outputs[0]}).outputs[0]
+    d=m.n('TexVoronoi',feature='DISTANCE_TO_EDGE',i={'Vector':w,'Scale':2.1}).outputs['Distance'];cr=M('MULTIPLY',M('SUBTRACT',1.,m.step(d,.004,.014)),m.step(big,.44,.52))
+    col=m.mix(cr,col,C('#05050a'));h=M('SUBTRACT',M('ADD',M('MULTIPLY',fine,.7),str_),M('MULTIPLY',cr,1.2))
+    return m.set(Base_Color=col,Roughness=.68).bump(h,.55,.006).m
+DK=oldstone('dks','#0b0c14','#22232f','#4b4a55');gl=flat('seam','#a08a5c',.6)
 for i,x in enumerate(np.arange(-3,3.6,.82)):box(W,(x+.004,-.02,.60),(x+.812,1.07,.671),DK,.006)
 box(W,(-3,.0,-.30),(3,1.06,.60),DK,0);box(W,(-3,.45,-2.3),(3,1.06,-.30),DK,0);box(W,(-1.9,-.24,.60),(1.9,-.02,.67),TRd,.01)
 for sx in(-1,1):box(W,(min(sx*1.05,sx*3),.0,-2.4),(max(sx*1.05,sx*3),.4,-.45),DK,0)
-BL=flat('blueslab','#1b2138',.6);reg(Hl,cube('ledge',(.42,1.22,-2.34),(3.0,2.62,-.28),BL,.02))
+BL=oldstone('blueslab','#121830','#202a48','#3a466a');reg(Hl,cube('ledge',(.42,1.22,-2.34),(3.0,2.62,-.28),BL,.02))
 def ellm(c,r,n=18,k=12):
     u=np.linspace(0,2*np.pi,n,False);w=np.linspace(0,np.pi,k+1);V=np.array([[c[0]+r[0]*np.sin(b)*np.cos(a),c[1]+r[1]*np.sin(b)*np.sin(a),c[2]+r[2]*np.cos(b)] for b in w for a in u]);F=[[i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j] for i in range(k) for j in range(n)];return V,np.array(F)
 def join(L):
@@ -105,11 +114,11 @@ RO=stone('ros','#c0b496','#e6dcc2',(6,6,6),False,.7);ROm=mk('ros',*join(ros),RO,
 cb=[ellm((0,-.036,0),(.0085,.0085,.0085),14,8)]+[ellm((.0145*np.cos(a),-.031,.0145*np.sin(a)),(.0052,.0052,.0052),10,6) for a in np.linspace(0,6.283,9)[:-1]];CBm=mk('cb',*join(cb),GO,loc=(0,0,-400)).data
 fnt=D.fonts.load(FT+'Cinzel-Bold.ttf') if __import__('os').path.exists(FT+'Cinzel-Bold.ttf') else None
 if fnt is None:
-    import glob;from fontTools.ttLib import TTFont;from fontTools.varLib.instancer import instantiateVariableFont as iv
-    f=iv(TTFont(glob.glob(FT+'Cinzel*')[0]),{'wght':620});f.save(S+'b/cz.ttf');fnt=D.fonts.load(S+'b/cz.ttf')
+    import glob;from fontTools.ttLib import TTFont;from fontTools.varLib.instancer import instantiateVariableFont as iv,OverlapMode
+    f=iv(TTFont(glob.glob(FT+'Cinzel*')[0]),{'wght':700},overlap=OverlapMode.REMOVE);f.save(S+'b/cz.ttf');fnt=D.fonts.load(S+'b/cz.ttf')
 m=N('lett');LG=m.set(Base_Color=C('#dcb65c'),Metallic=.72,Roughness=.48).bump(m.noise(45,3),.12,.002).m
 def letter(ch):
-    c=D.curves.new('L','FONT');c.body=ch;c.font=fnt;c.size=.335;c.align_x='CENTER';c.align_y='CENTER';c.extrude=.0085;c.offset=.0025;c.bevel_depth=.0045;c.bevel_resolution=2;c.materials.append(LG);return c
+    c=D.curves.new('L','FONT');c.body=ch;c.font=fnt;c.size=.335;c.align_x='CENTER';c.align_y='CENTER';c.extrude=.0085;c.bevel_depth=.0045;c.bevel_resolution=2;c.materials.append(LG);return c
 W1,W2='SEPTENTRIO','SEVENOXEN*'
 cubes=[]
 CUB=cube('cube',(-.135,-.135,-.135),(.135,.135,.135),TI,.008).data;D.objects.remove(D.objects['cube'])
@@ -124,7 +133,7 @@ for i in range(10):
     t1=115+i*3;c.rotation_euler=(0,0,0)
     # half-turns, start fast and settle with a tiny over-shoot like the original
     def roll(t,a0,a1,d=7):
-        for q in range(d+3):
+        for q in np.arange(0,d+3,.5):
             u=min(1,q/d);e=1-(1-u)**2.2;ov=.05*math.sin(math.pi*max(0,(q-d+1.5)/3.5)) if q>d-2 else 0;c.rotation_euler=(a0+(a1-a0)*(e+ov),0,0);c.keyframe_insert('rotation_euler',frame=t+q)
         c.rotation_euler=(a1,0,0);c.keyframe_insert('rotation_euler',frame=t+d+3)
     c.keyframe_insert('rotation_euler',frame=0);roll(t1,0,math.pi/2);roll((187 if i<5 else 199)+(i%5),math.pi/2,math.pi);interp(c)
@@ -139,7 +148,7 @@ nx,nz=900,24;X=np.linspace(-1.25,1.25,nx);r=np.random.default_rng(3);ph=r.unifor
 yy=.010*np.sin(46*X+1.3*np.sin(7*X+ph[0]))+.006*np.sin(81*X+2*np.sin(5*X+ph[1]))+.012*np.sin(17*X+ph[2])
 Zc=np.linspace(-2.35,-.40,nz);V=np.array([[x,.33+y,zz] for zz in Zc for x,y in zip(X,yy)]);F=np.array([[i*nx+j,i*nx+j+1,(i+1)*nx+j+1,(i+1)*nx+j] for i in range(nz-1) for j in range(nx-1)])
 m=N('curt');p=m.n('NewGeometry').outputs['Position'];x=m.n('SeparateXYZ',i={0:p}).outputs[0];ax=m.math('ABSOLUTE',m.math('SUBTRACT',x,-.03));q=m.n('Mapping',i={'Vector':p,'Scale':(60,1,.6)}).outputs[0]
-col=m.mix(m.math('MULTIPLY',m.noise(1,3,q),.5),m.ramp(m.math('DIVIDE',ax,1.),[(.0,rgb('#d6a040')),(.22,rgb('#c27c2a')),(.5,rgb('#96481c')),(.8,rgb('#5e1f10'))]),C('#7a3413'))
+col=m.mix(m.math('MULTIPLY',m.noise(1,3,q),.5),m.ramp(m.math('DIVIDE',ax,1.),[(.0,rgb('#d8ad58')),(.22,rgb('#c08c3c')),(.5,rgb('#8f4c20')),(.8,rgb('#561c10'))]),C('#7a3413'))
 reg(W,mk('curt',V,F,m.set(Base_Color=col,Roughness=.7,Sheen_Weight=.1).m))
 m=N('wood');p=m.n('NewGeometry').outputs['Position'];q=m.n('Mapping',i={'Vector':p,'Scale':(2,2,9)}).outputs[0];WD=m.set(Base_Color=m.mix(m.noise(4,6,q),C('#2c0c12'),C('#541a24')),Roughness=.55,Specular_IOR_Level=.25).m
 WT=N('woodt').set(Base_Color=C('#2a1112'),Roughness=.22,Coat_Weight=.5,Coat_Roughness=.08).m
@@ -160,7 +169,11 @@ hE=reg(W,headat(MAR,emp));reg(W,npz('tunE',cloth('purA','#521a72','#622488',trim
 a=np.linspace(0,2*np.pi,60,False);nk=np.c_[.072*np.cos(a),.02+.070*np.sin(a),1.462+.018*np.sin(a)-0*a];TRIM=cloth('trimm','#7a4a22','#c9973c',.4,sheen=0);
 def ringband(par,rad,zc,tilt,w,mat,y0=.02):
     V=np.array([[rad*np.cos(t)*(1+q*w*7),y0+rad*.98*np.sin(t)*(1+q*w*7),zc+tilt*np.sin(t)-q*w*.8+.004*(1-(2*q-1)**2)] for t in a for q in np.linspace(0,1,6)]);F=np.array([[i*6+j,i*6+j+1,((i+1)%60)*6+j+1,((i+1)%60)*6+j] for i in range(60) for j in range(5)]);o=mk('band',V,F,mat,parent=par);q=o.modifiers.new('s','SOLIDIFY');q.thickness=.006;q.offset=0;W.append(o)
-ringband(emp,.088,1.494,.008,.034,TRIM,.004);ringband(emp,.089,1.498,.008,.004,GO,.004);ringband(emp,.107,1.468,.008,.004,GO,.004)
+TR2=flat('brownband','#3c1a14',.6);ringband(emp,.088,1.494,.008,.034,TR2,.004)
+u=np.linspace(0,2*np.pi,360,False)
+def loop(rad,zc,ph,am,n_,r_):
+    k=n_*u+ph;rr=rad+.0016*np.cos(2*k);return tube(np.c_[rr*np.cos(u),.004+rr*.98*np.sin(u),zc+.008*np.sin(u)+am*np.sin(k)],r_,7,True)
+reg(W,mk('braid',*join([loop(.1015,1.478,p_,.0072,26,.0030) for p_ in(0,2.09,4.19)]+[loop(.0935,1.4925,0,0,1,.0026),loop(.1085,1.4635,0,0,1,.0026)]),GO,parent=emp))
 # laurel
 t=np.linspace(0,1,8);lf=[]
 for u in t:
@@ -271,10 +284,10 @@ for i in range(1,6):
         for yy_,zz_,wx,hz in[(-.105,.012,.044,.036),(-.065,.012,.046,.048),(-.01,.012,.044,.075)]:sd.append(tube(np.c_[sx*.10+wx*np.cos(q),np.full(16,yy_),zz_+hz*np.sin(q)],.0055,6))
         sd.append(tube(np.c_[sx*.0965+.038*np.cos(u),.013+.038*np.sin(u),np.full(72,.105)],.0055,6,True));V,F=ellm((sx*.10,-.055,.008),(.050,.125,.010),24,8);sd.append((V,F))
     if i!=2 and i!=5:reg(Hl,mk('sandal',*join(sd),SAN,parent=e))
-yaw(heads[4],[(280,0),(318,0),(336,-36),(352,-36),(364,0),(449,-4)],{336:-22,352:-22});yaw(heads[3],[(280,0),(322,0),(342,-26),(354,-26),(368,0),(449,3)],{342:-12,354:-12});yaw(heads[2],[(280,0),(449,0)])
+yaw(heads[4],[(280,0),(318,0),(336,30),(352,30),(366,0),(449,-4)],{336:-30,352:-30});yaw(heads[3],[(280,0),(322,0),(342,24),(354,24),(370,0),(449,3)],{342:-20,354:-20});yaw(heads[2],[(280,0),(449,0)])
 yaw(heads[0],[(280,4)]+[(f,4+3*math.sin(f*1.7)) for f in range(372,450,3)]);yaw(heads[1],[(280,0),(400,0),(430,6)])
 # hammered sun, placed at its measured screen position on every frame
-SR=.28;m=N('sunf');vd=m.n('TexVoronoi',i={'Vector':m.obj(),'Scale':44.}).outputs[0];SUNf=m.set(Base_Color=C('#f0c44e'),Metallic=.8,Roughness=.32,Emission_Color=C('#ffc840'),Emission_Strength=.75).bump(vd,.13,.01).m
+SR=.28;m=N('sunf');rl=m.n('VectorMath',operation='LENGTH',i={0:m.obj()}).outputs['Value'];rg_=m.math('MULTIPLY',m.math('SINE',m.math('MULTIPLY',rl,150.)),.35);vd=m.n('TexVoronoi',i={'Vector':m.obj(),'Scale':44.}).outputs[0];SUNf=m.set(Base_Color=C('#f0c44e'),Metallic=.8,Roughness=.32,Emission_Color=C('#ffc840'),Emission_Strength=.34).bump(m.math('ADD',vd,rg_),.22,.008).m
 m=N('sunr');SUNr=m.set(Base_Color=C('#dfae50'),Metallic=.8,Roughness=.36,Emission_Color=C('#e0b050'),Emission_Strength=.30).bump(m.noise(30,4),.15,.004).m
 sun=ob('sun',None);Hl.append(sun);V,F=lathe([(0,-.030),(.10,-.028),(.2,-.020),(.252,-.010)],96);rot=lambda V:np.c_[V[:,0],V[:,2],V[:,1]];reg(Hl,mk('sf',rot(V),F,SUNf,parent=sun));V,F=lathe([(.246,-.012),(.254,-.026),(.270,-.028),(.281,-.016),(.281,.015),(.24,.03),(0,.03)],96);reg(Hl,mk('sr',rot(V),F,SUNr,parent=sun))
 rv=[ellm((.263*np.cos(a),-.029,.263*np.sin(a)),(.0055,.004,.0055),10,6) for a in np.linspace(0,2*np.pi,48,False)];reg(Hl,mk('riv',*join(rv),SUNr,parent=sun))
@@ -293,11 +306,12 @@ reg(Hl,mk('chain',*join(lk),IR,parent=sun))
 SP=np.array([(284,410,326,43),(291,367,342,46),(300,352,339,49),(312,358,273,66.5),(325,361,243,101),(341,359,284,106),(355,360,370,102),(360,390,486,91),(365,466,543,80),(370,556,502,77),(375,558,424,75),(440,585,353,76.5),(450,586,353,76.5)],float)
 from scipy.interpolate import PchipInterpolator as Pc
 ip=Pc(SP[:,0],SP[:,1:])
-for f in range(276,451):
-    x,y,rr=ip(np.clip(f,284,450));c,d=ray(f,x,y);p=c+d*(Fo*SR/rr);sun.location=p;t_=(p-CC[f-1]);sun.rotation_euler=(0,0,-math.atan2(t_[0],t_[1])*.8);sun.keyframe_insert('location',frame=f-1);sun.keyframe_insert('rotation_euler',frame=f-1)
+for h in range(550,900):
+    f=h/2+1;x,y,rr=ip(np.clip(f,284,450));c=C6[h];d=R6[h].T@np.array([(x-288)/Fo,(y-512)/Fo,1.]);p=c+d*(Fo*SR/rr);sun.location=p;t_=(p-c);sun.rotation_euler=(0,0,-math.atan2(t_[0],t_[1])*.8);sun.keyframe_insert('location',frame=f-1);sun.keyframe_insert('rotation_euler',frame=f-1)
 interp(sun)
+V,F=lathe([(0,-.05),(.15,-.05),(.17,-.03),(.15,0),(.17,.03),(.15,.05),(0,.05)],40);reg(Hl,mk('pul',np.c_[V[:,2],V[:,0],V[:,1]],F,IR,loc=(2.0,6.1,3.05)));box(Hl,(1.975,6.075,3.05),(2.025,6.125,ZC),IR,.004)
 # frying pan on its stand; the egg sets during the shot
-pn=ob('pan',None,loc=(H['px'],H['py'],H['pz']));Hl.append(pn);BR=N('brass').set(Base_Color=C('#dcae58'),Metallic=.65,Roughness=.30).m
+pn=ob('pan',None,loc=(H['px'],H['py'],H['pz']),rot=(math.radians(13),0,0));Hl.append(pn);pst=ob('pst',None,loc=(H['px'],H['py'],H['pz']-.045));Hl.append(pst);BR=N('brass').set(Base_Color=C('#dcae58'),Metallic=.65,Roughness=.30).m
 V,F=lathe([(0,0),(.165,0),(.185,.010),(.212,.050),(.220,.052),(.193,.004),(.17,-.010),(0,-.010)]);reg(Hl,mk('pan',V,F,BR,parent=pn))
 hd=mathutils=None
 V,F=tube([(.20,-.02,.040),(.30,-.06,.055),(.47,-.14,.065)],[.012,.010,.012],8);reg(Hl,mk('hnd',V,F,BR,parent=pn))
@@ -310,7 +324,7 @@ reg(Hl,mk('white',np.array(V),F,EG,parent=pn));V,F=ellm((.012,.01,.018),(.033,.0
 hz=H['pz']-zf;lg=[]
 for a_ in(.5,2.6,4.7):
     P_=[((.155+.03*np.sin(q*np.pi)*-1+.12*q**3)*np.cos(a_),(.155+.03*np.sin(q*np.pi)*-1+.12*q**3)*np.sin(a_),-.008-q*(hz-.02)) for q in np.linspace(0,1,16)];lg.append(tube(P_,.009,8));lg.append(ellm(P_[-1],(.018,.018,.012),12,6))
-u=np.linspace(0,2*np.pi,48,False);lg.append(tube(np.c_[.150*np.cos(u),.150*np.sin(u),np.full(48,-hz*.5)],.006,6,True));lg.append(tube(np.c_[.160*np.cos(u),.160*np.sin(u),np.full(48,-.014)],.007,6,True));reg(Hl,mk('stand',*join(lg),IR,parent=pn))
+u=np.linspace(0,2*np.pi,48,False);lg.append(tube(np.c_[.150*np.cos(u),.150*np.sin(u),np.full(48,-hz*.5)],.006,6,True));lg.append(tube(np.c_[.160*np.cos(u),.160*np.sin(u),np.full(48,-.014)],.007,6,True));reg(Hl,mk('stand',*join(lg),IR,parent=pst))
 # view outside: sea + sky pictures, self-lit
 def emi(name,build):
     m=D.materials.new(name);m.use_nodes=True;t=m.node_tree;t.nodes.clear();h=N.__new__(N);h.m=m;h.t=t;e=h.n('Emission');o=h.n('OutputMaterial');t.links.new(e.outputs[0],o.inputs[0]);c,st_=build(h);h.put(e.inputs[0],c);h.put(e.inputs[1],st_);return m
@@ -337,20 +351,20 @@ w=D.worlds.new('w');s.world=w;w.use_nodes=True;BG=w.node_tree.nodes['Background'
 def ek(l,K):
     for f,v in K:l.data.energy=v;l.data.keyframe_insert('energy',frame=f)
 L1=light('AREA','key',(-1.1,-2.6,.55),42,'#fff3e2',.8,(0,-.7,-.9));L2=light('AREA','fill',(1.7,-2.9,-.3),15,'#fff0dd',1.0,(0,-.6,-.9));L3=light('AREA','board',(-.3,-1.7,1.25),26,'#fff6ea',1.3,(0,0,-.05),size_y=.5)
-L4=light('POINT','cglow',(-.03,.02,-.92),5.5,'#ffe9c4',.10);L5=light('AREA','rimL',(-1.35,-.15,-.75),10,'#ffe8c8',.5,(0,-.85,-1.0));L6=light('AREA','rimR',(1.35,-.15,-.75),10,'#ffe8c8',.5,(0,-.85,-1.0))
+L4=light('POINT','cglow',(-.03,.02,-.92),6,'#fff4e0',.10);L5=light('AREA','rimL',(-1.35,-.15,-.75),9,'#fff2e0',.5,(0,-.85,-1.0));L6=light('AREA','rimR',(1.35,-.15,-.75),9,'#fff2e0',.5,(0,-.85,-1.0))
 W+= [L1,L2,L3,L4,L5,L6];ek(L3,[(0,30),(60,28),(100,11),(255,11),(268,17),(279,15),(292,3)]);ek(L1,[(0,42),(276,42),(292,8)]);ek(L2,[(0,15),(276,15),(292,3)])
 for o in(L1,L2):o.visible_glossy=True
-SUNL=light('POINT','sunl',(0,-.95,-.25),30,'#ffc887',.25);SUNL.visible_glossy=False;SUNL.parent=sun;Hl.append(SUNL)
+SUNL=light('POINT','sunl',(-.5,-.95,.35),34,'#ffc887',.25);SUNL.visible_glossy=False;SUNL.parent=sun;Hl.append(SUNL)
 A1=light('AREA','win',((xl+xr)/2,yw-.3,.1),110,'#c4d6f5',7,(0,6,-1.6),size_y=4);A2=light('AREA','front',(2.6,1.2,2.6),420,'#fff6ec',2.2,(-.3,9.3,-1.6));A3=light('AREA','colL',(-1.5,5.5,2.7),110,'#a9b4e6',3.5,(3.6,9,-.5));A4=light('SPOT','warm',(-.6,8.2,2.7),0,'#ffe6c4',.3,(.25,8.4,zf),62,.9);A5=light('SPOT','cold',(-1.2,9.5,2.8),150,'#eef4ff',.3,(p1[0],p1[1],zf+.9),30,.8)
 Hl+=[A1,A2,A3,A4,A5];ek(A4,[(392,0),(440,950)]);ek(A2,[(300,330),(352,330),(378,420)])
 # camera: the measured path, one key per frame
 cd=D.cameras.new('cam');cd.sensor_fit='VERTICAL';cd.sensor_height=36;cd.lens=Fo/1024*36;cd.clip_end=2000;cd.clip_start=.02;cd.dof.use_dof=True;cam=ob('cam',cd);s.camera=cam;cam.rotation_mode='QUATERNION';fl_=np.diag([1,-1,-1.]);pq=None
-for f in range(450):
-    q=Matrix((R[f].T@fl_).tolist()).to_quaternion()
+for h in range(900):
+    f=h/2;q=Matrix((R6[h].T@fl_).tolist()).to_quaternion()
     if pq and q.dot(pq)<0:q.negate()
-    pq=q;cam.location=CC[f];cam.rotation_quaternion=q;cam.keyframe_insert('location',frame=f);cam.keyframe_insert('rotation_quaternion',frame=f)
+    pq=q;cam.location=C6[h];cam.rotation_quaternion=q;cam.keyframe_insert('location',frame=f);cam.keyframe_insert('rotation_quaternion',frame=f)
 interp(cam)
-for f,d_,n_ in[(0,.98,8),(17,1.75,8),(90,2.0,9),(258,2.0,9),(276,2.6,8),(290,6,16),(320,3.4,16),(352,3.4,16),(372,6.6,22),(449,6.8,22)]:cd.dof.focus_distance=d_;cd.dof.keyframe_insert('focus_distance',frame=f);cd.dof.aperture_fstop=n_;cd.dof.keyframe_insert('aperture_fstop',frame=f)
+for f,d_,n_ in[(0,.98,13),(17,1.8,16),(90,2.05,24),(258,2.05,24),(276,2.8,20),(290,6,30),(320,3.6,30),(352,3.6,30),(372,6.6,45),(449,6.8,45)]:cd.dof.focus_distance=d_;cd.dof.keyframe_insert('focus_distance',frame=f);cd.dof.aperture_fstop=n_;cd.dof.keyframe_insert('aperture_fstop',frame=f)
 def hide(l,K):
     for o in l:
         if o.name.startswith('piv'):continue
@@ -365,6 +379,6 @@ for o in D.objects:
 0;isd=lambda o:o.type=='MESH' and len(o.data.materials)>0 and o.data.materials[0]==DK
 hide([o for o in W if o.type!='EMPTY' and not isd(o)],[(0,False),(299,True)]);hide([o for o in W if isd(o)],[(0,False),(310,True)])
 for f,v in[(0,.10),(262,.10),(282,.80),(449,.80)]:BG.inputs[1].default_value=v;BG.inputs[1].keyframe_insert('default_value',frame=f)
-s.render.use_motion_blur=True;s.render.motion_blur_shutter=.5
+s.render.use_motion_blur=True;s.render.motion_blur_shutter=.30
 print('objects',len(D.objects))
 bpy.ops.wm.save_as_mainfile(filepath=S+'b/scene.blend')

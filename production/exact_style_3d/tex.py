@@ -36,10 +36,11 @@ def lerp(t,st):
     for k in range(3):o[...,k]=np.interp(t,[a for a,_ in st],[c(h)[k] for _,h in st])
     return o
 sand=lerp(np.clip(yy+.02*n(300),0,1),[(0,'aaa594'),(.28,'b8a681'),(.52,'b99a66'),(.74,'ae7c4c'),(1,'985434')])
-tile=n(13)*.75+n(6)*.5;sand*=(1+.15*tile+.022*n(120))[...,None]
-grid=np.ones((Hh,S));grid[::14]*=.86;grid[:,::14]*=.86;sand*=grid[...,None]
+Q=15;r_,c_=np.mgrid[0:Hh,0:S];row_=r_//Q;off=(rng.integers(0,Q,Hh//Q+2)[row_]);col_=(c_+off)//Q
+rv=rng.normal(size=(Hh//Q+2,S//Q+3));tile=rv[row_,col_];hue=rng.normal(size=rv.shape)[row_,col_];gx_=(c_+off)%Q;gy_=r_%Q;grout=((gx_<2)|(gy_<2));bev=1+.06*((gx_==2)|(gy_==2))-.05*((gx_==Q-1)|(gy_==Q-1))
+sand*=(1+.105*tile+.02*n(120))[...,None]*bev[...,None];sand*=(1+hue[...,None]*np.array([.022,0,-.03]));sand=np.where(grout[...,None],sand*.80,sand)
 ds=edt(~L_);dl=edt(L_)
-sea=lerp(np.clip(ds/170,0,1),[(0,'6fc4c4'),(.10,'3aa0a8'),(.4,'1f6f80'),(1,'174f63')]);sea*=(1+.10*n(13)+.06*n(60))[...,None]
+sea=lerp(np.clip(ds/170,0,1),[(0,'6fc4c4'),(.10,'3aa0a8'),(.4,'1f6f80'),(1,'174f63')]);sea*=((1+.10*tile+.06*n(60))*bev)[...,None];sea=np.where(grout[...,None],sea*.82,sea)
 im=np.where(L_[...,None],sand,sea)
 im=np.where(((dl<18)&L_)[...,None],c('2c2620'),im);im=np.where((ds<8)&(~L_)&True,1,0)[...,None]*c('a6dcd6')+np.where((ds<8)&(~L_),0,1)[...,None]*im
 g3=sand.mean(-1,keepdims=True);im=np.where((L_&(dl>=18))[...,None],sand*.68+g3*.32*np.array([1.03,1.,.94]),im).astype(np.float32).copy()
