@@ -60,6 +60,8 @@ export function kitchen(){const g=sets.kitchen=new T.Group(),X0=-6,X1=6,PW=3,HW=
  {const N=23,A=230,B=14,q=new T.BufferGeometry(),P=[],K=[],I=[],a0=new T.Color('#fff6a8'),a1=new T.Color('#f5b545'),a2=new T.Color('#d98a2c');for(let i=0;i<=A;i++){const t=i/A*TAU,b=Math.abs(sin(t*N/2)),R=.52+.01*b,r=.046+.03*b;for(let j=0;j<=B;j++){const f=j/B*TAU,ca=Math.cos(f),ny=sin(f),nx=Math.cos(t)*ca,nz=sin(t)*ca;P.push(Math.cos(t)*(R+ca*r),.2+ny*r,sin(t)*(R+ca*r));const c=a2.clone().lerp(a1,ss(-.35,.55,nx*-.25+ny*.75+nz*.45)).lerp(a0,Math.pow(cl(nx*-.2+ny*.72+nz*.66),12)*ss(.45,.95,b));K.push(c.r,c.g,c.b)}}for(let i=0;i<A;i++)for(let j=0;j<B;j++){const a=i*(B+1)+j,b=a+B+1;I.push(a,a+1,b,b,a+1,b+1)}q.setAttribute('position',new T.Float32BufferAttribute(P,3));q.setAttribute('color',new T.Float32BufferAttribute(K,3));q.setIndex(I);q.computeVertexNormals();add(pie,q,ub('#fff',{vertexColors:true,side:2}),0,0,0,NS);
   const sp=[],r=rng(9);for(let i=0;i<260;i++){const t=r()*TAU,f=.2+r()*1.9,b=Math.abs(sin(t*11.5)),e=.048+.03*b;sp.push(Math.cos(t)*(.52+.01*b+Math.cos(f)*e),.2+sin(f)*e,sin(t)*(.52+.01*b+Math.cos(f)*e))}dots(pie,sp,0,0,.0065,'#fff0b8')}
  {const x=4.76,z=5.089,w=mat('#faf5f1',{rough:.5});blob(g,x,.9745,z,.72,.7,'#8a5c40',.55,.4);add(g,lathe([[0,0],[.15,0],[.168,.015],[.17,.03],[.17,.3],[0,.3]]),w,x,.974,z,NS);add(g,lathe([[0,0],[.17,0],[.182,.01],[.182,.08],[.172,.095],[0,.1]]),mat('#9a5743',{rough:.7}),x,1.262,z,NS);add(g,G.ball(.036,.033,.036),mat('#f0b53a',{rough:.3}),x,1.385,z,NS)}
+ // Drake's plate as one group
+ ch.pl=new T.Group();ch.pl.position.set(-3.532,1.08,6.153);for(const m of g.children.filter(m=>Math.abs(m.position.x+3.532)<.002&&Math.abs(m.position.z-6.153)<.05)){ch.pl.add(m);m.position.sub(ch.pl.position)}g.add(ch.pl);
  // steam and spoon
  ch.steam=new T.Mesh(new T.BufferGeometry(),mat('#f3f0e6',{rough:.9}));ch.steam.frustumCulled=false;g.add(ch.steam);
  ch.spoon=new T.Group();add(ch.spoon,new T.CylinderGeometry(.018,.018,.3,12),mat('#a9bccd',{rough:.4}),0,.15,0,NS);add(ch.spoon,G.ball(.076,.045,.06),mat('#f3b431',{rough:.35,clear:.6}),0,.34,0,NS);g.add(ch.spoon)}
@@ -86,16 +88,16 @@ const kf2=(q,K)=>{let i=0;while(i<K.length-2&&q>K[i+1][0])i++;const k=cl((q-K[i]
 const HD=[[0,[-3.535,1.835,5.1]],[4,[-3.427,2.035,5.15]],[7,[-3.27,2.519,5.25]],[10,[-3.037,2.977,5.45]],[13,[-2.831,3.296,5.65]],[16,[-2.558,3.42,5.8]],[20,[-2.146,3.356,5.85]],[25,[-1.522,3.322,5.85]],[30,[-0.888,3.347,5.85]],[38,[0.191,3.285,5.85]],[45,[1.14,3.109,5.85]],[50,[1.799,3.004,5.85]],[61,[2.966,2.627,5.85]],[74,[3.613,2.447,5.85]]];
 const WH=new T.Color('#f3f0e6');
 const EL={pL:[1,-1.1,-.4],pR:[-1,-1.1,-.4]},TB={hL:[.44,.53,.44],hR:[-.44,.53,.44],...EL};
-const me=(x,y,ry,p)=>put(P.you,x,y-.03,CZ,ry,p,.92),dr=(x,y,ry,p)=>put(P.dd,x,y,CZ,ry,{...CV,...p},SC);
+const me=(x,y,ry,p)=>put(P.you,x,y-.03,CZ,ry,p,.92),dr=(x,y,ry,p)=>put(P.dd,x,y-.065,CZ,ry,p,.93);
 export const SHOTS=[
 // breakfast two-shot: both side by side, you lift the spoon
 [21.582,'kitchen',(u,q,t)=>{const bl=q>.08&&q<.24?1:0,r=ss(1.48,1.9,q),dip=ss(.55,.95,q);
  dr(DX,RY+.004*sin(q*5),.05,{...TB,mouth:'grin',brow:lerp(.32,.1,ss(.3,1,q)),browUp:-.1,look:[.55,-.05],head:[-.04,.1+.03*sin(q*2),0]});
  me(YX,RY-.02+.012*sin(q*4+1),-.03,{hL:kf(q,[[.4,[.62,.2,.25]],[.95,[.5,.5,.5]],[1.5,[.62,.5,.45]],[1.9,[.62,.82,.5]],[2.9,[.66,.98,.48]]]),hR:[-.62,.2,.2],pL:[1,-.8,.1],brow:lerp(.5,.35,r),browUp:-.35,look:[.05,-.1],mouth:'smirk',blink:bl,head:[.0,.04*sin(q*3),0]});
- if(q>.55)spoon([lerp(-1.75,-1.62,r),lerp(1.12,1.46,r)*dip+(1-dip),5.62],[lerp(-1.98,-1.79,r),lerp(1.2,1.66,r)*dip+(1-dip),5.7]);track('two',t)}],
+ if(q>.55)spoon([lerp(-1.75,-1.62,r),lerp(1.12,1.46,r)*dip+(1-dip),5.62],[lerp(-1.98,-1.79,r),lerp(1.2,1.66,r)*dip+(1-dip),5.7]);ch.pl.scale.set(1,1,1);track('two',t)}],
 // Drake sniffs twice
 [24.54,'kitchen',(u,q,t)=>{const c=(q>.14&&q<.4)||(q>.56&&q<.8),up=ss(.04,.16,q)*(1-ss(.34,.44,q))+ss(.5,.6,q)*(1-ss(.78,.88,q)),y=kf(q,[[0,.12],[.2,.2],[.42,.3],[.55,.42],[.7,.55],[1,.6]]);
- dr(DX,RY+.03*up-.01,.0,{...TB,mouth:'grin',mouthW:.85,mouthY:.035,open:.6,look:[.62,0],blink:c?1:0,brow:[lerp(.2,-.05,up),-.4],browUp:[lerp(-.1,.35,up),lerp(.1,.4,up)],head:[-.12-.2*up,y+.07,.02+.02*up]});me(YX,RY,.0,{hR:[-.6,.2,.2]});track('drake',t)}],
+ dr(DX,RY+.03*up-.045,.0,{...TB,mouth:'grin',mouthW:.85,mouthY:.035,open:.6,look:[.62,0],blink:c?1:0,brow:[lerp(.2,-.05,up),-.4],browUp:[lerp(-.1,.35,up),lerp(.1,.4,up)],head:[-.12-.2*up,y+.07,.02+.02*up]});me(YX,RY,.0,{hR:[-.6,.2,.2]});ch.pl.scale.set(1,1,1);track('drake',t)}],
 // what's he sniffing: glance at Drake, then towards the pie
 [25.54,'kitchen',(u,q,t)=>{const k=ss(.68,1.1,q);dr(DX,RY,.25,{...TB,head:[0,.5,0]});
  me(YX-.035,RY-.04,-.04,{look:kf(q,[[.7,[-1,.1]],[.92,[-.55,0]],[1.1,[-.1,.1]]]),mouth:'sad',mouthW:.85,pupil:.85,brow:[lerp(.1,-.35,k),lerp(-.7,-.55,k)],browUp:[.5,.35],blink:q<.09?1:0,head:[-.02,kf(q,[[.55,-.6],[.8,-.25],[1.0,.3],[1.17,.55]]),0],hL:[.62,1.0,.5],pL:[.7,-1,.2],hR:[-.72,.3,.3]});
@@ -104,10 +106,10 @@ export const SHOTS=[
 // smell drifts to the table, fast pan back
 [27.79,'kitchen',(u,q,t)=>{dr(DX,RY,.1,{...TB,mouth:'grin',look:[.6,0],brow:[.2,-.2],head:[-.06,.25,0]});me(YX,RY-.02,.05,{look:[.15,0],mouth:'sad',mouthW:.7,brow:-.35,browUp:.5,wide:1.08,head:[0,.22,0],hL:[.42,.78,.55],pL:[1,-.7,.1],hR:[-.6,.2,.2]});spoon([-1.78,1.4,5.6],[-1.93,1.58,5.68]);ch.steam.material.color.set('#d5cfc2').lerp(WH,ss(.2,.55,q));if(q>.02)ribbon(0,Math.max((q-.02)*.25,cl((q-.15)/.81))+.004,q*2.5);track('pan',t)}],
 // holy guacamole: hands come up and clasp by the cheek
-[29.415,'kitchen',(u,q,t)=>{const k=ss(.52,.86,q),b=.02*sin(q*9);dr(DX-.04,RY+b*.5,.2,{tilt:.05,...talk(t,'grin',1.2),mouthW:1.15,look:[.68,.12],brow:[lerp(-.1,-.25,k),-.55],browUp:[.35,.45],head:[-.12+b,lerp(.48,.53,k),lerp(.02,-.01,k)],hL:kf(k,[[0,[.46,.53,.44]],[1,[-.15,1.15,.78]]]),hR:kf(k,[[0,[-.46,.53,.44]],[1,[-.26,1.13,.74]]]),pL:[1,-.8,-.1],pR:[-1,-.8,-.1]});me(YX,RY,-.3,{});track('holy',t)}],
+[29.415,'kitchen',(u,q,t)=>{const k=ss(.52,.86,q),b=.02*sin(q*9);ch.pl.scale.set(1.04,1,1.04);dr(DX,RY-.035+b*.5,.2,{tilt:.05,...talk(t,'grin',1.05),mouthW:1.02,mouthY:.02,look:[.68,.12],brow:[lerp(-.1,-.25,k),-.55],browUp:[.35,.45],head:[-.12+b,lerp(.48,.53,k),lerp(-.02,-.05,k)],hL:kf(k,[[0,[.46,.53,.44]],[1,[-.19,1.19,.8]]]),hR:kf(k,[[0,[-.46,.53,.44]],[1,[-.17,1.16,.74]]]),pL:[1,-.8,-.1],pR:[-1,-.8,-.1]});me(YX,RY,-.3,{});track('holy',t)}],
 // lift-off, then the float to the pie
 [31.04,'kitchen',(u,q,t)=>{const f=q*24,b=.03*sin(q*5)*ss(20,30,f);
  const h=kf2(f,HD),rho=kf(f,[[0,.02],[4,.04],[7,.17],[10,.46],[13,.78],[16,1.05],[20,1.28],[30,1.5]]),phi=kf(f,[[0,.15],[7,.3],[13,.5],[16,.7],[20,.95],[30,1.12]]),dn=ss(12,21,f);
  fly(P.dd,[h[0],h[1]+b+.04*ss(38,56,f),h[2]],rho,phi,{mouth:'grin',mouthW:.8,open:.6,look:[.6,.05],blink:f>=7?1:0,brow:[-.1,-.3],browUp:.5,hL:kf(dn,[[0,[.17,.9,.55]],[1,[.2,.52,.72]]]),hR:kf(dn,[[0,[-.17,.9,.55]],[1,[-.2,.44,.72]]]),pL:[1,-.6,0],pR:[-1,-.6,0],fL:[.17,lerp(0,.16,dn),-.34*ss(7,20,f),1.0*ss(7,20,f)],fR:[-.17,lerp(0,.08,dn),-.3*ss(8,22,f),1.0*ss(8,22,f)]},[kf(f,[[0,-.04],[10,-.14],[30,-.08]]),kf(f,[[0,.5],[8,.6],[16,.7],[30,.78]]),kf(f,[[0,0],[13,0],[30,.07]])]);
  const y=kf(f,[[0,0],[5,-.02],[10,-.2],[16,-.36],[22,-.42],[30,-.47]]);
- me(YX+.03,RY+y,0,{look:kf(f,[[8,[-.9,.1]],[16,[-.5,.25]],[26,[-.05,-.1]]]),mouth:'sad',mouthW:.9,pupil:.85,brow:[-.1,-.6],browUp:[.4,.4],wide:1.05,head:[kf(f,[[0,-.02],[14,-.05],[30,.05]]),kf(f,[[0,-.64],[8,-.62],[14,-.52],[20,-.42],[30,-.1],[60,.2]]),0],hL:[.6,.42,.4],hR:[-.6,.42,.4]});ch.steam.material.color.copy(WH);if(f>30)curl(q*2.5);track('fl',t)}]];
+ me(YX+.03,RY+y,0,{look:kf(f,[[8,[-.9,.1]],[16,[-.5,.25]],[26,[-.05,-.1]]]),mouth:'sad',mouthW:.9,pupil:.85,brow:[-.1,-.6],browUp:[.4,.4],wide:1.05,head:[kf(f,[[0,-.02],[14,-.05],[30,.05]]),kf(f,[[0,-.64],[8,-.62],[14,-.52],[20,-.42],[30,-.1],[60,.2]]),0],hL:[.6,.42,.4],hR:[-.6,.42,.4]});ch.steam.material.color.copy(WH);if(f>30)curl(q*2.5);ch.pl.scale.set(1,1,1);track('fl',t)}]];

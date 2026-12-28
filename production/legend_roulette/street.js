@@ -18,7 +18,7 @@ function pave(w,h,px,x0,z0,lines,draw,lc,lw){return ctex(w*px,h*px,c=>{c.save();
 const ground=(p,t,w,h,cx,cz,y)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),flatM('#fff',{map:t}));t.anisotropy=16;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;m.rotation.x=-PI/2;m.position.set(cx,y,cz);p.add(m);return m};
 const blob=(w,h,a,f=512)=>ctex(f,f,c=>{const d=c.createImageData(f,f);for(let j=0;j<f;j++)for(let i=0;i<f;i++){const v=a((i/(f-1)*2-1)*w/2,(j/(f-1)*2-1)*h/2),k=(j*f+i)*4;d.data.set([12,10,4,v*255],k)}c.putImageData(d,0,0)});
 const SKY2=[[90,'#6da9c6'],[25,'#73adc6'],[17.3,'#80b3c5'],[12.2,'#9ac0c5'],[9.8,'#a2c2c0'],[7,'#afc6be'],[0,'#bccab2'],[-90,'#bccab2']];
-let skyA,skyB,folk,drive,own,shade,carS;
+let skyA,skyB,folk,drive,own,own2,shade,carS;
 const BAK={rough:.8,clear:.0};
 function car(){const c=new T.Group(),K={rough:.42,clear:0,rimK:.5},bl='#12131f',sv='#aebccf',ice='#b4f3fc',tr='#8fb2d2';const M=flatM;
  const bx=(w,h,d,r,col,x,y,z,o=K)=>add(c,G.box(w,h,d,r),col,x,y,z,{cast:false,recv:false,...o});
@@ -47,6 +47,7 @@ export function street(){const g=sets.street=new T.Group();
  folk=new T.Group();g.add(folk);{const x0=-12,z0=ZROAD,W=24,H=16,L=[];for(let i=-8;i<=8;i++)L.push([i*1.523,z0,i*1.523,z0+H]);for(let j=0;j<12;j++)L.push([x0,.105+1.5*j,x0+W,.105+1.5*j]);
   ground(folk,pave(W,H,120,x0,z0,L,c=>{c.fillStyle=un('#b4a796');c.fillRect(x0,z0,W,H)},'rgba(140,128,113,.8)',.022),W,H,0,z0+H/2,0);const r=new T.Mesh(new T.PlaneGeometry(60,ZROAD-ZHEDGE+.4),flatM('#525d6f'));r.rotation.x=-PI/2;r.position.set(0,-.004,(ZROAD+ZHEDGE)/2-.1);folk.add(r)}
  shade=new T.Mesh(new T.PlaneGeometry(9,2.6),new T.MeshBasicMaterial({map:blob(9,2.6,(x,z)=>.51*Math.exp(-z*z/.31-x*x/9.2)),transparent:true,toneMapped:false,depthWrite:false}));shade.rotation.x=-PI/2;shade.position.set(0,.004,.13);folk.add(shade);
+ own2=new T.Group();g.add(own2);{const o=row(0,2);o.position.set(2.47,-.15,10.83);o.rotation.y=-3.8416;own2.add(o);const m=new T.Mesh(new T.PlaneGeometry(16,3),flatM('#b4a796',{side:T.DoubleSide}));m.position.set(-1.315,-.06,6.725);m.rotation.y=-3.3416;own2.add(m)}
  own=new T.Group();g.add(own);{const o=row(-3,3);o.position.set(-1.2,0,12);o.rotation.y=PI;own.add(o)}
  // gate driveway for the car shot, in its own solved units
  drive=new T.Group();drive.scale.setScalar(CK);drive.position.z=CZ;g.add(drive);
@@ -61,7 +62,8 @@ export function street(){const g=sets.street=new T.Group();
 LET.street=()=>{key.color.set('#ffe8cb');key.intensity=2.4;key.position.set(-5,5.5,5.8);key.target.position.set(0,.8,0);Object.assign(key.shadow.camera,{left:-3.2,right:3.2,top:3,bottom:-3,near:.5,far:24});hemi.color.set('#f6eae4');hemi.groundColor.set('#a3949c');hemi.intensity=.95;rim.color.set('#9db4ff');rim.intensity=1.1;rim.position.set(6,4,-5);S.environmentIntensity=.3;RIM.k.value=.8};
 hide.push('car');
 // the stretched forearm must not leak into other shots
-export const after=()=>{for(const n of['girl','you','dd']){const c=P[n],p=c.pose;c.pose=(...a)=>{c.L.fL.scale.setScalar(1);c.H.scale.setScalar(1);for(const k of['aL','aR'])c.L[k][1].children[0]?.scale.set(1,1,1);return p.apply(c,a)}}};
+const locks=(a,b)=>{for(const m of P.girl.H.children)if(Math.abs(Math.abs(m.position.x)-.53)<.01&&Math.abs(m.position.y+.3)<.01){m.userData.s0??=m.scale.clone();m.scale.copy(m.userData.s0).multiply(V(a,b,a))}};
+export const after=()=>{for(const n of['girl','you','dd']){const c=P[n],p=c.pose;c.pose=(...a)=>{if(n=='girl')locks(1,1);c.L.fL.scale.setScalar(1);c.H.scale.setScalar(1);for(const k of['aL','aR']){c.L[k][0].scale.y=1;c.L[k][1].children[0]?.scale.set(1,1,1)}return p.apply(c,a)}}};
 // ---- cameras: yaw>0 looks right, pitch>0 looks up, f in reference pixels (1024 high)
 const K=(x,y,z,yaw,p,f=F1)=>{cam.fov=2*Math.atan(512/f)*180/PI;cam.position.set(x,y,z);cam.lookAt(x+Math.sin(yaw)*Math.cos(p),y+Math.sin(p),z-Math.cos(yaw)*Math.cos(p))};
 const kf=(L,fr)=>{let i=0;while(i<L.length-2&&fr>L[i+1][0])i++;const a=L[Math.max(0,i-1)],b=L[i],c=L[i+1]||b,d=L[i+2]||c,n=c[0]-b[0]||1,u=cl((fr-b[0])/n);return b.slice(1).map((v,j)=>{const m0=(c[j+1]-a[j+1])/((c[0]-a[0])||1)*n,m1=(d[j+1]-v)/((d[0]-b[0])||1)*n,u2=u*u,u3=u2*u;return(2*u3-3*u2+1)*v+(u3-2*u2+u)*m0+(3*u2-2*u3)*c[j+1]+(u3-u2)*m1})};
@@ -70,7 +72,7 @@ const fr=t=>t*24,at=(t,a,b)=>ss(a/24,b/24,t),bl=(t,...L)=>L.some(([a,b])=>t*24>=
 // mouth openness read off the reference: [frame, 0..1]
 const lips=(f,L,base='smile')=>{const v=f<=L[0][0]||f>=L[L.length-1][0]?0:kf(L,f)[0];return v>.14?{mouth:'open',open:v}:{mouth:base}};
 const L1=[[229,0],[231,.4],[234,.75],[237,.7],[240,.35],[243,0]],L2=[[286,0],[288,.35],[291,.8],[294,.45],[297,.1],[306,.05],[309,.6],[312,.95],[316,.8],[319,.7],[322,.25],[325,.7],[328,.5],[331,.1],[333,0]],L3=[[338,0],[342,.35],[345,.5],[348,.55],[351,.3],[354,.35],[357,.95],[360,1],[363,.6],[366,.4],[369,.9],[372,.5],[375,.35],[380,.3]],L5=[[422,0],[424,.4],[428,.7],[431,.5],[434,.75],[437,.35],[440,0],[448,.05],[450,.5],[453,.6],[456,.3]];
-const only=(c)=>{folk.visible=!c;drive.visible=c;own.visible=skyB.visible=!c;skyA.visible=c};
+const only=(c)=>{folk.visible=!c;drive.visible=c;own.visible=skyB.visible=!c;own2.visible=false;skyA.visible=c};
 // ---- poses (hands in body space, shoulders at x=+-.4,y=.69)
 const HIP_={hL:[.565,.2,.03],hR:[-.565,.2,.03],pL:[1,.2,-.1],pR:[-1,.2,-.1]},DOWN={hL:[.47,.06,.08],hR:[-.47,.06,.08]};
 const HUGM={hL:[.47,.46,.64],hR:[-.46,.5,.62],pL:[.9,-.8,0],pR:[-.9,-.6,0]},HUGG={hL:[.44,.6,.62],hR:[-.5,.6,.57],pL:[.9,-.9,0],pR:[-.8,-1,-.2]};
@@ -78,22 +80,23 @@ const HOLDM={hL:[.14,.42,.42],hR:[-.42,.4,.45],pL:[.9,-.7,-.2],pR:[-.9,-.7,-.2]}
 const OPEN={thumb:1,hL:[.8,.5,.26],hR:[-.82,.5,.26],pL:[.2,-1,-.3],pR:[-.2,-1,-.3]};
 export const SHOTS=[
 [6.25,'street',(u,q,t)=>{only(true);const f=fr(t);ch.car.visible=true;const z=kf([[150,-4.92],[160,-3.42],[170,-2.3],[180,-1.33],[190,-.55]],f)[0];ch.car.position.set(-.01,0,z-.08);const c=kf([[150,4.342,1.26,5.647,-.513,.009],[170,4.061,1.35,5.395,-.536,-.005],[190,3.875,1.51,5.25,-.566,-.027]],f);K(c[0]*CK,c[1]*CK,c[2]*CK+CZ,c[3],c[4],847.7)}],
-[7.917,'street',(u,q,t)=>{only(false);const f=fr(t),r=at(t,220,228),w=at(t,226,235),h=at(t,217,225),g=at(t,223,238),s=sin(t*2.6)*.015,p=kf([[190,-.36,.04,.2,-.46],[222,-.36,.04,.2,-.45],[228,-.5,-.05,.46,-.36],[235,-.67,-.08,.76,-.23],[243,-.72,-.03,1.08,-.2]],f);shade.position.x=0;
- const o=at(t,219,223);put(P.girl,p[0],0,p[1],lerp(2.3,.33,g),{bob:.025,...mix(mix(HUGG,HOLDG,r),DOWN,w),tilt:lerp(-.2+s,-.07*(1-w),r),head:[0,lerp(0,.04,g),lerp(-.06,0,r)],look:[lerp(.2,.3,w),0],mouth:'sad',mouthW:.8,brow:-.05,browUp:.1});
- put(P.you,p[2],0,p[3],lerp(-.6,-.05,at(t,222,235)),{bob:.02,...mix(mix(HUGM,HOLDM,r),OPEN,w),tilt:lerp(-.2-s,0,h),head:[.2*(1-h),lerp(.55,-.38,at(t,219,235)),lerp(-.17,0,h)],look:[lerp(0,-.3,w),0],blink:f<222?1:0,brow:lerp(.75,.35,w),...lips(f,L1,f>229?'smile':'flat')});if(o<1)hugArms(P.girl,P.you,1-o);K(...kf(CM.C1,f))}],
+[7.917,'street',(u,q,t)=>{only(false);const f=fr(t),r=at(t,220,228),w=at(t,226,235),h=at(t,217,225),g=at(t,223,238),s=sin(t*2.6)*.015,L=key.position.set(lerp(-.6,-5,at(t,228,243)),6,6.6),p=kf([[190,-.27,.06,.26,-.5],[218,-.27,.06,.26,-.5],[228,-.5,-.05,.46,-.36],[235,-.67,-.08,.76,-.23],[243,-.72,-.03,1.08,-.2]],f);shade.position.x=0;
+  const o=at(t,219,223);put(P.girl,p[0],0,p[1],lerp(2.3,.33,g),{bob:.025,...mix(mix(HUGG,HOLDG,r),DOWN,w),tilt:lerp(-.2+s,-.07*(1-w),r),head:[0,lerp(0,.04,g),lerp(-.06,0,r)],look:[lerp(.2,.3,w),0],mouth:'sad',mouthW:.8,brow:-.05,browUp:.1});
+ put(P.you,p[2],0,p[3],lerp(-.9,-.05,at(t,214,235)),{hood:false,headOff:[0,-.06*(1-h),0],bob:.02,...mix(mix(HUGM,HOLDM,r),OPEN,w),tilt:lerp(-.29-s,0,h),head:[.2*(1-h),lerp(.8,-.38,at(t,216,240)),lerp(-.24,0,h)],look:[lerp(0,-.3,w),0],blink:f<224?1:0,brow:lerp(.75,.35,w),...lips(f,L1,f>229?'smile':'flat')});locks(1.2,1.1);if(o<1)hugArms(P.girl,P.you,1-o);K(...kf(CM.C1,f))}],
 [10.208,'street',(u,q,t)=>{only(false);const f=fr(t),n=at(t,254,259),o=at(t,287,298),sl=1-out((f-246.8)/8);shade.position.x=0;
  put(P.girl,-.732,0,0,lerp(0,.12,n),{...HIP_,head:[0,lerp(0,.62,n),lerp(0,.03,n)],look:[lerp(.1,.45,n),0],mouth:f<256?'smile':'sad',mouthW:lerp(1,.6,n),brow:f<258?.25:lerp(-.05,-.35,o),browUp:lerp(0,.35,n),blink:bl(t,[256,259.5])});
- put(P.dd,.76+3*sl,0,0,0,{...mix(HIP_,OPEN,o),tilt:.02*o,lean:.02*o,head:[.04*o,-.7,lerp(.02,.13,o)],look:[-.35,0],brow:-.1,browUp:.35*o,blink:bl(t,[260,263]),...lips(f,L2)});{const c=kf(CM.C2,f),z=ss(286,312,f);c[1]+=.08*z;c[2]-=.1*z;c[4]-=.01*z;K(...c)}}],
+ put(P.dd,.785+3*sl,0,0,0,{...mix(HIP_,OPEN,o),tilt:.02*o,lean:.02*o,head:[.04*o,-.7,lerp(.02,.13,o)],look:[-.35,0],brow:-.1,browUp:.35*o,blink:bl(t,[260,263]),...lips(f,L2)});{const c=kf(CM.C2,f),z=ss(286,312,f);c[1]+=.08*z;c[2]-=.1*z;c[4]-=.01*z;K(...c)}}],
 [14.0,'street',(u,q,t)=>{only(false);const f=fr(t),b=at(t,356,368),e=at(t,346,362),s=sin(t*3)*.015*b,p=kf([[336,-.74,0,.73,-.07],[342,-.75,0,.71,-.1],[348,-.76,.01,.69,-.13],[354,-.64,.06,.59,-.18],[360,-.5,.09,.41,-.22],[370,-.37,.06,.16,-.27],[379,-.37,.06,.15,-.27]],f);shade.position.x=0;
  put(P.girl,p[0],0,p[1],lerp(.3,2.3,at(t,342,368)),{bob:.025,...mix(mix(DOWN,HOLDG,at(t,342,356)),HUGG,b),tilt:-.2*b+s,head:[0,.25*at(t,340,346)*(1-b),-.06*b],look:[lerp(0,.35,at(t,340,346)),0],mouth:'smile',brow:.3});
  put(P.dd,p[2],0,p[3],lerp(0,-.65,at(t,346,366)),{chain:'v',bob:.02,...mix(mix(OPEN,HOLDM,e),HUGM,b),tilt:-.2*b-s,head:[0,lerp(-.62,.45,at(t,347,366)),lerp(.04,-.2,e)],look:[lerp(-.35,0,e),0],brow:lerp(.05,-.45,e),browUp:.3*e,blink:f>=357?1:0,...lips(f,L3)});if(b>0)hugArms(P.girl,P.dd,b);P.dd.H.scale.setScalar(.93);{const c=kf(CM.C3,f);c[1]+=.06;c[2]-=.13;c[4]-=.007;K(...c)}}],
 [15.792,'street',(u,q,t)=>{only(false);const f=fr(t),k=at(t,379,397),o=kf([[379,1.19,.87],[388,1.19,.87],[400,1.36,.16],[416,1.61,-.74]],f),s=sin(t*3)*.012,x=o[0],z=o[1]+.06*(1-ss(393,408,f));shade.position.set(x-.1,.004,z);
- put(P.girl,-.37+x,-.06,.06+z,2.3,{bob:.025,...HUGG,tilt:-.2+s,mouth:'smile'});put(P.dd,.14+x,-.06,-.27+z,-.65,{chain:'v',bob:.02,...HUGM,tilt:-.2-s,head:[0,.45,-.2],blink:1,fL:[.205+.25*k,.47*k,-.03*k,-1.0*k]});P.dd.L.fL.scale.setScalar(1-.14*k);hugArms(P.girl,P.dd,1);K(...kf([[379,3.28,.5,1.6,-1.038,-.05],[388,3.28,.5,1.62,-1.074,-.053],[400,3.5,.49,.75,-1.2,-.035],[416,3.8,.485,-.6,-1.375,-.02]],f),F2)}],
-[17.375,'street',(u,q,t)=>{only(false);shade.position.x=.2;const s=sin(t*3)*.01;
- put(P.dd,.48,0,-.25,-.25,{chain:'v',bob:.02,...HUGM,tilt:-.22+s,head:[.05,-.5,-.05],blink:1,fL:[.42,.46,-.12,-1]});P.dd.L.fL.scale.setScalar(.76);key.position.set(-4,6,-4.5);key.intensity=1.7;hemi.intensity=1.5;
- put(P.girl,-.1,0,-.33,1.9,{bob:.025,...HUGG,lean:-.12,tilt:s,head:[.1,.1,0],look:[-.05,.05],brow:.1,browUp:.2,...lips(fr(t),L5)});
- armW(P.girl,'L',P.dd,[-.6,.22,-.55],[.02,.63,-.4],1);armW(P.dd,'R',P.girl,[.95,.1,.35],[.62,.38,-.22],1);K(.935-.07*u,2.2,-3.8+.36*u,PI+.2,-.2,F1)}],
-[18.917,'street',(u,q,t)=>{only(false);const f=fr(t),k=ss(459,479,f),w=at(t,474,500);shade.position.x=0;put(P.you,-.035,0,0,-.05,{...HIP_,head:[0,-.39,0],look:[lerp(-.42,-.62,k),lerp(0,.1,w)],brow:lerp(.05,-.6,w),browUp:lerp(-.15,.3,w),mouth:f<459?'smile':'sad',mouthW:1.25});K(-.36,lerp(2.27,2.29,k),lerp(3.4,2.76,k),lerp(.09,.104,k),lerp(-.066,-.087,k),F2)}]];
+ put(P.girl,-.37+x,-.06,.06+z,2.3,{bob:.025,...HUGG,tilt:-.2+s,mouth:'smile'});put(P.dd,.14+x,-.06,-.27+z,-.65,{chain:'v',bob:.02,...HUGM,tilt:-.2-s,head:[0,.45,-.2],blink:1,fL:[.205+.25*k,.47*k,-.03*k,-1.0*k]});P.dd.L.fL.scale.setScalar(1-.14*k);hugArms(P.girl,P.dd,1);armX(P.girl,'R',P.dd,[.53,.3,.5],[.53,.64,.0]);K(...kf([[379,3.36,.5,1.69,-1.038,-.05],[388,3.36,.5,1.71,-1.074,-.053],[400,3.59,.49,.79,-1.2,-.035],[416,3.88,.485,-.62,-1.375,-.02]],f),F2)}],
+[17.375,'street',(u,q,t)=>{only(false);own.visible=false;own2.visible=true;shade.position.set(.15,.004,-.45);const s=sin(t*3)*.008;
+ // both in profile, he faces her: solved from landmarks at f422 (hf4.py)
+ put(P.dd,.404,0,-.365,4.742,{chain:'v',bob:.02,...HUGM,lean:-.1,tilt:s,head:[-.029,.8,-.14],headOff:[0,-.02,-.09],blink:1,fL:[.205,.44,-.42,-1.1],fR:[-.205,0,-.12,0]});P.dd.H.scale.setScalar(.98);key.position.set(-4,6,-4.5);key.intensity=1.7;hemi.intensity=1.25;
+ put(P.girl,-.152,0,-.497,1.281,{bob:.02,...HUGG,lean:-.185,tilt:.071+s,head:[.072,.52,-.045],headOff:[-.03,0,-.07],look:[.1,0],brow:.1,browUp:.2,...lips(fr(t),L5),fL:[.205,0,-.011,0],fR:[-.205,0,-.081,0]});
+ locks(1.25,1.1);armX(P.girl,'L',P.dd,[-.6,.485,.3],[-.47,.66,-.22]);armX(P.dd,'R',P.girl,[.47,.43,.06],[.42,.6,-.37]);K(.93-.05*u,1.843,-4.35+.25*u,PI+.2,-.077,F2)}],
+[18.917,'street',(u,q,t)=>{only(false);const f=fr(t),k=ss(459,479,f),w=at(t,474,500);shade.position.x=0;put(P.you,-.035,0,0,-.05,{...HIP_,head:[0,-.39,0],look:[lerp(-.42,-.62,k),lerp(0,.1,w)],brow:lerp(.05,-.6,w),browUp:lerp(-.15,.3,w),mouth:f<459?'smile':'sad',mouthW:1.25});K(-.38,lerp(2.27,2.29,k),lerp(3.42,2.83,k),lerp(.09,.104,k),lerp(-.066,-.087,k),F2)}]];
 // free arm placement: elbow and wrist given in the partner's body space, forearm stretches to reach (upper arm keeps its length)
 const UPV=V(0,1,0),segm=(m,a,b)=>{m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(UPV,b.clone().sub(a).normalize())};
 function armW(c,k,o,e,h,w){c.root.updateMatrixWorld(true);o.root.updateMatrixWorld(true);const s=k=='L'?1:-1,A=c.L['a'+k],hd=c.L['h'+k],loc=v=>c.up.worldToLocal(o.up.localToWorld(V(...v))),sh=V(s*.4,.69,0);
@@ -101,3 +104,6 @@ function armW(c,k,o,e,h,w){c.root.updateMatrixWorld(true);o.root.updateMatrixWor
  const E=E0.lerp(loc(e),w).sub(sh).setLength(.33).add(sh),H=H0.lerp(loc(h),w);segm(A[0],sh,E);segm(A[1],H,E);const q=H.distanceTo(E)/.33;A[1].scale.y=q;if(A[1].children[0])A[1].children[0].scale.y=1/q;hd.position.copy(H).addScaledVector(H.clone().sub(E).normalize(),.075)}
 // a = girl (back to camera), b = the one hugging her
 function hugArms(a,b,w){armW(a,'R',b,[.5,-.5,.35],[.47,.62,-.1],w);armW(a,'L',b,[-.62,.25,.2],[-.12,.5,-.36],w);armW(b,'L',a,[-.8,.2,.2],[-.26,.48,-.02],w);armW(b,'R',a,[.6,.4,.1],[.15,.45,-.05],w)}
+// both segments stretch between the shoulder, an elbow and a wrist given in the partner's body space
+function armX(c,k,o,e,h){c.root.updateMatrixWorld(true);o.root.updateMatrixWorld(true);const s=k=='L'?1:-1,A=c.L['a'+k],loc=v=>c.up.worldToLocal(o.up.localToWorld(V(...v))),sh=V(s*.38,.69,.03),E=loc(e),H=loc(h);
+ segm(A[0],sh,E);A[0].scale.y=Math.max(1,sh.distanceTo(E)/.33);segm(A[1],H,E);const q=H.distanceTo(E)/.33;A[1].scale.y=q;if(A[1].children[0])A[1].children[0].scale.y=1/q;c.L['h'+k].position.copy(H).addScaledVector(H.clone().sub(E).normalize(),.075)}

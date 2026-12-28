@@ -17,7 +17,7 @@ export function halftone(m){m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentSha
 export const RIM={k:{value:1.05}};
 export function rimmed(m,k=1){m.onBeforeCompile=s=>{s.uniforms.rimK=RIM.k;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float rimK;').replace('#include <opaque_fragment>',`
 #if NUM_DIR_LIGHTS > 1
- {float f=1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.);f=f*f*(.35+.65*f);outgoingLight+=directionalLights[1].color*(diffuseColor.rgb*.55+.05)*f*rimK*${k.toFixed(2)};}
+ {float f=1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.);f=f*f*(.35+.65*f)*mix(.6,1.,smoothstep(-.75,.15,dot(normalize(normal),(viewMatrix*vec4(0.,1.,0.,0.)).xyz)));outgoingLight+=directionalLights[1].color*(mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3333))),.55)*.55+.05)*f*rimK*${k.toFixed(2)};}
 #endif
 #include <opaque_fragment>`)};m.customProgramCacheKey=()=>'rim'+k;return m}
 export function mat(c,o={}){texs();const key=ST+c+JSON.stringify(o);if(cache[key])return cache[key];let m;
@@ -64,7 +64,7 @@ export function rabbitMat(){texs();const o={vertexColors:true};return ST=='A'?ne
 //   mouthZ (>0) marks a bearded face: wider mouth, tall pupils, longer brows by default
 //   new: hip (leg length, hook people use .84), pup:[rx,ry] pupil size, hl:[x,y] eye highlight, browR, browL (half length), earIn, mouthY, mouthW, legR
 // pose extras: brow / browUp / blink may be [right,left]; mouth: smile flat sad open grin(closed crescent) shout o frown(open sad) smirk; tongue:0|1, mouthW, mouthX, mouthY, pupil, wide, lookL/lookR, headOff:[x,y,z],
-//   wink:'L'|'R'|'LR' (chevron ^ closed eye, character's own side; L = viewer's right), pinch:'L'|'R' (two-finger gesture pointing to the body's midline),
+//   wink:'L'|'R'|'LR' (chevron ^ closed eye, character's own side; L = viewer's right), sleeve:0..1 or [right,left] (sleeve pulled over the fist; 1 = about half covered), pinch:'L'|'R' (two-finger gesture pointing to the body's midline),
 //   thumb: size of the thumb nub (number or [right,left]); by default it turns with the forearm and hides when the forearm points up
 export const HIP=.7,HX=.525,HY=.545,HZ=.5;const UP=V(0,1,0);
 // egg(y): the lower half tapers slightly toward the chin
@@ -86,6 +86,8 @@ const MOUTH={smile:[.125,.008,-.006,-.028,0,0,0],flat:[.1,-.004,.008,-.009,0,0,0
 // mouth sheets are pulled toward the camera in depth only, so a protruding lip patch or beard never swallows them
 const mouthMat=(c,pull)=>cache['mouth'+c+pull]??=(()=>{const m=new T.MeshStandardMaterial({color:c,roughness:.7,envMapIntensity:.4,side:T.DoubleSide});m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
  {vec4 q=mvPosition;q.xyz*=1.-${pull.toFixed(3)}/length(q.xyz);vec4 c2=projectionMatrix*q;gl_Position.z=c2.z/c2.w*gl_Position.w;}`)};m.customProgramCacheKey=()=>'mouth'+pull;return m})();
+// near-black pupils: almost no diffuse or environment grey, only a faint sharp glint
+const inky=c=>cache['ink'+c]??=new T.MeshPhysicalMaterial({color:c,roughness:.3,specularIntensity:.3,envMapIntensity:.25});
 export function makeChar(d){const C=ST=='C',root=new T.Group(),up=new T.Group(),H=new T.Group(),hip=d.hip||HIP;root.add(up);up.position.y=hip;H.position.set(0,1.37,0);up.add(H);
  const w=d.w||.8,skin=new T.Color(d.skin),tone=(k,c='#c8402a')=>'#'+skin.clone().lerp(new T.Color(c),k).getHexString();
  add(up,G.box(w,.87,.52,.14),d.top,0,.435,0);add(up,G.cyl(.15,.165,.2),d.skin,0,.86,0);
@@ -94,7 +96,7 @@ export function makeChar(d){const C=ST=='C',root=new T.Group(),up=new T.Group(),
  const eyes=[],pup=[],brow=[],lids=[],chev=[],thumbs=[],EX=.219,EY=.01,ER=d.mouthZ?[.143,.138,.108]:[.133,.134,.105],bd=!!d.mouthZ,pr=d.pup||(bd?[.07,.087]:[.074,.076]),hl=d.hl||(bd?[-.004,.044]:[-.024,.034]),bl2=d.browL||(bd?.122:.105),br=d.browR?Math.min(d.browR,.04):.034;
  for(const s of[-1,1]){const E=new T.Group();E.position.set(s*EX,EY,fz(EX,EY)-.03);H.add(E);E.rotation.y=s*.3;
   add(E,G.ball(...ER),'#fbf8f6',0,0,0,{flat:1,rough:.45,clear:.5,cast:false});
-  const P=new T.Group();E.add(P);add(P,G.ball(pr[0],pr[1],.026),d.eye||'#120d12',0,0,0,{flat:1,rough:bd?.25:.6,clear:bd?.6:0,noOut:1,noRim:1,cast:false});const h=add(P,G.ball(.022,.022,.018),'#ffffff',hl[0],hl[1],.024,{flat:1,rough:.6,noOut:1,noRim:1,cast:false});h.renderOrder=1;
+  const P=new T.Group();E.add(P);add(P,G.ball(pr[0],pr[1],.026),ST=='A'?inky(d.eye||'#060406'):d.eye||'#120d12',0,0,0,{flat:1,noOut:1,cast:false});const h=add(P,G.ball(.022,.022,.018),'#ffffff',hl[0],hl[1],.024,{flat:1,rough:.6,noOut:1,noRim:1,cast:false});h.renderOrder=1;
   const lid=new T.Group();H.add(lid);lid.position.set(s*EX,EY-.015,0);{const pts=[];for(let i=0;i<=12;i++){const u=i/6-1,x=EX+u*.098,y=0;pts.push([s*u*.098,y,fz(x,EY-.015+y)+.004])}if(s<0)pts.reverse();add(lid,bar(pts,()=>.019),'#1f1518',0,0,0,{flat:1,noOut:1,noRim:1})}lid.visible=false;
   const cv=new T.Group();H.add(cv);cv.position.set(s*EX,EY,0);{const pts=[];for(let i=0;i<=16;i++){const u=i/8-1,x=EX+u*.12,y=.026-.044*Math.sqrt(u*u+.004);pts.push([s*u*.12,y,fz(x,EY+y)+.006])}if(s<0)pts.reverse();add(cv,bar(pts,()=>.021),'#1f1518',0,0,0,{flat:1,noOut:1,noRim:1})}cv.visible=false;chev.push(cv);
   const bp=[];for(let i=0;i<=10;i++){const u=i/5-1,x=.195+u*bl2;bp.push([s*u*bl2,.003*(1-u*u),fz(x,.225)-fz(.195,.225)])}if(s<0)bp.reverse();const rr=u=>{const o=s<0?1-u:u;return br*(1-(bd?.22:.4)*o)};
@@ -105,17 +107,17 @@ export function makeChar(d){const C=ST=='C',root=new T.Group(),up=new T.Group(),
  const MY=d.mouthY??(d.mouthZ?-.2:-.25),M=new T.Group();H.add(M);M.position.set(0,0,d.mouthZ||0);const nx=LOW?8:28,ny=LOW?2:6;
  const sheet=(c,k,front)=>{const g=new T.PlaneGeometry(1,1,nx,ny),m=add(M,g,ST=='A'?mouthMat(c,(d.mouthPull??(d.mouthZ?.12:.02))+k):c,0,0,0,{flat:1,rough:.7,noOut:1,noRim:1,cast:false,recv:false});m.frustumCulled=false;return(f,on)=>{m.visible=on;if(!on)return;const p=g.attributes.position;let i=0;for(let r=0;r<=ny;r++)for(let q=0;q<=nx;q++,i++){const[x,y0,y1]=f(q/nx*2-1),y=y0+(y1-y0)*r/ny;p.setXYZ(i,x,y,fz(x,y)+k)}p.needsUpdate=true;if(!front)g.computeVertexNormals();else{const n=g.attributes.normal;for(i=0;i<p.count;i++){const v=V(p.getX(i)*2,.12+(p.getY(i)-MY)*2.5,1).normalize();n.setXYZ(i,v.x,v.y,v.z)}n.needsUpdate=true}}};
  const lip=d.mouthZ&&d.lip!==false?sheet('#'+skin.getHexString(),.002,1):null,mo=sheet('#2f0610',.005),tg=sheet('#f4568a',.008),te=sheet('#fdf6ee',.011);
- const mouth=q=>{let[W,c,t,b,sk,h,l]=MOUTH[/*bdSmile*/d.mouthZ&&(q.mouth=='smile'||!MOUTH[q.mouth])?'grin':q.mouth]||MOUTH.smile;const op=h||l,arch=op&&t>c;W*=(d.mouthW||(d.mouthZ?1.32:1))*(q.mouthW||1);const o=op?Math.max(.12,q.open):1;if(op){b=c+(b-c)*(arch?.35+.65*o:d.mouthZ?.65+.35*o:.45+.55*o);t=arch?c+(t-c)*(.55+.45*o):t;W*=.92+.08*o;h=Math.min(h,(t-b)*.36);l*=Math.min(1.2,o)}if(d.mouthZ&&op&&!arch)b=c+(b-c)*1.1;if((q.tongue??(d.mouthZ&&q.open<.9&&!arch?0:1))==0)l=0;
-  const X=q.mouthX||0,Y=MY+(q.mouthY||0),el=(u,p)=>Math.pow(Math.max(0,1-Math.pow(Math.abs(u),p)),1/p),cr=u=>Y+c+sk*u;
-  const top=u=>cr(u)+(t-c)*(arch?el(u,2.1):1-u*u),bot=u=>cr(u)+(b-c)*(op?el(u,arch?2.1:d.mouthZ?1.75:2):1-u*u);
+ const mouth=q=>{let[W,c,t,b,sk,h,l]=MOUTH[/*bdSmile*/d.mouthZ&&(q.mouth=='smile'||!MOUTH[q.mouth])?'grin':q.mouth]||MOUTH.smile;const op=h||l,bo=!!d.mouthZ&&(q.mouth=='open'||q.mouth=='shout'),kk=bo?Math.min(1,Math.max(0,(q.open-.4)/.4)):0,arch=op&&t>c;W*=(d.mouthW||(d.mouthZ?1.32:1))*(q.mouthW||1);const o=op?Math.max(.12,q.open):1;if(op){b=c+(b-c)*(arch?.35+.65*o:d.mouthZ?.65+.35*o:.45+.55*o);t=arch?c+(t-c)*(.55+.45*o):t;W*=.92+.08*o;h=Math.min(h,(t-b)*.36);l*=Math.min(1.2,o)}if(bo){c=.034-.03*kk;t=.008+.02*kk;b=-.078-.034*Math.min(1,o)*kk-(q.mouth=='shout'?.025:0);W*=1.04+.09*kk;h=.036;l=.036+.008*kk}if((q.tongue??(bo&&q.open<.6?0:1))==0)l=0;
+  const X=q.mouthX||0,Y=MY+(q.mouthY||0)+.026*kk,el=(u,p)=>Math.pow(Math.max(0,1-Math.pow(Math.abs(u),p)),1/p),cr=u=>Y+c+sk*u;
+  const top=u=>cr(u)+(t-c)*(arch?el(u,2.1):1-u*u),bot=u=>cr(u)+(b-c)*(op?el(u,arch?2.1:bo?1.8+.2*kk:d.mouthZ?1.75:2):1-u*u);
   // skin around a bearded mouth, as in the reference: a lens a little wider and deeper than the mouth
-  if(lip){const lc=Math.max(c,.022);lip(u=>{u=Math.sin(u*1.5708);const v=u*Math.max(W*1.16,.158);return[X+v,Y+lc-.004+.04*(1-u*u),Y+lc-.004+(Math.min(b,-.05)-lc-.024)*el(u,2)]},true)}
+  if(lip){const lc=Math.max(c,.022);lip(u=>{u=Math.sin(u*1.5708);const v=u*Math.max(W*(1.16-.11*kk),.158);return[X+v,Y+lc-.004+.04*(1-u*u),Y+lc-.004+(Math.min(b,-.05)-lc-.024+.026*kk)*el(u,2)]},true)}
   mo(u=>{u=Math.sin(u*1.5708);return[X+u*W,top(u),bot(u)]},true);
   if(arch){const k=Y+t-h;te(u=>{u=Math.sin(u*1.5708);return[X+u*W,Math.max(top(u),k+.002*(1-u*u)),k]},h>.008)}else te(u=>{u*=.76;return[X+u*W,top(u)-.001,Math.max(bot(u)+.004,top(u)-h*(1-.35*u*u))]},h>.008);
   tg(u=>{u*=.68;return[X+u*W,Math.max(bot(u),Math.min(top(u),Y+b+l+.004*(1-u*u))),bot(u)+.001]},l>.012&&(t-b)>.06)};
  // limbs: capsule upper parts, flat-ended lower parts (the seam at elbow/knee is part of the look)
  const L={},la=.33,ll=(hip-.13)/2,long=hip>.78,tube=(a,b,h)=>C?G.box(a*1.9,h,a*1.9):new T.CylinderGeometry(a,b,h,LOW?8:28,1);for(const s of[-1,1]){const k=s<0?'R':'L',ac=d.sleeve||d.top,ac2=d.sleeve2||ac;
-  const fo=add(up,tube(.104,.1,la),ac2);add(fo,G.ball(.104,.104,.104),ac2,0,-la/2,0);L['a'+k]=[add(up,G.cap(.108,la),ac),fo];const h=new T.Group();up.add(h);add(h,G.ball(.115,.115,.115),d.glove||d.skin);thumbs.push(add(h,G.ball(.04,.04,.04),d.glove||d.skin,0,.1,0));const fg=add(h,mergeGeometries([[[-.03,.03,.05],[-.185,.098,.07]],[[-.03,-.012,.05],[-.172,.002,.07]]].map(([a,b])=>bar([a,[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],b].map(p=>[s*p[0],p[1],p[2]]),()=>.036))),d.glove||d.skin);fg.visible=false;L['p'+k]=fg;L['h'+k]=h;
+  const fo=add(up,tube(.104,.1,la),ac2);add(fo,G.ball(.104,.104,.104),ac2,0,-la/2,0);L['a'+k]=[add(up,G.cap(.108,la),ac),fo];const h=new T.Group();up.add(h);add(h,G.ball(.115,.115,.115),d.glove||d.skin);thumbs.push(add(h,G.ball(.04,.04,.04),d.glove||d.skin,0,.1,0));const fg=add(h,mergeGeometries([[[-.03,.03,.05],[-.185,.098,.07]],[[-.03,-.012,.05],[-.172,.002,.07]]].map(([a,b])=>bar([a,[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],b].map(p=>[s*p[0],p[1],p[2]]),()=>.036))),d.glove||d.skin);fg.visible=false;const sv=add(up,G.ball(.127,.127,.127),ac2);sv.visible=false;L['s'+k]=sv;L['p'+k]=fg;L['h'+k]=h;
   if(d.cuff)add(h,G.cyl(.15,.15,.09),d.cuff,0,0,0).visible=false;
   const lr=d.legR||(long?.155:.115),lo=add(root,tube(d.boots?.158:lr,d.boots?.158:lr,ll),d.boots||d.legs);L['l'+k]=[add(root,G.cap(long?.158:.145,ll),d.legs),lo];const f=new T.Group();root.add(f);add(f,G.box(.4,.275,.58,.1),d.shoes,0,.025,.08);add(f,G.box(.33,.04,.51,.02),d.sole||'#20243c',0,-.105,.08);L['f'+k]=f}
  let H0=[0,0,0];
@@ -126,7 +128,7 @@ export function makeChar(d){const C=ST=='C',root=new T.Group(),up=new T.Group(),
    const a=V(s*(w/2+.0),.69,0);const t=V(...q['h'+k]),[e,b]=ik(a,t,la,q['p'+k]||[s*.7,-.5,-.6]);seg(L['a'+k][0],a,e);seg(L['a'+k][1],b,e);L['a'+k][1].scale.set(1,1,1);L['h'+k].position.copy(b).addScaledVector(V().copy(b).sub(e).normalize(),.075);
    const ft=q['f'+k],h=V(s*.19,hip+q.bob,0),F=V(ft[0],.13+ft[1],ft[2]);const [e2,b2]=ik(h,V(F.x,F.y+.06,F.z),ll*.95,[0,0,1]);seg(L['l'+k][0],h,e2);seg(L['l'+k][1],e2,b2);L['f'+k].position.copy(b2).y-=.06;L['f'+k].rotation.x=ft[3]||0;if(ft[3])L['f'+k].position.addScaledVector(V().copy(b2).sub(e2).normalize(),.13*Math.abs(Math.sin(ft[3])));
    const bl=of(q.blink,i);eyes[i].visible=bl<.6;eyes[i].scale.set(1,(q.wide||1)*(1-bl*.7),1);lids[i].visible=bl>=.6;const wk=!!q.wink&&(q.wink===true?k=='L':String(q.wink).includes(k));chev[i].visible=wk;if(wk)eyes[i].visible=lids[i].visible=false;
-   const fw=V().copy(b).sub(e).normalize(),tv=V(-s*.22,.95,.5);tv.addScaledVector(fw,-.6*tv.dot(fw)).normalize();const lift=Math.min(1,Math.max(0,(fw.y+.05)/.3,(fw.z-.45)/.3)),tb=of(q.thumb??(1-lift*lift*(3-2*lift)),i);thumbs[i].visible=tb>.05;thumbs[i].scale.setScalar(Math.max(.01,tb));thumbs[i].position.copy(tv).multiplyScalar(.092+(tb-1)*.012);L['p'+k].visible=!!q.pinch&&String(q.pinch).includes(k);
+   const fw=V().copy(b).sub(e).normalize(),tv=V(-s*.22,.95,.5);tv.addScaledVector(fw,-.6*tv.dot(fw)).normalize();const lift=Math.min(1,Math.max(0,(fw.y+.05)/.3,(fw.z-.45)/.3)),tb=of(q.thumb??(1-lift*lift*(3-2*lift)),i);thumbs[i].visible=tb>.05;thumbs[i].scale.setScalar(Math.max(.01,tb));thumbs[i].position.copy(tv).multiplyScalar(.092+(tb-1)*.012);const sl=of(q.sleeve||0,i);L['s'+k].visible=sl>0;if(sl>0)L['s'+k].position.copy(L['h'+k].position).addScaledVector(fw,-.115+.065*sl).add(V(s*.022*sl,0,.012*sl));L['p'+k].visible=!!q.pinch&&String(q.pinch).includes(k);
    const lk=q['look'+k]||q.look,X=Math.max(-.098,Math.min(.098,lk[0]*.078-s*.038)),Y=lk[1]*.07;pup[i].position.set(X,Y,ER[2]*Math.sqrt(Math.max(.05,1-(X/ER[0])**2-(Y/ER[1])**2)));pup[i].rotation.set(-Y/ER[1]*.7,X/ER[0]*.75,0);pup[i].scale.set(q.pupil||1,(q.pupil||1)/(q.wide||1),1);
    const by=.225+of(q.browUp,i)*.07-(bl>=.6?.03:0);brow[i].position.y=by;brow[i].position.z=fz(.195,by)+.01;brow[i].rotation.set(0,0,s*of(q.brow,i)*.38)}
   mouth(q);return this}}}

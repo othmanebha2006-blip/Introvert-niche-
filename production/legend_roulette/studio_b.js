@@ -8,7 +8,7 @@ function camAt(n,t){const k=CAMS[n];let i=0;while(i<k.length-2&&t>k[i+1][0])i++;
 hide.push('point','bst','bc1','bc2','bc3','bfl','bdk','bsh');
 const rod=(g,a,b,r,c,o)=>{const A=V(...a),B=V(...b),d=B.clone().sub(A),m=add(g,G.cap(r,d.length()),c,...A.clone().add(B).multiplyScalar(.5).toArray(),o);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return m};
 // seats are built with the seat top at y=.52 (hip height of a seated person)
-function stoolB(){const s=new T.Group(),o={rough:.7};S.add(s);add(s,G.cyl(.4,.4,.07),'#16141f',0,.485,0,o);add(s,G.cyl(.41,.4,.055),'#565266',0,.435,0,o);add(s,G.cyl(.075,.075,.42),'#d5dfec',0,.22,0,o);add(s,G.cyl(.4,.42,.06),'#2a2536',0,.03,0,o);return s}
+function stoolB(){const s=new T.Group(),o={rough:.7};S.add(s);add(s,G.cyl(.4,.4,.07),'#16141f',0,.485,0,o);add(s,G.cyl(.41,.4,.055),'#565266',0,.435,0,o);add(s,G.cyl(.075,.075,.32),'#d5dfec',0,.27,0,o);add(s,G.cyl(.4,.42,.06),'#221f30',0,.12,0,o);return s}
 function chairB(bk='#1b1b2a',bh=1.1,by=1.05){const s=new T.Group(),n='#1d3a56',o={rough:.75};S.add(s);add(s,G.box(.98,.14,.8,.06),n,0,.45,0,o);add(s,G.box(1.0,bh,.2,.1),bk,0,by,-.42,o);add(s,G.cyl(.075,.075,.26),'#dfe7f0',0,.25,0,o);
  for(let i=0;i<5;i++){const q=i/5*TAU+.35,x=sin(q),z=cos(q);rod(s,[x*.04,.16,z*.04],[x*.44,.1,z*.44],.042,'#dfe7f0',o);add(s,G.cyl(.06,.06,.08),'#141a2c',x*.46,.045,z*.46,o)}return s}
 export function after(){const sk='#c97b4e';
@@ -28,12 +28,12 @@ const dk=(x,z)=>{ch.bdk.visible=true;ch.bdk.position.set(x*F,0,z*F);ch.bdk.scale
 // seated person: hip height h, feet forward; kick = slow alternating leg swing (left foot forward at 61.46)
 const sit=(h,o={})=>({headOff:[0,0,-.06],bob:h-.7,fL:[.23,h-.68,.24],fR:[-.23,h-.68,.24],...o});
 const kick=(t,h=.86,t0=61.46,w=7.07)=>{const s=cos(w*(t-t0)),l=Math.max(0,s),r=Math.max(0,-s);return{fL:[.22,h-.6,.2],fR:[-.22,h-.6,.2],kick:[l,r]}};
-const AL=[.51,.16,.11],AR=[-.51,.16,.11],QL=[1,.1,-.1],QR=[-1,.1,-.1],AK={hL:AL,hR:AR,pL:QL,pR:QR};
+const AL=[.51,.16,.11],AR=[-.51,.16,.11],QL=[1,.1,.3],QR=[-1,.1,.3],AK={hL:AL,hR:AR,pL:QL,pR:QR};
 const CL=[.4,1.0,.42],CR=[-.4,1.0,.42],DL=[.75,-1,0],DR=[-.75,-1,0];
 const bl=(t,...T)=>{for(const b of T){const q=Math.abs(t-b);if(q<.11)return cl(1.25-q/.09)}return 0},mix=(a,b,k)=>a.map((x,i)=>lerp(x,b[i],k));
 // warm key + magenta rim until 72.4 s, then neutral light with a cyan rim: k blends the two
 const col=(a,b,k)=>new T.Color(a).lerp(new T.Color(b),k);
-const lit=k=>{light('#fff',1.95,[2,5.5,8],'#fff','#888',.85,'#fff',lerp(1.5,1.4,k));key.color.copy(col('#ffdeda','#fff4ea',k));hemi.color.copy(col('#ffd8dc','#f2f0f4',k));hemi.groundColor.copy(col('#5c3444','#4a444c',k));rim.color.copy(col('#e860c0','#4aa8e8',k))};
+const lit=k=>{light('#fff',1.95,[2,5.5,8],'#fff','#888',.85,'#fff',lerp(1.3,1.4,k));key.color.copy(col('#ffe2c6','#fff4ea',k));hemi.color.copy(col('#ffd9c0','#f2f0f4',k));hemi.groundColor.copy(col('#5c3444','#4a444c',k));rim.color.copy(col('#e860c0','#4aa8e8',k))};
 const kv=(t,a)=>{const f=t*24;let i=0;while(i<a.length-2&&f>a[i+1][0])i++;const[p,q]=[a[i],a[i+1]];return lerp(p[1],q[1],cl((f-p[0])/(q[0]-p[0])))};
 const GX=[[1846,-.55],[1852,-.5],[1856,-.4],[1858,-.28],[1862,-.02],[1866,.38],[1872,.99],[1878,1.62],[1884,2.13],[1890,2.6],[1893,2.83]];
 // head tracks measured from the reference: [frame, roll, look x, look y, head shift x, y]
@@ -45,19 +45,19 @@ export const SHOTS=[
 [58.5,'studio',(u,q,t)=>{lit(0);const z=-.05,yx=kv(t,[[1404,1.72],[1413,1.38],[1422,1.04],[1434,.75],[1444,.67],[1462,.66]]);dk(-.76,z);seat(ch.bc1,-.66,z);seat(ch.bc2,yx,z);
  sitp(P.w2,-.66,z,.1,{...sit(.86),hL:[.3,.42,.5],hR:[-.3,.42,.5],look:[.45,-.05],brow:.35,blink:bl(t,59.9)});
  sitp(P.you,yx,z,-.02,{...sit(.86),...AK,look:[lerp(-.25,.45,ss(.6,1.4,q)),0],brow:.3,head:[0,lerp(-.05,.12,ss(.6,1.6,q)),0],blink:kv(t,[[1417,0],[1418,.5],[1419.2,1],[1421,1],[1422,0]])});camAt('a',t)}],
-[60.958,'studio',(u,q,t)=>{lit(0);const h=hd('b',t),k=ss(.07,.48,q),c=ss(.92,1.62,q),z=.02;seat(ch.bst,0,z);
- sitp(P.dp,.0,z,lerp(-1.65,0,k),{...sit(.86),...kick(t),...mo(t,1464,'5555554332232398747489494848863322'),hL:mix(AL,CL,c),hR:mix(AR,CR,c),pL:mix(QL,DL,c),pR:mix(QR,DR,c),browUp:[.1,.6],brow:[0,-.2],look:[lerp(-.5,h[2],k),h[3]*k],head:[0,0,h[1]*k],headS:0.956,headOff:[h[4],h[5],-.06],blink:bl(t,62.27)});camAt('b',t)}],
+[60.958,'studio',(u,q,t)=>{lit(0);const h=hd('b',t),k=ss(.07,.48,q),c=ss(.92,1.62,q),z=.02,x=kv(t,[[1463,-.14],[1474,-.12],[1480,-.03],[1487,0]]);seat(ch.bst,x,z);
+ sitp(P.dp,x,z,lerp(-1.65,0,k),{...sit(.86),...kick(t),...mo(t,1464,'5555554332232398747489494848863322'),sleeve:c,hL:mix(AL,CL,c),hR:mix(AR,CR,c),pL:mix(QL,DL,c),pR:mix(QR,DR,c),browUp:[.1,.6],brow:[0,-.2],look:[lerp(-.5,h[2],k),h[3]*k],head:[0,0,h[1]*k],headS:0.956,headOff:[h[4],h[5],-.06],blink:bl(t,62.27)});camAt('b',t)}],
 [63.6667,'studio',(u,q,t)=>{lit(0);const h=hd('c',t),z=-.34;seat(ch.bst,-.05,z);
- sitp(P.dp,-.05,z,0,{...sit(.87),...kick(t,.87),kick:[0,0],fL:[.23,.19,.24],fR:[-.23,.19,.24],...mo(t,1528,'334593556988648869689656888683444'),hL:CL,hR:CR,pL:DL,pR:DR,browUp:[0,.65],brow:[-.05,-.25],look:[h[2],h[3]],head:[0,0,h[1]],headS:0.942,headOff:[h[4],h[5],-.06],blink:kv(t,[[1581.7,0],[1582,.95],[1583,.95],[1583.8,.55],[1584.8,.5],[1586,0]])});camAt('c',t)}],
+ sitp(P.dp,-.05,z,0,{...sit(.87),...kick(t,.87),kick:[0,0],fL:[.23,.19,.24],fR:[-.23,.19,.24],...mo(t,1528,'334593556988648869689656888683444'),sleeve:1,hL:CL,hR:CR,pL:DL,pR:DR,browUp:[0,.65],brow:[-.05,-.25],look:[h[2],h[3]],head:[0,0,h[1]],headS:0.942,headOff:[h[4],h[5],-.06],blink:kv(t,[[1581.7,0],[1582,.95],[1583,.95],[1583.8,.55],[1584.8,.5],[1586,0]])});camAt('c',t)}],
 [66.2083,'studio',(u,q,t)=>{lit(0);const h=hd('d',t),k=ss(.08,.54,q),z=-.31;seat(ch.bst,.18,z,.84);
  sitp(P.dp,.18,z,.15,{pinch:'L',...sit(.84),...mo(t,1589,'448864665348864333'),hL:mix(mix([.52,.2,.25],[.62,.72,.45],cl(k*2)),[.6,.98,.3],cl(k*2-1)),hR:[-.52,.18,.14],pL:mix(QL,[.6,-1,-.1],k),pR:QR,browUp:[.05,.65],brow:[-.2,-.3],look:[h[2],h[3]+.05],head:[0,.05,h[1]],headS:1.009,headOff:[h[4],h[5],-.06]});camAt('d',t)}],
 [69.0,'studio',(u,q,t)=>{lit(0);const h=hd('e',t),k=ss(.58,1.12,q),m=ss(.7,1.2,q),e=ss(.8,1.1,q),z=-.09,x=.8;dk(x-1.45,z);seat(ch.bc1,x-1.35,z,.78);seat(ch.bc2,x,z,.78);
  sitp(P.w2,x-1.35,z,.1,{...sit(.8),hL:[.3,.42,.5],hR:[-.3,.42,.5],look:[.45,0]});
- sitp(P.you,x,z,.1,{...sit(.81),...(q<.34?{mouth:'open',open:.3}:{mouth:q<.7?'smile':'sad'}),hL:mix([.75,.42,.36],[.52,.2,.12],k),hR:mix([-.75,.42,.36],[-.52,.2,.12],k),pL:mix([.3,-1,-.2],QL,e),pR:mix([-.3,-1,-.2],QR,e),look:[h[2],h[3]],brow:mix([.1,.4],[.1,-.35],k),browUp:[lerp(.1,.3,k),.2],head:[0,lerp(-.05,-.28,m),h[1]],headOff:[h[4],h[5],-.06]});camAt('e',t)}],
+ sitp(P.you,x,z,.1,{...sit(.81),...(q<.34?{mouth:'open',open:.3}:{mouth:q<.7?'smile':'sad'}),hL:mix([.75,.42,.36],[.52,.2,.12],k),hR:mix([-.75,.42,.36],[-.52,.2,.12],k),pL:mix([.3,-1,-.2],QL,e),pR:mix([-.3,-1,-.2],QR,e),look:[h[2]+.15,h[3]],brow:mix([.1,.4],[.1,-.35],k),browUp:[lerp(.1,.3,k),.2],head:[0,lerp(-.05,-.28,m),h[1]],headOff:[h[4],h[5],-.06]});camAt('e',t)}],
 [70.75,'studio',(u,q,t)=>{lit(ss(1.53,1.6,q));const h=hd('f',t),k=ss(1.7,2.15,q),s=.03*sin(q*19)*(1-ss(.6,1.6,q)),z=-.17,x=.0;seat(ch.bst,x,z,.75);
  sitp(P.dp,x,z,0,{...sit(.75),...kick(t,.75,71.17,6.56),...mo(t,1698,'335446643328997222223339569983585648833'),hR:mix([-.7,.95+s,.16],AR,k),pR:mix([-.6,-1,-.1],QR,k),hL:AL,pL:QL,blink:q<.62?1:0,brow:q<.62?[-.1,.25]:[-.05,-.25],browUp:q<.62?0:[.1,.55],look:[h[2],h[3]],head:[0,0,h[1]],headS:0.991,headOff:[h[4],h[5],-.06]});camAt('f',t)}],
 [74.8333,'studio',(u,q,t)=>{lit(1);const g=hd('g',t),h=1-ss(.92,1.15,q),k=ss(1.25,1.62,q),y=lerp(.68,.54,k),z=lerp(-.2,-.43,k);seat(ch.bst,0,z,y);ch.point.visible=true;ch.point.rotation.set(lerp(.1,.12,k),lerp(1.3,.7,k),0);
  sitp(P.dp,0,z,0,{...sit(y,{fL:[.22,y-.75,.32],fR:[-.22,y-.75,.32]}),...mo(t,1796,'3389843359548533334496544'),hR:mix(AR,[-.55,.68,.78],k),pR:mix(QR,[-1,-.5,-.2],k),hL:AL,pL:QL,look:[g[2],g[3]],brow:[lerp(-.05,.2,h),lerp(-.25,-.1,h)],browUp:[.05,.5],head:[0,.47*h,g[1]],headS:0.965,headOff:[g[4],g[5],-.06]});camAt('g',t)}],
-[76.9167,'studio',(u,q,t)=>{lit(1);const x=kv(t,GX),yo=kv(t,[[1846,1.32],[1856,1.27],[1864,1.12],[1893,1.08]]),w=t*9,m=ss(.1,.4,q);ch.bfl.visible=true;seat(ch.bc3,x+yo,.15,.72,1.1);
+[76.9167,'studio',(u,q,t)=>{lit(1);const x=kv(t,GX),yo=kv(t,[[1846,1.32],[1856,1.27],[1864,1.12],[1893,1.08]]),w=t*9,m=ss(.1,.4,q);ch.bfl.visible=true;seat(ch.bc3,x+yo+.04,.15,.72,1.1);
  put(P.w2,x*F,0,0,.32,{hR:AR,pR:QR,hL:[.7,.52,.12],pL:[.6,-1,0],look:[.5,0],brow:.3,head:[0,lerp(.12,.38,ss(.2,1,q)),0],bob:Math.abs(sin(w))*.03,fL:[.205,m*Math.max(0,cos(w))*.12,m*sin(w)*.2],fR:[-.205,m*Math.max(0,-cos(w))*.12,-m*sin(w)*.2],blink:bl(t,77.96)},K*1.02);
- sitp(P.you,x+yo+.06,.15,1.1,{...sit(.72),hL:[.5,.12,.15],hR:[-.5,.12,.15],look:[0,0],wide:1.2,browUp:.7,brow:-.4,mouth:q>.25?'sad':'smile',pupil:q>.2?.75:1,head:[0,lerp(-.8,-.2,ss(.1,1.1,q)),0]});camAt('h',t)}]];
+ sitp(P.you,x+yo+.07,.15,1.1,{...sit(.72),hL:[.5,.12,.15],hR:[-.5,.12,.15],look:[0,0],wide:1.2,browUp:.7,brow:-.4,mouth:q>.25?'sad':'smile',pupil:q>.2?.75:1,head:[0,lerp(-.8,-.1,ss(.1,1.1,q)),0]});camAt('h',t)}]];
