@@ -43,7 +43,7 @@ ORANGE = (255, 122, 0)
 # ---------------------------------------------------------------- timing
 WORDS = json.load(open(os.path.join(HERE, 'words.json')))['words']
 TEXT = [w['w'] for w in WORDS]
-END = WORDS[-1]['e'] + 0.45
+END = max(WORDS[-1]['e'] + 0.45, 61.5)   # user, 28 Dec 2026: videos must be 1 min+ for rewards; hold the cheat sheet
 
 
 def at(phrase, occurrence=1):
