@@ -99,11 +99,11 @@ export const SHOTS=[
 [25.54,'kitchen',(u,q,t)=>{const k=ss(.68,1.1,q);dr(DX,RY,.25,{...TB,head:[0,.5,0]});
  me(YX-.02,RY-.02,-.04,{look:kf(q,[[.7,[-1,.1]],[.92,[-.7,-.05]],[1.1,[-.1,.1]]]),mouth:'sad',mouthW:.85,pupil:.85,brow:[lerp(.1,-.35,k),lerp(-.7,-.55,k)],browUp:[.5,.35],blink:q<.09?1:0,head:[-.02,kf(q,[[.55,-.6],[.8,-.25],[1.0,.3],[1.17,.55]]),0],hL:[.62,1.0,.5],pL:[.7,-1,.2],hR:[-.72,.3,.3]});
  spoon([-1.66,1.5,5.56],[-1.82,1.72,5.56]);track('look',t)}],
-[26.706,'kitchen',(u,q,t)=>{curl(1.5+q*2.2);track('pie',t)}],
+[26.706,'kitchen',(u,q,t)=>{curl(3.6-q*3.9);track('pie',t)}],
 // smell drifts to the table, fast pan back
 [27.79,'kitchen',(u,q,t)=>{dr(DX,RY,.1,{...TB,mouth:'grin',look:[.6,0],brow:[.2,-.2],head:[-.06,.25,0]});me(YX,RY-.02,.05,{look:[.15,0],mouth:'sad',mouthW:.7,brow:-.35,browUp:.5,wide:1.08,head:[0,.22,0],hL:[.42,.78,.55],pL:[1,-.7,.1],hR:[-.6,.2,.2]});spoon([-1.78,1.4,5.6],[-1.93,1.58,5.68]);if(q>.02)ribbon(0,Math.max((q-.02)*.25,cl((q-.12)/.84))+.004,q*2.5);track('pan',t)}],
 // holy guacamole: hands come up and clasp by the cheek
-[29.415,'kitchen',(u,q,t)=>{const k=ss(.52,.86,q),b=.02*sin(q*9);dr(DX-.015,RY+b*.5,.12,{...talk(t,'grin',1.05),mouthW:1.15,look:[.6,.12],brow:[lerp(-.1,-.25,k),-.55],browUp:[.35,.45],head:[-.12+b,lerp(.42,.5,k),lerp(.05,.0,k)],hL:kf(k,[[0,[.46,.53,.44]],[1,[-.06,1.13,.76]]]),hR:kf(k,[[0,[-.46,.53,.44]],[1,[-.27,1.13,.7]]]),pL:[1,-.8,-.1],pR:[-1,-.8,-.1]});me(YX,RY,-.3,{});track('holy',t)}],
+[29.415,'kitchen',(u,q,t)=>{const k=ss(.52,.86,q),b=.02*sin(q*9);dr(DX-.04,RY+b*.5,.2,{tilt:.05,...talk(t,'grin',1.2),mouthW:1.15,look:[.68,.12],brow:[lerp(-.1,-.25,k),-.55],browUp:[.35,.45],head:[-.12+b,lerp(.48,.53,k),lerp(.02,-.01,k)],hL:kf(k,[[0,[.46,.53,.44]],[1,[-.15,1.15,.78]]]),hR:kf(k,[[0,[-.46,.53,.44]],[1,[-.26,1.13,.74]]]),pL:[1,-.8,-.1],pR:[-1,-.8,-.1]});me(YX,RY,-.3,{});track('holy',t)}],
 // lift-off, then the float to the pie
 [31.04,'kitchen',(u,q,t)=>{const f=q*24,b=.03*sin(q*5)*ss(20,30,f);
  const h=kf2(f,HD),rho=kf(f,[[0,.02],[4,.04],[7,.17],[10,.46],[13,.78],[16,1.05],[20,1.28],[30,1.5]]),phi=kf(f,[[0,.15],[7,.3],[13,.5],[16,.7],[20,.95],[30,1.12]]),dn=ss(12,21,f);
