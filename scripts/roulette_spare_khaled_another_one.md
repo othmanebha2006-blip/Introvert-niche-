@@ -1,4 +1,4 @@
-# Rapper Drop, episode 2: DJ Khaled, "Another One"
+# Spare script, not in use (rule since 2026-12-29: American rappers only): DJ Khaled, "Another One"
 
 Original parody script, one voice. The line that returns: "Another one." The last line loops into the hook of the replay.
 
