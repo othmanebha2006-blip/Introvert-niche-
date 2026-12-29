@@ -475,11 +475,13 @@ function nightRiver(){fillBg(T.w5);alpha(.7,()=>blob([[-60,200],[500,120],[1140,
 function wall(c=T.w2){fillBg(c);const r=rng(3);for(let i=0;i<34;i++)ink([[r(-50,1080),i*58],[r(200,800),i*58+r(-14,14)],[r(300,1140),i*58+r(-10,10)]],r(4,9),{col:'#a3967e',a:.4,b:.6});for(let i=0;i<9;i++){const x=r(40,1040),y=r(60,1800);ink([[x,y],[x+r(-20,20),y+40],[x+r(-30,30),y+90]],4,{b:.8})}}
 const yard=()=>layer('C',village);
 /* ---- shots (t = video time, u = time since the cut) ---- */
-const lonA=t=>TG[0]-1420*Math.pow(1-cl(t/3.3),2.35);
-function shA(t){const q=1-cl(t/3.3),spd=cl(Math.pow(q,1.35)*1.5-.1)*.9;layer('A',()=>{paper();splat(GX,GY,660,46,3,INK)});
+// the globe stops dead at STOP, the knife falls at once and lands 0.80 s later; everything after runs SKIP s earlier
+const SKIP=8/30,KLAND=4.39-SKIP,KSTOP=KLAND-.8;
+const lonA=t=>TG[0]-1420*Math.pow(1-cl(t/KSTOP),1.8);
+function shA(t){const q=1-cl(t/KSTOP),spd=cl(Math.pow(q,1.35)*1.5-.1)*.9;layer('A',()=>{paper();splat(GX,GY,660,46,3,INK)});
  cam(1+.014*t,GX,GY,()=>{enso(GX,GY,GR+42,58,INK,.05*t);globe(GX,GY,GR,lonA(t),12,'light',spd);globeHatch(GX,GY,GR,INK);ribbon(warp(S(el(GX,GY,GR,GR,28),true)),13,{closed:true,id:5,nib:.6});
-  const tx=GX,ty=GY-GR*Math.sin((TG[1]-12)*Math.PI/180),up=ss(3.3,4.18,t)*12,dr=in3((t-4.24)/(HIT-4.24)),y=lerp(ty-195+Math.sin(t*7)*7-up,ty,dr);
-  if(dr>.02)for(let i=0;i<7;i++)ink([[tx-60+i*20,y-240-hs(i,2)*20],[tx-60+i*20,y-120-hs(i,3)*100]],6,{a:.7,b:.1,nib:.1});
+  const tx=GX,ty=GY-GR*Math.sin((TG[1]-12)*Math.PI/180),up=0,dr=Math.pow(cl((t-KSTOP)/.8),2.2),y=lerp(ty-195+Math.sin(Math.min(t,KSTOP)*7)*7-up,ty,dr);
+  if(dr>.2)for(let i=0;i<7;i++)ink([[tx-60+i*20,y-240-hs(i,2)*20],[tx-60+i*20,y-120-hs(i,3)*100]],6,{a:.7,b:.1,nib:.1});
   at(tx,y,1,()=>blade(),(1-dr)*(Math.sin(t*9)*.05+q*Math.sin(t*41)*.02)+dr*.2)});
  text('Where do you wake up',540,268,96,INK,{b:1.5});text('this time?',540,390,122,RED,{b:2})}
 const sC1=t=>shotC1(RM(t,[[6.85,4],[7.72,4.87]])),sC2=t=>shotC2(RM(t,[[7.72,4.92],[8.9,5.95]]));
@@ -597,7 +599,7 @@ function sOO(t,u){const n=Math.floor(cl((t-74.75)/1.5)*SQ.length);cam(1+.02*u,54
 const SH=[[0,shA],[4.39,shotB],[6.85,sC1],[7.72,sC2],[8.85,sD],[9.5,sE],[11.27,sF],[12.45,sG],[13.4,sH],[15.4,sI],[17.1,sJ],[18.85,sK],[20.75,sL],[23.2,sM],[24.6,sN],[26.95,sO],[28.75,sP],[30.6,sQ],[32.4,sR],[34.0,sS],[35.2,sT],[38.45,sU],[41.35,sV],[43.1,sW],[44.45,sX],[46.48,sY],[48.85,sZ],[50.0,sAA],[51.05,sBB],[52.62,sCC],[54.05,sD2],[54.87,sDD],[56.55,sEE],[58.45,sFF],[59.7,sGG],[61.35,sHH],[63.45,sII],[64.85,sJJ],[66.1,sKK],[67.2,sLL],[69.5,sMM],[72.8,sNN],[74.3,sOO]];
 window.SHOTS=SH.map(s=>s[0]);
 window.ready=async()=>{const f=new FontFace('Alm','url(fonts/Almendra-Bold.ttf)',{weight:'700'});document.fonts.add(await f.load());textures();prepGlobe()};
-window.draw=t=>{g=main;U=1;SID=0;BO=Math.floor(t*7.5+1e-6)%6;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle=PAPER;g.fillRect(0,0,1080,1920);
+window.draw=t=>{t=t<KLAND?Math.min(t,4.38):t+SKIP;g=main;U=1;SID=0;BO=Math.floor(t*7.5+1e-6)%6;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle=PAPER;g.fillRect(0,0,1080,1920);
  let i=SH.length-1;while(i&&t<SH[i][0]-1e-4)i--;g.save();SH[i][1](t,t-SH[i][0]);g.restore();
  g.globalAlpha=1;g.globalCompositeOperation='multiply';g.drawImage(grainC,0,0);g.globalCompositeOperation='source-over';g.drawImage(speckC,0,0);captions(t)};
 
