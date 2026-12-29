@@ -1,4 +1,4 @@
-# Rapper Roulette, episode 1: Snoop Dogg, "The Brownies"
+# Rapper Drop, episode 1: Snoop Dogg, "The Brownies"
 
 Original parody script. About 95 s. **Bold** = coloured caption word. The line that returns: "Relax, nephew."
 

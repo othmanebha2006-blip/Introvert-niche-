@@ -1,8 +1,8 @@
 // core.js : shared state, helpers, lights. Everything here is a live binding for the set/shot modules.
 import * as T from 'three';import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
-import {G,V,add,inst,mat,rng,bake,setLow} from './kit.js';import {ctex,plane,ADD} from './reel.js';import ENV from './env.json';
+import {G,V,add,inst,mat,rng,bake,setLow} from './kit.js';import {ctex,plane,ADD} from './reel.js';import ENV0 from './env.json';import {EP} from './episode.js';const ENV=EP.env||ENV0;
 export {T,G,V,add,inst,mat,rng,bake,setLow,ctex,plane,ADD};
-export const W=1080,HH=1920,END=97.15,TAU=Math.PI*2,PI=Math.PI,sin=Math.sin,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,k)=>a+(b-a)*k,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},out=x=>1-(1-cl(x))**3;
+export const W=1080,HH=1920,END=EP.end,TAU=Math.PI*2,PI=Math.PI,sin=Math.sin,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,k)=>a+(b-a)*k,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},out=x=>1-(1-cl(x))**3;
 export let S,R,cam,key,hemi,rim,D={};export const sets={},ch={},P={},LET={},hide=[],M4=new T.Matrix4();
 export const newFrame=()=>{D={rays:0,flash:0,logo:0,tri:0};return D};
 export const env=t=>{const i=t*60,a=Math.floor(i);return lerp(ENV[a]||0,ENV[a+1]||0,i-a)};
@@ -19,6 +19,6 @@ export function light(kc,ki,kp,h1,h2,hi,rc,ri){key.color.set(kc);key.intensity=k
 export const hug=(t)=>({hL:[.16,.52,.72],hR:[-.16,.36,.72],pL:[1,-.3,0],pR:[-1,-.3,0],head:[.12,0,.22]});
 export const SIT={bob:-.1,fL:[.2,0,.44,0],fR:[-.2,0,.44,0]};
 export function initCore(){
- R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(W,HH);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.NeutralToneMapping;S=new T.Scene();S.environment=new T.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;cam=new T.PerspectiveCamera(28,W/HH,.1,200);
+ R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setSize(W,HH);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.NeutralToneMapping;S=new T.Scene();S.environment=new T.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;cam=new T.PerspectiveCamera(28,W/HH,.1,200);
  key=new T.DirectionalLight('#fff',2);key.castShadow=true;key.shadow.mapSize.set(1536,1536);key.shadow.bias=-.0006;key.shadow.normalBias=.03;key.shadow.radius=5;S.add(key,key.target);hemi=new T.HemisphereLight('#fff','#888',1);S.add(hemi);rim=new T.DirectionalLight('#fff',1);S.add(rim,rim.target);
 }

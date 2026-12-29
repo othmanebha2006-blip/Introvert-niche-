@@ -1,6 +1,6 @@
 // finish.js : everything drawn in 2D on top: glow, rays, hearts, logo, captions, time chips. All numbers measured from the reference (576x1024, 24 fps)
-import {W,HH,TAU,PI,sin,cl,lerp,ss,out,R,D} from './core.js';import {logo,reel} from './hook.js';
-const RED='#ff4a3d',CYAN='#54d9fb',INK='#0a0c18',Q=1.875,CAP=.86,HOOK=150;let cv,cx,sm,sx,soft;
+import {W,HH,TAU,PI,sin,cl,lerp,ss,out,R,D} from './core.js';import {EP} from './episode.js';import {logo,reel} from './hook.js';
+const RED='#ff4a3d',CYAN='#54d9fb',INK='#0a0c18',Q=1.875,CAP=.86,HOOK=EP.hookEnd*24;let cv,cx,sm,sx,soft;
 // [first frame, end frame, white words, coloured words, centre x]
 export const CAPS=[
 [0,19,"YOU JUST","WON",281.7],[19,31,"A","DAY",285.0],[31,48,"WITH A","RAPPER!",282.7],[48,64,"AND","IT’S...",288.7],
@@ -32,13 +32,13 @@ export const CHIPS=[[150,189,'9:00 AM'],[820,859,'2:00 PM'],[1892,1931,'10:00 PM
 // Anton drawn with wide Impact-like proportions: per letter [width factor, advance, left shift] in cap heights
 const GL={"!":[1.164,0.36,0.016],",":[1.085,0.24,-0.005],".":[0.834,0.234,-0.005],"?":[1.099,0.666,0.012],"A":[1.124,0.653,-0.005],"B":[1.172,0.72,0.011],"C":[1.181,0.718,0.012],"D":[1.17,0.72,0.01],"E":[1.014,0.533,0.016],"F":[1.03,0.512,0.014],"G":[1.169,0.72,0.008],"H":[1.158,0.72,0.012],"I":[1.164,0.371,0.019],"J":[0.77,0.425,-0.035],"K":[1.165,0.696,0.009],"L":[1.07,0.487,0.006],"M":[0.994,0.926,0.02],"N":[1.122,0.695,0.011],"O":[1.158,0.708,0.011],"P":[1.111,0.653,0.011],"R":[1.14,0.695,0.01],"S":[1.16,0.676,0.006],"T":[1.16,0.598,0.017],"U":[1.169,0.705,0.016],"V":[1.266,0.67,-0.018],"W":[1.296,1.054,-0.024],"X":[1.126,0.621,-0.015],"Y":[1.104,0.61,0.003],"’":[0.86,0.215,-0.03]," ":[1.0,0.229,0.0],"—":[2.0,1.25,0.0],"0":[1.1,0.67,0.01],"2":[1.1,0.67,0.01],"3":[1.1,0.67,0.01],"4":[1.1,0.67,0.01],"5":[1.1,0.67,0.01],"6":[1.1,0.67,0.01],"7":[1.1,0.67,0.01],"8":[1.1,0.67,0.01],"9":[1.1,0.67,0.01],"1":[1.08,0.5,0.01],":":[1.02,0.3,0.01]};
 // centre y of the capitals: hook, bottom, bottom (walk-in table shot), top
-const ZONE=f=>f<HOOK?715:(f>=341&&f<417)||(f>=942&&f<1034)||(f>=1848&&f<1890)?186.8:f>=766&&f<817?793:747.9;
+const ZONE=f=>f<HOOK?715:EP.caps?(EP.zone?.(f/24)??747.9):(f>=341&&f<417)||(f>=942&&f<1034)||(f>=1848&&f<1890)?186.8:f>=766&&f<817?793:747.9;
 const POP=[.88,1.034,1.01,1],HUG=[47.2,55.9,55.13,55.47,56.54,57.97,59.84,62.57,59.85,57.99,56.51,55.47,54.64,54.04,53.62,53.33,53.09,52.86,52.78,52.62];
 const at=(a,x)=>{x=cl(x,0,a.length-1);const i=Math.min(a.length-2,Math.floor(x));return lerp(a[i],a[i+1],x-i)};
 const wide=s=>{let w=0;for(const c of s)w+=GL[c][1];return w};
 // letters: cap height c, centre (x,y), sk = slant; f(char) paints one letter at the origin
 function letters(s,c,x,y,sk,paint){let p=x-wide(s)*c/2,i=0;cx.font=`${c/CAP}px Anton`;cx.textAlign='left';cx.textBaseline='alphabetic';for(const ch of s){const g=GL[ch];if(ch!=' '){cx.save();cx.transform(g[0],0,-sk,1,p+g[2]*c,y);paint(ch,i,c/2);cx.restore()}p+=g[1]*c;i++}}
-function caption(q,f){const t=(q[2]&&q[3]?q[2]+' ':q[2])+q[3],n0=q[2]?q[2].length+1:0,hook=f<HOOK,k=Math.floor(f)-q[0];let c=Math.min(49,444.5/wide(t))*(q[3]=='DRAAAKE?!'?1.3:1)*at(POP,k);if(q[2]=='GIMME A')c=at(HUG,k);
+function caption(q,f){const t=(q[2]&&q[3]?q[2]+' ':q[2])+q[3],n0=q[2]?q[2].length+1:0,hook=f<HOOK,k=Math.floor(f)-q[0];let c=Math.min(49,444.5/wide(t))*(q[3]==EP.big?1.3:1)*at(POP,k);if(q[2]=='GIMME A')c=at(HUG,k);
  const y=(ZONE(f)-(t.includes(',')?.059*c:0))*Q,x=q[4]*Q;c*=Q;cx.lineJoin='round';cx.strokeStyle=INK;cx.fillStyle=INK;const b=c/CAP*.024;
  cx.lineWidth=b+c*.185;for(const o of[.135,.068,0])letters(t,c,x,y+o*c,.165,(ch,i,h)=>cx.strokeText(ch,0,h));
  cx.lineWidth=b;letters(t,c,x,y,.165,(ch,i,h)=>{cx.fillStyle=cx.strokeStyle=i<n0?'#fff':hook?RED:CYAN;cx.strokeText(ch,0,h);cx.fillText(ch,0,h)})}
@@ -67,15 +67,16 @@ function hearts(f){for(const[f0,s,tl,dx,dy,fe,...K]of HEARTS){if(f<f0)continue;l
 // small bounce of the logo while the machine slips, frames 93..114
 const LOGO=[0,-1,-2,-3,-4,-5,-6,-7,-8,-9,-9,-9,-10,-11,-13,-15,-16,-15,-12,-8,-2,0];
 export function initFinish(){cv=document.createElement('canvas');cv.width=W;cv.height=HH;cx=cv.getContext('2d');sm=document.createElement('canvas');sm.width=W/6;sm.height=HH/6;sx=sm.getContext('2d')}
-export function finish(t){const f=t*24+1e-4,hook=reel.visible;
+export function finish(t){const f=t*24+1e-4,hook=reel.visible,hf=EP.hookWarp(t)*24;
  cx.globalAlpha=1;cx.globalCompositeOperation='source-over';cx.drawImage(R.domElement,0,0);
- const gl=hook?.05:t>78.83?.07:t>34.17?.1:0;if(gl){sx.filter='brightness(.9) contrast(1.6) blur(6px)';sx.drawImage(cv,0,0,sm.width,sm.height);cx.globalCompositeOperation='screen';cx.globalAlpha=gl;cx.imageSmoothingQuality='high';cx.drawImage(sm,0,0,W,HH);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
+ const gl=hook?.05:t>EP.arenaFrom?.07:t>EP.glowFrom?.1:0;if(gl){sx.filter='brightness(.9) contrast(1.6) blur(6px)';sx.drawImage(cv,0,0,sm.width,sm.height);cx.globalCompositeOperation='screen';cx.globalAlpha=gl;cx.imageSmoothingQuality='high';cx.drawImage(sm,0,0,W,HH);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
  // soft ambient haze: the reference never goes to pure black and its skin is less saturated
- cx.globalCompositeOperation='screen';cx.fillStyle=hook?'#070808':t>78.83?'#000203':t>34.17?'#040507':'#080a0d';cx.fillRect(0,0,W,HH);cx.globalCompositeOperation='source-over';
- if(D.rays>0)rays(D.rays);if(hook)hearts(f);
- if(hook&&f<94){cx.fillStyle='#ffe03a';cx.strokeStyle='#140204';cx.lineWidth=11;cx.lineJoin='miter';for(const[y,s]of[[430,1],[1624,-1]]){cx.beginPath();cx.moveTo(W/2-33,y);cx.lineTo(W/2+33,y);cx.lineTo(W/2,y+28.5*s);cx.closePath();cx.stroke();cx.fill()}cx.globalAlpha=1}
- if(D.logo)cx.drawImage(logo,W/2-370,78+at(LOGO,f-93)*Q,740,329);
+ cx.globalCompositeOperation='screen';cx.fillStyle=hook?'#070808':t>EP.arenaFrom?'#000203':t>EP.glowFrom?'#040507':'#080a0d';cx.fillRect(0,0,W,HH);cx.globalCompositeOperation='source-over';
+ if(D.rays>0)rays(D.rays);if(hook&&EP.hearts)hearts(f);
+ if(hook&&hf<94){cx.fillStyle='#ffe03a';cx.strokeStyle='#140204';cx.lineWidth=11;cx.lineJoin='miter';for(const[y,s]of[[430,1],[1624,-1]]){cx.beginPath();cx.moveTo(W/2-33,y);cx.lineTo(W/2+33,y);cx.lineTo(W/2,y+28.5*s);cx.closePath();cx.stroke();cx.fill()}cx.globalAlpha=1}
+ if(D.logo)cx.drawImage(logo,W/2-370,78+at(LOGO,hf-93)*Q,740,329);
  if(D.flash>0){cx.fillStyle=`rgba(255,243,240,${D.flash})`;cx.fillRect(0,0,W,HH)}
- const q=CAPS.find(q=>f>=q[0]&&f<q[1]);if(q)caption(q,f);
- for(const[a,b,s]of CHIPS)if(f>=a&&f<b)chip(s);
+ if(t>=EP.black){cx.fillStyle='#000';cx.fillRect(0,0,W,HH)}
+ const q=(EP.caps||CAPS).find(q=>f>=q[0]&&f<q[1]);if(q)caption(q,f);
+ for(const[a,b,s]of EP.chips||CHIPS)if(f>=a&&f<b)chip(s);
  return cv.toDataURL('image/jpeg',.94).split(',')[1]};

@@ -1,7 +1,7 @@
 // hall.js : room full of songwriters + its shots (37.58, 67.72, 74.0). Grid, wall and camera keys solved from the reference video.
 import {S,cam,D,ch,V,T,G,add,rng,bake,setLow,ctex,plane,ADD,PI,TAU,sin,cl,lerp,ss,grd,C,LET,light,hide,sets,M4} from './core.js';
-import {CREW} from './cast_rap.js';
-const DX=2.37,DZ=3.6,WZ=-21.6,SV=3.3,FOV=47.02,ROWS=6,basic=(c,o={})=>new T.MeshBasicMaterial({color:c,toneMapped:false,...o});
+import {EP} from './episode.js';import {CREW as CREW0} from './cast_rap.js';
+const CREW=EP.crew||CREW0,DX=2.37,DZ=3.6,WZ=-21.6,SV=3.3,FOV=47.02,ROWS=6,basic=(c,o={})=>new T.MeshBasicMaterial({color:c,toneMapped:false,...o});
 const SEQ=[0,2,3,4,5,7,6,0,8,9,1],kind=(r,c)=>SEQ[(((c+2*r)%11)+11)%11],lidY=.94,lidZ=1.47;let BG;
 const build=i=>{const c=CREW[i]();c.root.traverse(m=>{if(m.userData.surf){m.rotation.z+=.19;m.position.y+=.045;m.rotation.x-=.06;m.scale.setScalar(.955)}if(m.isMesh&&m.material.color?.getHexString()=='4c9b3a'){m.material=m.material.clone();m.material.color.set('#50864a')}});return c};
 export function hall(){const g=sets.hall=new T.Group(),near=ch.hallNear=[],r=rng(4);BG=new T.Color('#232841');
@@ -33,14 +33,14 @@ const SC=1.035,FEET={fL:[.23,0,.42,0],fR:[-.23,0,.42,0]};
 // k: 0 typing .. 1 arms up ; q: 0 leaning over the laptop .. 1 sitting up
 function mix(k,q,t,p,yaw,dn=.03){const h=(a,b)=>a.map((v,i)=>lerp(v,b[i],k)+(i==1?sin(PI*k)*.12:i==2?sin(PI*k)*.12:0));return{...FEET,lean:lerp(.17,0,k),bob:-.135+.1*q+k*.05*Math.abs(sin(t*7.5+p)),hL:h(TY.hL,UPP.hL),hR:h(TY.hR,UPP.hR),pL:h(TY.pL,UPP.pL),pR:h(TY.pR,UPP.pR),head:[lerp(lerp(dn,-.1,q),.02,k)+.015*sin(t*2+p),yaw+.05*sin(t*.9+p),.03*sin(t*1.3+p)],look:[yaw*.6,lerp(-.12,.1,Math.max(k,q))],mouth:k>.5?'o':'flat',mouthW:k>.5?1.1:.5,open:1,brow:.05,browUp:k*.4,blink:((t+p*1.7)%3.1)<.1?1:0}}
 const POSE=(p,t,i)=>mix({type:0,mid:.45,up:1,rest:0}[p],p=='rest'?1:0,t+i*.7,i,.12*sin(i*2.4));
-function sea(t,k,q,lid){const j=q>.5?3:k<.2?0:k<.75?1:2;for(const s of ch.sea)s.forEach((m,n)=>{m.visible=n==j;if(m.visible&&j==2){m.userData.L.forEach((a,i)=>m.setMatrixAt(i,M4.makeTranslation(a[0]*DX,.05*Math.abs(sin(t*7.5+a[2])),-a[1]*DZ)));m.instanceMatrix.needsUpdate=true}});
- for(const[c,s]of ch.hallNear){const p=s[2];const f=s[0]==0&&s[1]==0;c.pose({...mix(k,q,t,p,f?(t<43.6?-.13:.02):.12*sin(p*3),f&&t<40?lerp(-.12,.14,ss(37.9,38.9,t))*.6+.08:f&&t>70?-.08:.03),...(f&&t<43.6?{headOff:[.045,0,0]}:{}),...(k>.4&&!f?{mouth:'o'}:{})});if(f&&t<43.6)c.H.rotation.z-=.045}
+export function sea(t,k,q,lid){const j=q>.5?3:k<.2?0:k<.75?1:2;for(const s of ch.sea)s.forEach((m,n)=>{m.visible=n==j;if(m.visible&&j==2){m.userData.L.forEach((a,i)=>m.setMatrixAt(i,M4.makeTranslation(a[0]*DX,.05*Math.abs(sin(t*7.5+a[2])),-a[1]*DZ)));m.instanceMatrix.needsUpdate=true}});
+ for(const[c,s]of ch.hallNear){const p=s[2];const f=s[0]==0&&s[1]==0;c.pose({...mix(k,q,t,p,f?(t<43.6?-.13:.02):.12*sin(p*3),f&&t<40?lerp(-.12,.14,ss(37.9,38.9,t))*.6+.08:f&&t>70?-.08:.03),...(f&&t<43.6?{headOff:[.045,0,0]}:{}),...(k>.4&&!f?{mouth:'o'}:{}),...(ch.hallMix?.(p,f)||{})});if(f&&t<43.6)c.H.rotation.z-=.045}
  const E=new T.Euler(lid,0,0),M=new T.Matrix4().makeRotationFromEuler(E);ch.hallLid.userData.L.forEach((a,i)=>{M.setPosition(a[0]*DX,lidY+.03,lidZ-a[1]*DZ);ch.hallLid.setMatrixAt(i,M)});ch.hallLid.instanceMatrix.needsUpdate=true}
 LET.hall=()=>{S.background=BG;light('#ffeedc',1.75,[-2.6,8,8],'#f3f1ff','#7a6670',1.22,'#3f8cff',1.2);S.environmentIntensity=.25;ch.hallLegs.material.color.setRGB(1,1,1)};
 // camera keys: [t,x,y,z,yaw,pitch down]
-const K1=[[37.58,.18,3.5,5.4,-1.95,19.1],[37.65,.203,3.579,5.556,-2.075,19.294],[38,.356,4.509,6.752,-2.7,21.469],[38.3,.472,5.845,8.502,-2.65,22.961],[38.6,.569,7.39,10.643,-2.551,23.577],[38.9,.711,8.709,12.563,-2.525,23.418],[39.4,.895,9.887,14.74,-2.594,22.431],[40.5,1.337,10.152,15.149,-3.772,22.273],[43.54,2.385,9.845,14.739,-6.738,21.875]],
+export const K1=[[37.58,.18,3.5,5.4,-1.95,19.1],[37.65,.203,3.579,5.556,-2.075,19.294],[38,.356,4.509,6.752,-2.7,21.469],[38.3,.472,5.845,8.502,-2.65,22.961],[38.6,.569,7.39,10.643,-2.551,23.577],[38.9,.711,8.709,12.563,-2.525,23.418],[39.4,.895,9.887,14.74,-2.594,22.431],[40.5,1.337,10.152,15.149,-3.772,22.273],[43.54,2.385,9.845,14.739,-6.738,21.875]],
 K2=[[67.72,.136,5.173,8.38,-.897,20.33],[68.3,.15,5.254,8.147,-.95,21.008],[69,.14,5.265,7.94,-.87,21.75]],K3=[[74,-.473,3.914,7.32,3.337,16.55],[74.4,-.484,3.986,7.737,3.311,16.126],[74.85,-.48,3.72,7.85,3.05,15.1]];
-function track(K,t){const n=K.length;t=cl(t,K[0][0],K[n-1][0]);let i=0;while(i<n-2&&t>=K[i+1][0])i++;const T0=K[i][0],h=K[i+1][0]-T0,u=(t-T0)/h,m=(j,c)=>{const a=K[Math.max(0,j-1)],b=K[Math.min(n-1,j+1)];return(b[c]-a[c])/(b[0]-a[0])},cos=Math.cos;
+export function track(K,t){const n=K.length;t=cl(t,K[0][0],K[n-1][0]);let i=0;while(i<n-2&&t>=K[i+1][0])i++;const T0=K[i][0],h=K[i+1][0]-T0,u=(t-T0)/h,m=(j,c)=>{const a=K[Math.max(0,j-1)],b=K[Math.min(n-1,j+1)];return(b[c]-a[c])/(b[0]-a[0])},cos=Math.cos;
  const v=c=>K[i][c]*(2*u**3-3*u*u+1)+m(i,c)*h*(u**3-2*u*u+u)+K[i+1][c]*(3*u*u-2*u**3)+m(i+1,c)*h*(u**3-u*u);const[x,y,z,a,p]=[1,2,3,4,5].map(v),A=a*PI/180,B=p*PI/180;C(x,y,z,x+sin(A)*cos(B),y-sin(B),z-cos(A)*cos(B),FOV)}
 export const SHOTS=[
 [37.58,'hall',(u,q,t)=>{sea(t,0,0,.1);track(K1,t)}],

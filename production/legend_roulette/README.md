@@ -18,3 +18,8 @@ Entry `drake.js` joins one module per scene: `hook.js` + `reel.js` (red spin mac
 - Full render: `DUR=97.15 node render.js A out.mp4 60 4`; part of it: add `START=<seconds>`.
 - The original audio is muxed unchanged with `-c:a copy`. Audio and video files are not kept in this repo.
 - Style test only: voice and script belong to @blueroomfiles.
+
+## New episodes
+`episode.js` holds the per-episode settings (winner, logo word, captions, end, crowd). An episode is one settings file, one entry and its data:
+- Snoop Dogg, "The Brownies": `ep_snoop.js` (settings), `snoop.js` (shots), `cast_snoop.js`, `carint.js`, `snoop_prep.py` (captions + mouth movement from the voice), `audio_snoop.py` (beat + effects).
+- `pfp.js`: channel profile picture for Rapper Drop.

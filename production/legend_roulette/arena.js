@@ -34,18 +34,18 @@ export function arena(){const g=sets.arena=new T.Group();add(g,new T.PlaneGeomet
   for(const s of[-1,1]){add(o,G.ball(.08,.11,.07),sk,s*.53,2.05,0);const a=.06+.05*r();add(o,G.cap(.105,.95),sk,s*(.5+a),2.05,.05,{r:[-.05,0,-s*.12]});add(o,G.ball(.125,.125,.125),sk,s*(.57+a),2.67,.08)}
   const m=new T.InstancedMesh(bake(o),vm,L[i].length);m.frustumCulled=false;m.castShadow=false;m.receiveShadow=false;m.userData.L=L[i];g.add(m);ch.crowd.push(m)});setLow(false)}
 const hop=(t,o)=>sin(PI*(t-o)/.503)**2;
-function crowd(t,up=0,dy=0,few=0){const th=up?(t>80.46?-9:0):-9; // the extra bodies of the wide shot are dropped for the close framing
+export function crowd(t,up=0,dy=0,few=0){const th=up?(t>80.46?-9:0):-9; // the extra bodies of the wide shot are dropped for the close framing
  for(const m of ch.crowd){m.visible=true;m.userData.L.forEach(([x,z,p,f,e],i)=>m.setMatrixAt(i,M4.makeTranslation(x,.24*hop(t+p*.35,79)+(f?-.12+up*(z<-3?.2:z<-2?.05:0):-.42+up*.14)+dy+(e?th:i%2&&z<-2?-.6*few:0),z)));m.instanceMatrix.needsUpdate=true}ch.rail.visible=true}
 LET.arena=()=>{S.background=BG;light('#ffefdc',2.4,[2.4,7.2,9],'#fdf3ea','#b4b0b2',1.46,'#6a78ff',.8);S.environmentIntensity=.16};
 hide.push('stage','mic','rail','tear','dhead');
 // Drake's head is a little smaller on stage; the per-frame hide pass restores it for every other shot
-ch.dhead={set visible(v){P.dc?.H.scale.setScalar(1)}};
+ch.dhead={set visible(v){(P.dc||P.sn)?.H.scale.setScalar(1)}};
 export function after(){ch.tear=new T.Group();P.you.H.add(ch.tear);const m=new T.MeshPhysicalMaterial({color:'#a9d8ee',roughness:.12,clearcoat:1,transparent:true,opacity:.82});const g=new T.SphereGeometry(1,24,18),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),k=y>0?1-.55*y*y:1;p.setXYZ(i,p.getX(i)*.036*k,y*.058,p.getZ(i)*.03*k)}g.computeVertexNormals();add(ch.tear,g,m,0,0,0,{cast:false})}
 // ---- camera: [t,x,y,z,yaw,pitch(down)] solved from the video, cubic in between
-const FOV=47.02,K1=[[78.83,-.12,3.74,8.42,.95,12.9],[78.9,-.109,3.717,8.373,.87,12.8],[79.65,.069,3.385,7.764,-.44,11.62],[80.4,.213,3.071,6.584,-1.97,10.87],[81.1,.436,2.804,5.465,-4.55,10.23],[81.96,.71,2.53,4.77,-7.9,7.9]],
+export const FOV=47.02,K1=[[78.83,-.12,3.74,8.42,.95,12.9],[78.9,-.109,3.717,8.373,.87,12.8],[79.65,.069,3.385,7.764,-.44,11.62],[80.4,.213,3.071,6.584,-1.97,10.87],[81.1,.436,2.804,5.465,-4.55,10.23],[81.96,.71,2.53,4.77,-7.9,7.9]],
 K2=[[81.96,-.955,1.51,5.71,9.58,-.3],[84.2,-.742,1.665,5.051,8.49,.34],[86.3,-.425,1.93,4.086,5.8,1.72],[88,-.121,2.132,3.835,1.54,3.06],[89.4,.129,2.21,3.466,-1.95,3.82],[90.75,.2,2.16,3.2,-3.4,3.66]],
 K3=[[90.75,.237,2.33,8.09,-1.88,4.7],[92.3,.211,2.345,7.353,-1.82,4.77],[93,.21,2.302,6.316,-1.93,4.53],[94,.143,2.313,4.762,-1.79,4.54],[94.6,.12,2.295,3.89,-1.75,4.6],[95.3,.094,2.263,3.185,-1.71,4.74],[96.2,.065,2.217,2.859,-1.32,4.85],[97.15,.052,2.23,2.5,-1.15,5.43]];
-function track(K,t){const n=K.length;t=cl(t,K[0][0],K[n-1][0]);let i=0;while(i<n-2&&t>=K[i+1][0])i++;const T0=K[i][0],h=K[i+1][0]-T0,u=(t-T0)/h,m=(j,c)=>{const a=K[Math.max(0,j-1)],b=K[Math.min(n-1,j+1)];return(b[c]-a[c])/(b[0]-a[0])};
+export function track(K,t){const n=K.length;t=cl(t,K[0][0],K[n-1][0]);let i=0;while(i<n-2&&t>=K[i+1][0])i++;const T0=K[i][0],h=K[i+1][0]-T0,u=(t-T0)/h,m=(j,c)=>{const a=K[Math.max(0,j-1)],b=K[Math.min(n-1,j+1)];return(b[c]-a[c])/(b[0]-a[0])};
  const v=c=>K[i][c]*(2*u**3-3*u*u+1)+m(i,c)*h*(u**3-2*u*u+u)+K[i+1][c]*(3*u*u-2*u**3)+m(i+1,c)*h*(u**3-u*u);
  const[x,y,z,a,p]=[1,2,3,4,5].map(v),A=a*PI/180,B=p*PI/180;C(x,y,z,x+sin(A)*cos(B),y-sin(B),z-cos(A)*cos(B),FOV);const d=.6;ch.haze.position.copy(cam.position).add(V(sin(A)*cos(B),-sin(B),-cos(A)*cos(B)).multiplyScalar(d));ch.haze.quaternion.copy(cam.quaternion)}
 // lit amount over time: pairs [t,on]
@@ -60,8 +60,8 @@ export function tick(t){const sh=t<81.96?0:t<90.75?1:2,q=t-[78.9,82,90.8][sh];
  const pu=Math.max(0,cos(TAU*(t-[79.71,82.31,79.74][sh])/[.915,.905,.913][sh]))**2;ch.haze.material.color.set(sh?'#7084c4':'#9a7cc0');ch.haze.material.opacity=(sh?0:.045)+.11*pu+.13*ss(95.9,96.6,t)*(1-ss(96.75,96.98,t));ch.haze.visible=true;
  ch.cones.color.set((t/.4405+.52)%1<.5?'#d596ac':'#219dd9');ch.edge.color.set('#22a6ea').lerp(new T.Color('#34d0ff'),.5+.5*sin((t-82)*7));for(const m of ch.gate)m.visible=false}
 const HIPR=[-.6,.13,.1],HIPL=[.6,.13,.1];
-const yellow=(t,j,sh)=>put(P.f1,-1.338,j,0,.12,{hR:HIPR,pR:[-1,.5,-.15],hL:[.5,1.25,.2],pL:[1,-.35,0],mouth:'frown',open:.85+.3*sin(t*9),mouthW:1.25,brow:[.02,.5],browUp:[.1,.35],head:[.02,.08,.12+.03*sin(t*3)],look:[.35,.0],blink:sh==3?(abs(t-91.62)<.07?1:0):(abs(t-80.58)<.07?1:0)});
-const purple=(t,j,sh)=>put(P.f2,1.338,j,0,-.1,{hR:[-.74,1.3,.1],pR:[-1,-.4,0],hL:HIPL,pL:[1,.5,-.15],mouth:'frown',mouthW:1.25,open:.85+.3*sin(t*8+1),brow:[.55,.45],browUp:[.05,.1],head:[.02,-.05,-.02+.03*sin(t*3+1)],look:[-.15,0],blink:sh==3?(abs(t-92.05)<.07?1:0):(abs(t-80.95)<.07?1:0)});
+export const yellow=(t,j,sh)=>put(P.f1,-1.338,j,0,.12,{hR:HIPR,pR:[-1,.5,-.15],hL:[.5,1.25,.2],pL:[1,-.35,0],mouth:'frown',open:.85+.3*sin(t*9),mouthW:1.25,brow:[.02,.5],browUp:[.1,.35],head:[.02,.08,.12+.03*sin(t*3)],look:[.35,.0],blink:sh==3?(abs(t-91.62)<.07?1:0):(abs(t-80.58)<.07?1:0)});
+export const purple=(t,j,sh)=>put(P.f2,1.338,j,0,-.1,{hR:[-.74,1.3,.1],pR:[-1,-.4,0],hL:HIPL,pL:[1,.5,-.15],mouth:'frown',mouthW:1.25,open:.85+.3*sin(t*8+1),brow:[.55,.45],browUp:[.05,.1],head:[.02,-.05,-.02+.03*sin(t*3+1)],look:[-.15,0],blink:sh==3?(abs(t-92.05)<.07?1:0):(abs(t-80.95)<.07?1:0)});
 export const SHOTS=[
 [78.83,'arena',(u,q,t)=>{light('#ffdfd0',2.5,[2.4,7.2,9],'#fbdfe4','#c79aa6',1.6,'#ff86c4',1.1);S.environmentIntensity=.16;const c1=ss(80.3,81,t);crowd(t,1,-.1*c1,c1);ch.crowd[0].material.color.set('#b58f8a').lerp(new T.Color('#7d5f60'),c1);const j=.25*hop(t,79)-.05;yellow(t,j*1.0,1);purple(t,j*.78,1);
  put(P.you,0,j,0,.06,{hR:HIPR,pR:[-1,.5,-.15],hL:[.46,1.22,.3],pL:[1,-.35,0],mouth:'smirk',mouthW:1.1,brow:[.42,.27],browUp:[.05,.16],look:[.4,.02],head:[.02,.06,.03+.035*sin(t*3+2)],blink:abs(t-81.3)<.09?1:0});

@@ -63,7 +63,7 @@ LET.street=()=>{key.color.set('#ffe8cb');key.intensity=2.4;key.position.set(-5,5
 hide.push('car');
 // the stretched forearm must not leak into other shots
 const locks=(a,b)=>{for(const m of P.girl.H.children)if(Math.abs(Math.abs(m.position.x)-.53)<.01&&Math.abs(m.position.y+.3)<.01){m.userData.s0??=m.scale.clone();m.scale.copy(m.userData.s0).multiply(V(a,b,a))}};
-export const after=()=>{for(const n of['girl','you','dd']){const c=P[n],p=c.pose;c.pose=(...a)=>{if(n=='girl')locks(1,1);c.L.fL.scale.setScalar(1);c.H.scale.setScalar(1);for(const k of['aL','aR']){c.L[k][0].scale.y=1;c.L[k][1].children[0]?.scale.set(1,1,1)}return p.apply(c,a)}}};
+export const after=()=>{for(const n of['girl','you','dd']){const c=P[n];if(!c)continue;const p=c.pose;c.pose=(...a)=>{if(n=='girl')locks(1,1);c.L.fL.scale.setScalar(1);c.H.scale.setScalar(1);for(const k of['aL','aR']){c.L[k][0].scale.y=1;c.L[k][1].children[0]?.scale.set(1,1,1)}return p.apply(c,a)}}};
 // ---- cameras: yaw>0 looks right, pitch>0 looks up, f in reference pixels (1024 high)
 const K=(x,y,z,yaw,p,f=F1)=>{cam.fov=2*Math.atan(512/f)*180/PI;cam.position.set(x,y,z);cam.lookAt(x+Math.sin(yaw)*Math.cos(p),y+Math.sin(p),z-Math.cos(yaw)*Math.cos(p))};
 const kf=(L,fr)=>{let i=0;while(i<L.length-2&&fr>L[i+1][0])i++;const a=L[Math.max(0,i-1)],b=L[i],c=L[i+1]||b,d=L[i+2]||c,n=c[0]-b[0]||1,u=cl((fr-b[0])/n);return b.slice(1).map((v,j)=>{const m0=(c[j+1]-a[j+1])/((c[0]-a[0])||1)*n,m1=(d[j+1]-v)/((d[0]-b[0])||1)*n,u2=u*u,u3=u2*u;return(2*u3-3*u2+1)*v+(u3-2*u2+u)*m0+(3*u2-2*u3)*c[j+1]+(u3-u2)*m1})};

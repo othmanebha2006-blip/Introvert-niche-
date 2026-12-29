@@ -2,7 +2,7 @@
 // Hair and beards are shells grown from the real head mesh, so they follow the rig when its proportions change.
 import * as T from 'three';import {G,add,mat,makeChar,LOW} from './kit.js';
 // thin sole line, as in the reference (gold for Drake)
-const mk=d=>{const b=d.build;return makeChar({sole:'#77737c',...d,build(q){for(const k of['L','R']){const m=q.L['f'+k].children[1];if(m){m.scale.y=.4;m.position.y=-.1035}}b(q)}})};
+export const mk=d=>{const b=d.build;return makeChar({sole:'#77737c',...d,build(q){for(const k of['L','R']){const m=q.L['f'+k].children[1];if(m){m.scale.y=.4;m.position.y=-.1035}}b(q)}})};
 export const gold='#e6a836',M={metal:1},GM={rough:.35,clear:.3},K='#1a1214',DK='#454b63',HAIR='#1e151a';
 export const HR={rough:.85,clear:0};
 const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},mx=(a,b,k)=>a+(b-a)*k;
