@@ -5,7 +5,7 @@ def peq(x,f,g,q):
     A=10**(g/40);w=2*np.pi*f/sr;a=np.sin(w)/2/q;c=np.cos(w)
     return ss.lfilter(np.array([1+a*A,-2*c,1-a*A])/(1+a/A),np.array([1,-2*c/(1+a/A),(1-a/A)/(1+a/A)]),x)
 v=ss.sosfiltfilt(ss.butter(2,65,'hp',fs=sr,output='sos'),v)
-for f,g,q in((190,-3.0,.8),(420,-1.8,1.0),(3000,2.6,.7),(9500,2.2,.7)): v=peq(v,f,g,q)
+for f,g,q in((170,-1.5,.8),(400,-1.2,1.0),(3300,-2.2,.8),(9500,1.0,.7)): v=peq(v,f,g,q)
 def env(x,ms):
     n=int(ms/1000*sr); k=np.hanning(n); return np.sqrt(ss.fftconvolve(x**2,k/k.sum(),'same').clip(1e-12))
 # even out the lines (half way to the middle level, at most 2.5 dB)

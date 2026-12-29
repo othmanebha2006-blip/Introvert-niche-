@@ -1,11 +1,11 @@
 import json,re,subprocess
-w=json.load(open("words_in.json")); OFF=2.05; CUT=61.1; EX=1.1
-e=subprocess.run("ffmpeg -hide_banner -i voice_in.wav -af silencedetect=n=-38dB:d=0.12 -f null -",shell=True,capture_output=True,text=True).stderr
+w=json.load(open("words_tight.json")); OFF=2.2; CUT=53.75; EX=.9
+e=subprocess.run("ffmpeg -hide_banner -i voice_tight.wav -af silencedetect=n=-38dB:d=0.12 -f null -",shell=True,capture_output=True,text=True).stderr
 SI=[(float(a),float(b)) for a,b in zip(re.findall(r"silence_start: ([\d.]+)",e),re.findall(r"silence_end: ([\d.]+)",e))]
 F=lambda s:s+OFF+(EX if s>CUT else 0)
 def snap(t):
     for a,b in SI:
-        if a-.2<t<b: return b
+        if a-.3<t<b: return b
     return t
 def endsnap(t):
     for a,b in SI:
@@ -21,10 +21,21 @@ for c in C:
 assert i==len(W),(i,len(W))
 for k in range(len(out)-1): out[k][1]=min(out[k][1],out[k+1][0]) if out[k+1][0]-out[k][1]>.25 else out[k+1][0]
 out=[o for o in out if o[2][0]!="*"]
+OLD=json.load(open("caps_v1.json")); full=out
+assert [o[2] for o in OLD]==[o[2] for o in full]
+hi=[k for k,w in enumerate(W) if w[0].lower().startswith("high")][0]-1
+two=[o for o in full if o[2]=="“Two years.”"][0]
+endtwo=F(W[[k for k,w in enumerate(W) if w[0]=="And"][-1]-1][2])
+last=F(W[-4-1][1]); D=round(F(W[-1][2])+1.15,1)
+A=[(0,0),(3.7233,3.7233),(3.95,3.95),(4.74,F(W[hi][1])-.04)]+[(o[0],n[0]) for o,n in zip(OLD,full)]+[(63.4,endtwo+.35),(75.0,F(W[-5][1])-.05 if W[-5][0].lower()=="search" else last),(78.0,D)]
+A=sorted(set((round(a,3),round(b,3)) for a,b in A)); assert all(y[1]>x[1] and y[0]>x[0] for x,y in zip(A,A[1:])),A
+import numpy as np
 SH=[float(x) for x in re.findall(r"\[([\d.]+),s\w+\]",open("ep2.js").read().split("const SH=")[1].split(";")[0])]
+NS=[float(np.interp(x,[a for a,b in A],[b for a,b in A])) for x in SH]
 for o in out:
-    for s in SH:
-        if o[0]+.12<s<o[1] and o[1]-s<.55: o[1]=s; break
-        if s<o[0] and o[0]-s<0: pass
+    for q in NS:
+        if o[0]+.12<q<o[1] and o[1]-q<.55: o[1]=round(q,3); break
+r=[(y[1]-x[1])/(y[0]-x[0]) for x,y in zip(A,A[1:])]; print("rate",round(min(r),2),round(max(r),2),"D",D,"endtwo",round(endtwo,2),"words before Search:",W[-5:])
+json.dump(dict(A=A,D=D,endtwo=endtwo,NS=NS,CUT=CUT,OFF=OFF,EX=EX),open("map.json","w"))
 json.dump(out,open("caps.json","w"),ensure_ascii=False)
 print(" | ".join(f"{a} {c}" for a,b,c in out))
