@@ -59,12 +59,12 @@ function nightRiver(){fillBg(T.w5);alpha(.7,()=>blob([[-60,200],[500,120],[1140,
 function wall(c=T.w2){fillBg(c);const r=rng(3);for(let i=0;i<34;i++)ink([[r(-50,1080),i*58],[r(200,800),i*58+r(-14,14)],[r(300,1140),i*58+r(-10,10)]],r(4,9),{col:'#a3967e',a:.4,b:.6});for(let i=0;i<9;i++){const x=r(40,1040),y=r(60,1800);ink([[x,y],[x+r(-20,20),y+40],[x+r(-30,30),y+90]],4,{b:.8})}}
 const yard=()=>layer('C',village);
 /* ---- shots (t = video time, u = time since the cut) ---- */
-// the globe stops dead at STOP, the knife falls at once and lands 0.80 s later; everything after runs SKIP s earlier
-const SKIP=8/30,KLAND=4.39-SKIP,KSTOP=KLAND-.8;
+// the globe stops dead at STOP, the knife falls at once and lands 0.40 s later; everything after runs SKIP s earlier
+const SKIP=20/30,KLAND=4.39-SKIP,KSTOP=KLAND-.4;
 const lonA=t=>TG[0]-1420*Math.pow(1-cl(t/KSTOP),1.8);
 function shA(t){const q=1-cl(t/KSTOP),spd=cl(Math.pow(q,1.35)*1.5-.1)*.9;layer('A',()=>{paper();splat(GX,GY,660,46,3,INK)});
  cam(1+.014*t,GX,GY,()=>{enso(GX,GY,GR+42,58,INK,.05*t);globe(GX,GY,GR,lonA(t),12,'light',spd);globeHatch(GX,GY,GR,INK);ribbon(warp(S(el(GX,GY,GR,GR,28),true)),13,{closed:true,id:5,nib:.6});
-  const tx=GX,ty=GY-GR*Math.sin((TG[1]-12)*Math.PI/180),up=0,dr=Math.pow(cl((t-KSTOP)/.8),2.2),y=lerp(ty-195+Math.sin(Math.min(t,KSTOP)*7)*7-up,ty,dr);
+  const tx=GX,ty=GY-GR*Math.sin((TG[1]-12)*Math.PI/180),up=0,dr=Math.pow(cl((t-KSTOP)/.4),1.6),y=lerp(ty-195+Math.sin(Math.min(t,KSTOP)*7)*7-up,ty,dr);
   if(dr>.2)for(let i=0;i<7;i++)ink([[tx-60+i*20,y-240-hs(i,2)*20],[tx-60+i*20,y-120-hs(i,3)*100]],6,{a:.7,b:.1,nib:.1});
   at(tx,y,1,()=>blade(),(1-dr)*(Math.sin(t*9)*.05+q*Math.sin(t*41)*.02)+dr*.2)});
  text('Where do you wake up',540,268,96,INK,{b:1.5});text('this time?',540,390,122,RED,{b:2})}
