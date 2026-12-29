@@ -1,7 +1,7 @@
 // hook.js : spin machine timing, reveal (0-6.25). RED by the user's request. Every table below is measured from the reference at 24 fps
 import {EP} from './episode.js';import {buildReel,buildLogo,closeWall,SP,U,FL} from './reel.js';import {REEL as RL} from './cast_reel.js';import {DRAKE_HOOK} from './cast_rap.js';
 import {S,cam,key,hemi,rim,D,ch,P,V,T,G,add,inst,mat,rng,bake,setLow,ctex,plane,ADD,PI,TAU,sin,cl,lerp,ss,out,env,talk,blink,flat,grd,floorT,floor,C,put,HIPS,SIT,idle,LET,light,hug,hide,sets,M4} from './core.js';
-const HM=EP.heroMake||DRAKE_HOOK,REEL=RL.map(r=>r[0]==EP.hero?[r[0],HM,EP.heroMake?{}:r[2]]:r);
+const HM=EP.heroMake||DRAKE_HOOK,REEL=RL.map(r=>EP.swap?.[r[0]]||r).map(r=>r[0]==EP.hero?[r[0],HM,EP.heroMake?{}:r[2]]:r);
 export const K={fast:2.6,fake:3.67,slip:4.02,stop:4.58,name:4.58,close:5.12,end:EP.hookEnd},HERO=REEL.findIndex(r=>r[0]==EP.hero);const NP=REEL.length;export let reel,pods,front,logo;let wall,veil;const BG=[[0,'#1c0205'],[.06,'#290308'],[.1,'#350509'],[.2,'#54080e'],[.24,'#5c0910'],[.3,'#5e0910'],[.45,'#40080c'],[.8,'#160204'],[1,'#0a0102']],bgs=[];
 // the backdrop gets a little brighter while the rays come on (9 steps)
 const bgAt=i=>bgs[i]??=grd(BG.map(([p,c])=>[p,'#'+new T.Color(c).multiplyScalar(1+i*.09).getHexString()]));

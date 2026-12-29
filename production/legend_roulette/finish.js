@@ -77,6 +77,7 @@ export function finish(t){const f=t*24+1e-4,hook=reel.visible,hf=EP.hookWarp(t)*
  if(D.logo)cx.drawImage(logo,W/2-370,78+at(LOGO,hf-93)*Q,740,329);
  if(D.flash>0){cx.fillStyle=`rgba(255,243,240,${D.flash})`;cx.fillRect(0,0,W,HH)}
  if(t>=EP.black){cx.fillStyle='#000';cx.fillRect(0,0,W,HH)}
+ EP.over?.(cx,t,W,HH,cv);
  const q=(EP.caps||CAPS).find(q=>f>=q[0]&&f<q[1]);if(q)caption(q,f);
  for(const[a,b,s]of EP.chips||CHIPS)if(f>=a&&f<b)chip(s);
  return cv.toDataURL('image/jpeg',.94).split(',')[1]};

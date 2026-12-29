@@ -117,3 +117,5 @@ export const REEL=[
  for(const[c,h,y,r]of[['#fdfcf6',46,58,1.1],[GO,3.5,74,1.108],[GO,3.5,42,1.108]])add(H,new T.CylinderGeometry(HX*r,HX*(r-.005),h*HP,48,1,h<9),c,0,y*HP,0,{s:[1,1,HZ/HX*1.02]});
  for(const s of[-1,1]){const g=new T.Group();H.add(g);g.position.set(s*47*U,-4*HP,hz(47,-4)+.07);g.rotation.y=s*.2;add(g,G.ring(30*U,3.4*U),GO,0,0,0,{rough:.35});add(g,G.cyl(29*U,29*U,.02,32),'#33343f',0,0,-.006,{r:[PI/2,0,0],...SH});add(g,G.box(16*U,2.6*U,.01,.003),'#dfe6f2',s*2*U,11*U,.012,{r:[0,0,s*.7],...FL})}
  at(H,G.box(34*U,5*U,.02,.008),GO,0,-1,{z:.09});temple(H,GO,0,2.6);flatM(H,0,34);ears(H,'#c4def0',7);cuff(L,SI);chain(up)},{...SG})]];
+
+export {R as person,hair as rHair,beard as rBeard,shell as rShell,lerpL,grin,flatM,ears,cuff,tat,chain as rChain,hat as rHat,at as onFace,brd as strand,U as PXU,HP as PXH,SI,GO,BK,NV,SG,NM};
