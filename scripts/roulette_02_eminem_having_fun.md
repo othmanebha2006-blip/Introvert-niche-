@@ -6,40 +6,40 @@ Original parody script, one voice. The lines that return: "I'm having fun." and 
 ```
 Eminem?!
 
-Nine A.M. Eminem pulls up to get you. He's not smiling.
-You tell him your best joke. Nothing.
+Nine AM, Eminem pulls up to get you, he's not smiling,
+You tell him your best joke, nothing,
 Are you okay?
-I'm having fun.
-He is not having fun.
+I'm having fun,
+He is not having fun,
 
-Eleven A.M. You stop for burgers.
+Eleven AM, you stop for burgers,
 Can I take your order?
-He takes a deep breath. Oh no.
+He takes a deep breath, oh no,
 Two burgers, no cheese, extra fries, hold the peas, three shakes, large please, and some napkins for my knees!
-The whole street goes quiet.
+The whole street goes quiet,
 Do you want ketchup with that?
-He took that personally.
+He took that personally,
 Now he's battling the drive-through!
-Your burger's cold, your fries are old, now drive to the window like you're told.
+Your burger's cold, your fries are old, now drive to the window like you're told,
 And the drive-through is WINNING?!
 
-Three P.M. You take him on the biggest roller coaster in the world.
-Everybody's screaming. He's checking his watch.
-I'm having fun.
+Three PM, you take him on the biggest roller coaster in the world,
+Everybody's screaming, he's checking his watch,
+I'm having fun,
 
-Ten P.M. He pulls you on stage. Fifty thousand people. He hands you the mic.
-Say something.
-Your mind goes blank.
-Uh... do you want ketchup with that?
-Silence. And then...
+Ten PM, he pulls you on stage, fifty thousand people, he hands you the mic,
+Say something,
+Your mind goes blank,
+Uh, do you want ketchup with that?
+Silence, and then,
 HE SMILED?!
 Somebody just fainted!
 
-Midnight. He drops you home.
+Midnight, he drops you home,
 So, did you have fun today?
-No.
-Wait. Is he laughing in there?
-Ketchup.
+No,
+Wait, is he laughing in there?
+Ketchup,
 ```
 
 ## Pictures
