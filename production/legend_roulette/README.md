@@ -22,4 +22,6 @@ Entry `drake.js` joins one module per scene: `hook.js` + `reel.js` (red spin mac
 ## New episodes
 `episode.js` holds the per-episode settings (winner, logo word, captions, end, crowd). An episode is one settings file, one entry and its data:
 - Snoop Dogg, "The Brownies": `ep_snoop.js` (settings), `snoop.js` (shots), `cast_snoop.js`, `carint.js`, `snoop_prep.py` (captions + mouth movement from the voice), `audio_snoop.py` (beat + effects).
+- Eminem, "I'm Having Fun": `ep_em.js` (settings), `em.js` (shots), `cast_em.js` (Eminem + three American rappers that replace Drake, Central Cee and DJ Khaled on the wheel through `EP.swap`), `sets_em.js` (drive-through, order box, roller coaster, night street, car side), `audio_join_em.py` (voice edit), `em_prep.py` (captions + mouths), `audio_em.py` (music + effects).
+- `EP.over` draws 2D effects under the captions (speed lines, ride photo).
 - `pfp.js`: channel profile picture for Rapper Drop.
