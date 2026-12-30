@@ -1,3 +1,41 @@
+# UPDATE 2026-12-30: the Kendrick episode is now the main model
+The user chose this one as the way to write from now on (105 s, reported by the user as reaching millions). Learn the method, write new jokes.
+
+## What is new compared with Drake and Future
+1. **A secret with danger, told by second 12.** "You're a Drake fan. You hate Kendrick. He can't find out." Three tiny lines: who you are, the problem, the rule. Every later scene asks one question: will he find out?
+2. **You are a real character now.** You talk, lie, and make it worse. The narrator is the friend shouting at the screen.
+3. **The secret is a picture.** The owl shirt under the zipped hoodie. Seen early, then hidden, so viewers wait for it.
+4. **The quiz scene (40-61 s).** One table, almost no camera work, question and answer: a bold lie, a harder question, a bad answer, a trap, a lucky escape that goes too far.
+5. **You start liking it.** The beat is hard, you know every word. Your own fun is what exposes you.
+6. **You expose yourself.** Nobody catches you; you unzip the hoodie. The narrator begs you not to first.
+7. **The lucky answer comes from an earlier scene.** The phone shows the song title at 35 s; it saves you at lunch.
+8. **End: verdict, score, next guest.** "Day failed. 4 fails, 2 successes", then a black silhouette with one clue and a follow line.
+
+## Timing of the Kendrick episode
+| Time | Beat |
+|---|---|
+| 0-7.5 s | Wheel, name, your disappointed reaction |
+| 7.7-12 s | The secret |
+| 12-23 s | 8 AM: arrival, small visual joke (Grammys as a seat booster) |
+| 23-40 s | 9 AM: first near-miss (wrong song on the aux), then a silent joke (you sleep, he drives) |
+| 40-61 s | Lunch: the quiz |
+| 61-73.5 s | 4 PM studio: you like it, and a joke about his strange sounds |
+| 73.5-90 s | 8 PM show: you get the mic, you sing along |
+| 90-97 s | You expose yourself, his short question |
+| 97-105 s | Failed, score, silhouette, follow |
+
+## Checklist for every new script
+- [ ] Secret in three short lines, and it can be shown as an object
+- [ ] Danger grows: near-miss, quiz, you get comfortable, you expose yourself
+- [ ] At least two things planted early and paid late
+- [ ] Real back-and-forth talk in the middle, guest stays calm and short
+- [ ] Narrator warns you right before each mistake
+- [ ] A **different kind** of secret each episode (not always "fan of his rival") and a different arrival
+- [ ] Verdict + silhouette + follow line
+- [ ] No swearing, no long lyrics, American rappers only
+
+---
+
 # Script formula: "You just won a day with a ___"
 
 Taken from two viral TikToks by @blueroomfiles ("Rapper Roulette": the Drake and Future episodes). Use it to write **original** episodes. Do not reuse their jokes or lines.
