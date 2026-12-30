@@ -13,19 +13,18 @@ He can't find out,
 
 Ten AM, there's a giant cake at your door,
 Wait, who's inside?
-Happy birthday,
-He said that with a straight face,
+He says happy birthday, with a straight face,
 
 Eleven AM, he's driving, and he's got questions,
-How old are you turning?
-Twenty-five,
-What's your sign?
-Um, exit nine,
+He asks how old you're turning,
+You say twenty-five, easy,
+Then he asks, what's your sign?
+You say, exit nine,
 Bro, you just read the road,
-Never trust an exit nine,
+He says, never trust an exit nine,
 
 Two PM, he takes you shopping,
-Get whatever you want, it's your birthday,
+He says get whatever you want, it's your birthday,
 Okay, be normal, just get some socks,
 You got a HORSE?!
 And why is he keeping the receipt?
@@ -33,26 +32,26 @@ And why is he keeping the receipt?
 Five PM, he throws you a surprise party,
 And the surprise is, your MOM?!
 She knows, she was THERE,
-Ma'am, is today his birthday?
+He asks her, is today really his birthday?
 She looks at you, she looks at the horse,
-Happiest day of my life,
+She says, happiest day of my life,
 Why does she have a horse now?!
 
 Nine PM, sold out in New York,
-We got a birthday boy in the building,
+He tells the crowd there's a birthday boy in the building,
 Do not go up there,
 You're already up there?!
 Twenty thousand people are singing to you,
 Are you CRYING?! It's not even your birthday,
-How old are you, birthday boy?
-Twenty-five, look,
+He asks how old you are, one more time,
 Bro, don't show him your ID,
 That's got your birthday on it,
 
-This says six months from now,
-Exit nine,
+He reads it, he reads it again,
+It's six months from now,
+He just says, exit nine,
 Here comes the receipt,
-I want my money by Monday,
+He wants his money by Monday,
 Today is SUNDAY,
 
 Day four, failed,
@@ -60,55 +59,7 @@ Hold on, I know that hat,
 Follow to find out who's next,
 ```
 
-## Narrator only (the user records this)
-Every character speaks in their own voice, as in the reference. Those lines are generated with `production/legend_roulette/character_voices.py` (Kokoro, stock voices, no cloning).
-```
-You just won a day with a rapper, and it's, it's, it's,
-Fifty Cent?! Oh no,
-
-You told him it's your birthday,
-It's not,
-He can't find out,
-
-Ten AM, there's a giant cake at your door,
-Wait, who's inside?
-He said that with a straight face,
-
-Eleven AM, he's driving, and he's got questions,
-Bro, you just read the road,
-
-Two PM, he takes you shopping,
-Okay, be normal, just get some socks,
-You got a HORSE?!
-And why is he keeping the receipt?
-
-Five PM, he throws you a surprise party,
-And the surprise is, your MOM?!
-She knows, she was THERE,
-She looks at you, she looks at the horse,
-Why does she have a horse now?!
-
-Nine PM, sold out in New York,
-Do not go up there,
-You're already up there?!
-Twenty thousand people are singing to you,
-Are you CRYING?! It's not even your birthday,
-Bro, don't show him your ID,
-That's got your birthday on it,
-
-Here comes the receipt,
-Today is SUNDAY,
-
-Day four, failed,
-Hold on, I know that hat,
-Follow to find out who's next,
-```
-
-## Who says what
-- **50 Cent:** Happy birthday / How old are you turning? / What's your sign? / Never trust an exit nine / Get whatever you want, it's your birthday / Ma'am, is today his birthday? / We got a birthday boy in the building / How old are you, birthday boy? / This says six months from now / Exit nine / I want my money by Monday
-- **You:** Twenty-five / Um, exit nine / Twenty-five, look
-- **Mom:** Happiest day of my life
-- **Narrator:** everything else
+One narrator voice reads everything (user decision, 2026-12-30). Every spoken line is introduced with "he says", "he asks", "you say", so it is clear who is talking.
 
 ## Planted early, paid late
 - "Exit nine" (car) returns when he reads the ID.
@@ -117,7 +68,7 @@ Follow to find out who's next,
 
 ## Pictures
 - Clock chip in the corner: 10 AM, 11 AM, 2 PM, 5 PM, 9 PM.
-- Hold 0.5 to 2 seconds of faces after: "He can't find out", "Um, exit nine", "is today his birthday?", "six months from now".
+- Hold 0.5 to 2 seconds of faces after: "He can't find out", "exit nine", "is today really his birthday?", "It's six months from now".
 - Car: we see the green EXIT 9 sign pass behind your head before you answer.
 - Mom: next shot she already sits on her own horse, in sunglasses.
 - ID: it goes onto the giant screen behind you, and the singing stops.
