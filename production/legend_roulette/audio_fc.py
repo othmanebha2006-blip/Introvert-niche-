@@ -1,8 +1,18 @@
-# mix of the 50 Cent episode. usage: audio_fc.py voice.wav spin_stem.wav out.wav   (instruments as in audio_snoop.py, effects as in audio_em.py and audio_sb.py)
-import sys,os
-D_=os.path.dirname(os.path.abspath(__file__));src=open(os.path.join(D_,'audio_snoop.py')).read().replace('63.1*SR','96.9*SR');em=open(os.path.join(D_,'audio_em.py')).read();sb=open(os.path.join(D_,'audio_sb.py')).read()
+# mix of the 50 Cent episode. usage: audio_fc.py voice.wav spin_stem.wav out.wav [cuts.json from tighten.py]   (instruments as in audio_snoop.py, effects as in audio_em.py and audio_sb.py)
+import sys,os,json
+CUT=json.load(open(sys.argv[4])) if len(sys.argv)>4 else []
+def at(t):
+    # time in the first voice track -> time after the pauses were cut
+    d=0
+    for a,b,m in CUT:
+        if t>=b:d+=b-a-m
+        elif t>a:d+=(t-a)*(1-m/(b-a))
+    return t-d
+D_=os.path.dirname(os.path.abspath(__file__));src=open(os.path.join(D_,'audio_snoop.py')).read().replace('63.1*SR',f'{at(96.9)}*SR');em=open(os.path.join(D_,'audio_em.py')).read();sb=open(os.path.join(D_,'audio_sb.py')).read()
 a=src.index('# --- forty cousins');b=src.index('# --- effects');c=src.index('for t in[5.6,13.88');d=src.index('# --- original beat');e=src.index('SC=[');f=src.index("mu=np.zeros(N);act")
 exec(src[:a]+src[b:c]);exec(em[em.index('def crowd'):em.index('for t in(5.44')]);exec(src[d:e]);exec(sb[sb.index('clip=lambda'):sb.index('# --- bedroom')])
+put0=put
+def put(b,x,t,g=1):put0(b,x,at(t),g)
 def fx_(x,t,g=1):put(fx,x,t,g)
 def fanfare(t,g,L=(60,64,67,72)):
     for i,m in enumerate(L):fx_(brass(m,.28 if i<len(L)-1 else .8),t+i*.1,g)
@@ -43,5 +53,6 @@ fx_(whoosh(.35),91.12,.4);fx_(thud(50,.8,6),91.8,.8);fx_(brass(50,.35),91.8,.06)
 for i in range(13):fx_(click(),92.95+1.05*(1-(1-i/12)**.455),.16)
 fx_(thud(46,1.1,4),94.0,.6);fx_(pad([41,48,53],2.7,.014),94.0,1)
 SC=[('sneak',6.72,10.3),('studio',10.34,13.04),('studio',17.25,25.6),('studio',31.76,39.2),('show',39.24,40.56),('show',43.7,46.6),('sneak',47.8,54.85),('show',55.6,59.85),('show',59.92,64.8),('show',66.33,70.2),('sneak',73.05,81.7),('show',86.1,89.5),('sneak',94.05,96.8)]
-tail=src[f:].replace("(-7.0 if st=='show' else -8.5)","(-8.0 if st=='show' else -8.8)").replace('5.7*SR):int(57*SR)','5.7*SR):int(92*SR)').replace('62.74','96.75')
+SC=[(k,at(a),at(b)) for k,a,b in SC];put=put0
+tail=src[f:].replace("(-7.0 if st=='show' else -8.5)","(-8.0 if st=='show' else -8.8)").replace('5.7*SR):int(57*SR)','5.7*SR):int(84*SR)').replace('62.74',str(round(at(96.75),3)))
 exec(tail)
