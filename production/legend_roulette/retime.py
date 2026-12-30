@@ -8,7 +8,7 @@ src+=range(p,N);assert src==sorted(src) and len(set(src))==len(src)
 f=sorted(x for x in glob.glob(D+'/*.mp4') if re.fullmatch(r'\d{5}\.mp4',os.path.basename(x)));l=D+'/list.txt';open(l,'w').write(''.join(f"file '{x}'\n" for x in f))
 W,H=1080,1920;S=W*H*3//2;n=len(src)
 r=sp.Popen(['ffmpeg','-v','error','-f','concat','-safe','0','-i',l,'-f','rawvideo','-pix_fmt','yuv420p','-'],stdout=sp.PIPE)
-w=sp.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','yuv420p','-s',f'{W}x{H}','-r','60','-i','-','-i',mix,'-map','0:v','-map','1:a','-c:v','libx264','-preset','fast','-crf','19','-maxrate','9M','-bufsize','18M','-pix_fmt','yuv420p','-c:a','aac','-b:a','256k','-t',f'{n/60:.4f}','-movflags','+faststart',out],stdin=sp.PIPE)
+w=sp.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','yuv420p','-s',f'{W}x{H}','-r','60','-i','-','-i',mix,'-map','0:v','-map','1:a','-c:v','libx264','-preset','fast','-crf','19','-maxrate','9M','-bufsize','18M','-pix_fmt','yuv420p','-colorspace','bt470bg','-color_range','tv','-c:a','aac','-b:a','256k','-t',f'{n/60:.4f}','-movflags','+faststart',out],stdin=sp.PIPE)
 want=set(src);i=k=0
 while True:
     b=r.stdout.read(S)
