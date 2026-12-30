@@ -32,6 +32,7 @@ The user chose this one as the way to write from now on (105 s, reported by the 
 - [ ] Narrator warns you right before each mistake
 - [ ] A **different kind** of secret each episode (not always "fan of his rival") and a different arrival
 - [ ] Verdict + silhouette + follow line
+- [ ] Characters speak in their own voices, never the narrator's: give the user a narrator-only text, and make the other lines separately
 - [ ] No swearing, no long lyrics, American rappers only
 
 ---
