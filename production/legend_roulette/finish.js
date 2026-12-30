@@ -1,6 +1,6 @@
 // finish.js : everything drawn in 2D on top: glow, rays, hearts, logo, captions, time chips. All numbers measured from the reference (576x1024, 24 fps)
 import {W,HH,TAU,PI,sin,cl,lerp,ss,out,R,D} from './core.js';import {EP} from './episode.js';import {logo,reel} from './hook.js';
-const RED='#ff4a3d',CYAN='#54d9fb',INK='#0a0c18',Q=1.875,CAP=.86,HOOK=EP.hookEnd*24;let cv,cx,sm,sx,soft;
+const CYAN='#54d9fb',INK='#0a0c18',Q=1.875,CAP=.86,HOOK=EP.hookEnd*24;let cv,cx,sm,sx,soft;
 // [first frame, end frame, white words, coloured words, centre x]
 export const CAPS=[
 [0,19,"YOU JUST","WON",281.7],[19,31,"A","DAY",285.0],[31,48,"WITH A","RAPPER!",282.7],[48,64,"AND","IT’S...",288.7],
@@ -41,7 +41,7 @@ function letters(s,c,x,y,sk,paint){let p=x-wide(s)*c/2,i=0;cx.font=`${c/CAP}px A
 function caption(q,f){const t=(q[2]&&q[3]?q[2]+' ':q[2])+q[3],n0=q[2]?q[2].length+1:0,hook=f<HOOK,k=Math.floor(f)-q[0];let c=Math.min(49,444.5/wide(t))*(q[3]==EP.big?1.3:1)*at(POP,k);if(q[2]=='GIMME A')c=at(HUG,k);
  const y=(ZONE(f)-(t.includes(',')?.059*c:0))*Q,x=q[4]*Q;c*=Q;cx.lineJoin='round';cx.strokeStyle=INK;cx.fillStyle=INK;const b=c/CAP*.024;
  cx.lineWidth=b+c*.185;for(const o of[.135,.068,0])letters(t,c,x,y+o*c,.165,(ch,i,h)=>cx.strokeText(ch,0,h));
- cx.lineWidth=b;letters(t,c,x,y,.165,(ch,i,h)=>{cx.fillStyle=cx.strokeStyle=i<n0?'#fff':hook?RED:CYAN;cx.strokeText(ch,0,h);cx.fillText(ch,0,h)})}
+ cx.lineWidth=b;letters(t,c,x,y,.165,(ch,i,h)=>{cx.fillStyle=cx.strokeStyle=i<n0?'#fff':CYAN;cx.strokeText(ch,0,h);cx.fillText(ch,0,h)})}
 function chip(s){const P=dy=>{cx.beginPath();cx.moveTo(42*Q,(143+dy)*Q);cx.lineTo(195.4*Q,(143+dy)*Q);cx.lineTo(187.9*Q,(191.5+dy)*Q);cx.lineTo(34.4*Q,(191.5+dy)*Q);cx.closePath()};cx.fillStyle=cx.strokeStyle='#021a3a';cx.lineWidth=2.4;cx.lineJoin='miter';for(const d of[1,2.5,4]){P(d);cx.fill();cx.stroke()}cx.fillStyle='#1a6edb';P(0);cx.fill();
  const c=Math.min(25.8,s.length>7?113/wide(s):99)*Q;cx.lineJoin='round';cx.fillStyle=cx.strokeStyle='#fff';cx.lineWidth=c/CAP*.034;letters(s,c,114.6*Q,166.4*Q,0,(ch,i,h)=>{cx.strokeText(ch,0,h);cx.fillText(ch,0,h)})}
 // light beams from (288,579): [angle, strength, width, inner radius]
