@@ -1,19 +1,16 @@
 import json,subprocess,numpy as np,soundfile as sf,scipy.signal as ss
 from sfx import *
-Q=json.load(open("map.json")); D,OFF,EX=Q["D"],Q["OFF"],Q["EX"]; N=int(D*SR); rm=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-9)
+Q=json.load(open("map.json")); D,OFF=Q["D"],Q["OFF"]; WX=[a for a,b in Q["W"]]; WY=[b for a,b in Q["W"]]; W=lambda t:float(np.interp(t,WX,WY)); N=int(D*SR); rm=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-9)
 v,sr=sf.read("voice_clean.wav"); assert sr==SR
 # hook line: the user's own voice, left as recorded (same cleaning as the story, no pitch change)
 h=v[:int(1.95*SR)].copy()
 i=np.where(np.abs(h)>.01)[0]; h=h[max(0,i[0]-300):i[-1]+2500]; f=900; h[-f:]*=np.linspace(1,0,f); h*=10**(-18/20)/np.sqrt((h[np.abs(h)>.01]**2).mean())
 V=np.zeros(N); a=int(.12*SR); V[a:a+len(h)]=np.clip(h,-.9,.9); print("hook voice",.12,"-",round(.12+len(h)/SR,2))
-S=np.zeros(N); cuts=[2.02]+[a for a,_ in EX]+[len(v)/SR]; off=OFF
-for k in range(len(cuts)-1):
-    if k: off+=EX[k-1][1]
-    p=v[int(cuts[k]*SR):int(cuts[k+1]*SR)].copy(); g=int(.015*SR); p[:g]*=np.linspace(0,1,g); p[-g:]*=np.linspace(1,0,g); j=int((cuts[k]+off)*SR); m=min(len(p),N-j); S[j:j+m]+=p[:m]; print("join level",round(rm(p[:1500]),1),round(rm(p[-1500:]),1))
+S=np.zeros(N); p,_=sf.read("voice_cut.wav"); g=int(.015*SR); p[:g]*=np.linspace(0,1,g); j=int((json.load(open("cuts.json"))["s0"]+OFF)*SR); assert j+len(p)<N; S[j:j+len(p)]=p
 S*=10**(-18/20)/np.sqrt((S[np.abs(S)>.01]**2).mean()); V=V+S
-tr=np.zeros((N,2)); add=lambda x,t,g=0:place(tr,np.asarray(x),t,g)
+tr=np.zeros((N,2)); raw=lambda x,t,g=0:place(tr,np.asarray(x),t,g); add=lambda x,t,g=0:raw(x,W(t),g)
 def bed(a,b,g,fi=.4,fo=.04,**k):
-    x=np.array(drone_bed(b-a,'A',**k),float); i=int(a*SR); x=np.array(duck(x,S[i:i+len(x)])); n=int(fi*SR); x[:n]*=np.linspace(0,1,n)[:,None]; n=int(fo*SR); x[-n:]*=np.linspace(1,0,n)[:,None]; add(x,a,g)
+    a,b=W(a),W(b); x=np.array(drone_bed(b-a,'A',**k),float); i=int(a*SR); x=np.array(duck(x,S[i:i+len(x)])); n=int(fi*SR); x[:n]*=np.linspace(0,1,n)[:,None]; n=int(fo*SR); x[-n:]*=np.linspace(1,0,n)[:,None]; raw(x,a,g)
 # ---- hook: wheel 3.78 s, pin lands 4.12 s
 add(globe_spin(3.78),0,-2); add(hook_drone(4.0),0,-3); add(riser(.95,'A'),3.07,-2); add(whoosh(.2,False),3.9,-7); tr[int(4.06*SR):int(4.12*SR)]=0
 q=np.array(stab_impact('A',3.0),float); q*=(10**(np.interp(np.arange(len(q))/SR,[.2,.34],[0,-8])/20))[:,None]; add(q,4.12,-1)
@@ -36,7 +33,7 @@ def band(dur,parts,e=.178,start=0):
         t+=e;k+=1
     x=x[:int(dur*SR)]; r=np.array(reverb(x,.7,.14,tail=False)); r=r[:len(x)]; n=int(.02*SR); r[-n:]*=np.linspace(1,0,n)[:,None]; return r
 def tune(a,b,g,parts,start=0):
-    x=band(b-a,parts,start=start); i=int(a*SR); x=np.array(duck(x,S[i:i+len(x)],depth_db=5)); add(x,a,g)
+    a,b=W(a),W(b); x=band(b-a,parts,start=start); i=int(a*SR); x=np.array(duck(x,S[i:i+len(x)],depth_db=5)); raw(x,a,g)
 # ---- story
 bed(5.6,10.55,-2,lift_db=2,end_swell=.2,seed=41)
 for t in np.arange(10.62,11.85,.33): add(footsteps(1,.3,'wood',False),t,-9)      # "there is no music": only feet
@@ -69,7 +66,7 @@ bed(61.83,65.4,-3,lift_db=2,end_swell=.2,seed=83); add(stab_impact('A',2.0),62.9
 bed(65.4,71.9,-3,lift_db=4,end_swell=.2,fo=.5,seed=87); add(title_pop('country'),64.5,-10)
 for k in range(9):
     t=70.57+.75+(np.pi+2*np.pi*k)/12
-    if t<D-.25: add(knock('door',5),t,-5)
+    if W(t)<D-.25: add(knock('door',5),t,-5)
 fo=int(.3*SR); tr[-fo:]*=np.linspace(1,0,fo)[:,None]
 M=tr+V[:,None]
 for _ in range(4):

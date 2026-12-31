@@ -180,11 +180,13 @@ function S43(c,t,T,d){const tap=T>.75?Math.max(0,Math.sin((T-.75)*12)):0;cam(c,1
   at(c,480,1500,[-1.35,1.35],0,c=>shoe(c,RED,REDS));at(c,600,1500,[1.35,1.35],0,c=>{c.rotate(-tap*.42);shoe(c,RED,REDS);});if(tap>.05)for(let i=0;i<3;i++)ln(c,`M${900+i*32} ${1390-i*30} q30 40 6 90`,8,'#f4efe4',.8*tap);});VG(c,1);}
 /* ================= timeline ================= */
 const SH=[[6.2,A1],[7.72,A2],[9.24,A3],[10.58,A4],[11.86,S5],[13.42,S6],[14.92,S7],[16.12,S8],[17.85,S9],[19.27,S10],[20.27,S11],[21.57,S12],[22.89,S13],[24.81,S14],[26.55,S15],[28.39,S16],[29.33,S17],[31.16,S18],[32.37,S19],[33.73,S20],[35.77,S21],[37.0,S22],[38.51,S23],[40.33,S24],[41.8,S25],[43.15,S26],[45.27,S27],[47.15,S28],[48.34,S29],[49.82,S30],[51.28,S31],[53.1,S32],[54.43,S33],[56.0,S34],[57.58,S35],[58.8,S36],[59.78,S37],[61.83,S38],[62.94,S39],[64.11,S40],[65.43,S41],[69.09,S42],[70.57,S43]];
-const D={hook:1,after:'dark',t:[7.75,48.58],lonOff:0,id:'250',q:['Where will you be born','this time?'],name:['FRANCE','Strasbourg, 1518'],nc:'#f0803a',t2:5.24,caps:MAP.caps.map(([a,b,s])=>[a,s,b])};
-for(const k of D.caps)for(const [q] of SH)if(q>k[0]+.12&&q<k[2]&&k[2]-q<.34){k[2]=Math.round(q*30)/30;break;}
+const D={hook:1,after:'dark',t:[7.75,48.58],lonOff:0,id:'250',q:['Where will you be born','this time?'],name:['FRANCE','Strasbourg, 1518'],nc:'#f0803a',t2:MAP.t2,caps:MAP.caps.map(([a,b,s])=>[a,s,b])};
+const NS=MAP.W.slice(2,-1).map(q=>q[1]); /* shot starts after the pauses were cut; scenes keep their own clock */
+for(const k of D.caps)for(const q of NS)if(q>k[0]+.12&&q<k[2]&&k[2]-q<.34){k[2]=Math.round(q*30)/30;break;}
+D.caps.forEach((k,i)=>{for(const q0 of NS){const q=Math.round(q0*30)/30;if(q-k[0]>.001&&q-k[0]<.14){if(i&&D.caps[i-1][2]>k[0]-.01)D.caps[i-1][2]=q;k[0]=q;}}}); /* a caption never starts just before a cut */
 let nf=0;
 window.draw=t=>{const c=X;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;t=Math.round(t*30+1e-4)/30;c.imageSmoothingQuality='high';if(++nf%40==0)for(const k in PC)delete PC[k];
-  let i=-1;SH.forEach(([q],k)=>{if(t>=Math.round(q*30)/30-1e-3)i=k;});if(i<0)hook(c,t);else{const a=Math.round(SH[i][0]*30)/30,e=i+1<SH.length?SH[i+1][0]:MAP.D;SH[i][1](c,t,t-a,e-a);}caption(c,t);
+  let i=-1;NS.forEach((q,k)=>{if(t>=Math.round(q*30)/30-1e-3)i=k;});if(i<0)hook(c,t);else{const a=Math.round(NS[i]*30)/30,e=i+1<NS.length?NS[i+1]:MAP.D,A=SH[i][0],d=(i+1<SH.length?SH[i+1][0]:73.5)-A,T=(t-a)*d/(e-a);SH[i][1](c,A+T,T,d);}caption(c,t);
   if(t>MAP.D-.35){c.fillStyle=`rgba(8,5,10,${seg(t,MAP.D-.35,MAP.D-.05)})`;c.fillRect(0,0,1080,1920);}};
 window.ready=async()=>{for(const [n,f] of [[F1,'PatrickHand-Regular.ttf'],[F2,'EBGaramond-Bold.ttf']]){const q=new FontFace(n,`url(fonts/${f})`);await q.load();document.fonts.add(q);}
   const w=window.WORLD;LAND=topojson.feature(w,w.objects.land||w.objects.countries);BORD=topojson.mesh(w,w.objects.countries,(a,b)=>a!==b);TGT=topojson.feature(w,w.objects.countries).features.find(d=>d.id===D.id);};
