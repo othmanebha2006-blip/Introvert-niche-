@@ -2,10 +2,9 @@ import json,subprocess,numpy as np,soundfile as sf,scipy.signal as ss
 from sfx import *
 Q=json.load(open("map.json")); D,OFF,EX=Q["D"],Q["OFF"],Q["EX"]; N=int(D*SR); rm=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-9)
 v,sr=sf.read("voice_clean.wav"); assert sr==SR
-# hook line: same recording, turned into another voice (higher, a little quicker, brighter)
-sf.write("h0.wav",v[:int(1.86*SR)],SR)
-subprocess.run('ffmpeg -v error -y -i h0.wav -af "rubberband=pitch=1.26:tempo=1.06:formant=shifted,highpass=f=130,equalizer=f=3000:t=q:w=1:g=3,acompressor=threshold=0.08:ratio=3:attack=5:release=80:makeup=2" -ar 48000 h1.wav',shell=True,check=True)
-h,_=sf.read("h1.wav"); h=h[:,0] if h.ndim>1 else h; i=np.where(np.abs(h)>.01)[0]; h=h[max(0,i[0]-300):i[-1]+2500]; f=900; h[-f:]*=np.linspace(1,0,f); h*=10**(-17/20)/np.sqrt((h[np.abs(h)>.01]**2).mean())
+# hook line: the user's own voice, left as recorded (same cleaning as the story, no pitch change)
+h=v[:int(1.95*SR)].copy()
+i=np.where(np.abs(h)>.01)[0]; h=h[max(0,i[0]-300):i[-1]+2500]; f=900; h[-f:]*=np.linspace(1,0,f); h*=10**(-18/20)/np.sqrt((h[np.abs(h)>.01]**2).mean())
 V=np.zeros(N); a=int(.12*SR); V[a:a+len(h)]=np.clip(h,-.9,.9); print("hook voice",.12,"-",round(.12+len(h)/SR,2))
 S=np.zeros(N); cuts=[2.02]+[a for a,_ in EX]+[len(v)/SR]; off=OFF
 for k in range(len(cuts)-1):
