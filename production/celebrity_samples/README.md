@@ -1,5 +1,5 @@
 # Celebrity niche: three samples to choose from (2026-12-31)
-Style 1 is the Rapper Drop look (`../legend_roulette/STYLE_1.md`). These are new looks for a second channel, about 9 s each. The user has not chosen yet.
+Style 1 is the Rapper Drop look (`../legend_roulette/STYLE_1.md`). These are new looks for a second channel, about 9 s each. Not used: the user decided the same day to keep style 1 for this series, in other colours (see STYLE_1.md).
 
 | | Look and characters | File | Hook sentence | Hook picture |
 |---|---|---|---|---|

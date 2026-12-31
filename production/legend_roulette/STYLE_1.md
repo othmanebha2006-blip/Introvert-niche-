@@ -10,3 +10,6 @@ The user's name for the finished look of "Rapper Drop" episodes 1 to 5. Newest f
 - **End:** "DAY n FAILED" banner, red wipe, black figure of the next guest with one clue.
 - **Script:** see `SCRIPT_FORMULA_day_with_roulette.md`.
 - **Make an episode:** `audio_join_*.py` (voice) > `*_prep.py` (captions, mouths) > `ep_*.js`, `cast_*.js`, `sets_*.js`, `*.js` (story) > `audio_*.py` (sound) > `render.js` > `retime.py` (encode).
+
+## Celebrity series (second channel): style 1 in other colours
+The user decided on 2026-12-31 that it uses this same style with a new name, caption colour and machine colour. `EP.tone` recolours the machine (`tone.js`; no tone = red), `EP.capColor` the captions, `EP.logoTop` and `EP.block` the name. Celebrities for the wheel: `cast_cel.js`. Colour samples: `colors.js` + `colors_ep.js` (purple, gold, green; not chosen yet; "Celeb Drop" is only a working name).

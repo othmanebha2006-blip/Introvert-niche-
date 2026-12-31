@@ -1,0 +1,5 @@
+// tone.js : other colours for the spin machine. EP.tone = {h: hue 0-360, s: strength of colour, l: brightness, turn: how much of the small hue differences to keep}. No tone = the red of the rapper series
+import {EP} from './episode.js';
+export const TN=c=>{const t=EP.tone;if(!t)return c;let r,g,b,a=1;if(c[0]=='#'){let h=c.slice(1);if(h.length==3)h=[...h].map(x=>x+x).join('');[r,g,b]=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16));if(h.length==8)a=parseInt(h.slice(6),16)/255}else{const m=c.match(/[\d.e-]+/g).map(Number);[r,g,b]=m;if(m.length>3)a=m[3]}
+ const M=Math.max(r,g,b)/255,m=Math.min(r,g,b)/255,d=M-m;if(d<.004)return c;let l=(M+m)/2,s=d/(1-Math.abs(2*l-1)+1e-6),h=M==r/255?((g-b)/255/d+6)%6:M==g/255?(b-r)/255/d+2:(r-g)/255/d+4;h=((h*60+180)%360)-180;
+ h=(t.h+h*(t.turn??.5)+360)%360;s=Math.min(1,s*(t.s??1));l=Math.min(1,l*(1+((t.l??1)-1)*(1-l)));const k=n=>{const q=(n+h/30)%12;return Math.round(255*(l-s*Math.min(l,1-l)*Math.max(-1,Math.min(q-3,9-q,1))))};return a==1?`rgb(${k(0)},${k(8)},${k(4)})`:`rgba(${k(0)},${k(8)},${k(4)},${a})`};
