@@ -1,6 +1,6 @@
 # Rapper Drop, episode 7: Future, "You're In Love"
 
-Rewritten 2027-01-01 after the user asked for the reference's DNA: every scene starts from something the rapper really does or is known for. Status: draft, waiting for the verdict or voice.
+Rewritten 2027-01-01 after the user asked for the reference's DNA: every scene starts from something the rapper really does or is known for. Status: voice received, video made 2027-01-01.
 
 ## Voice text (with the hook)
 ```
