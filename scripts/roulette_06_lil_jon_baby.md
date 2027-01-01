@@ -1,6 +1,6 @@
 # Rapper Drop, episode 6: Lil Jon, "The Baby Is Asleep"
 
-Original script, Kendrick method. Guest follows the silhouette that ends episode 5 (curls + white glasses = Lil Jon). Status: draft, waiting for the user's verdict or voice.
+Original script, Kendrick method. Guest follows the silhouette that ends episode 5 (curls + white glasses = Lil Jon). Status: video made and sent 2027-01-01 (103 s), waiting for the verdict.
 
 ## Voice text (with the hook)
 ```
