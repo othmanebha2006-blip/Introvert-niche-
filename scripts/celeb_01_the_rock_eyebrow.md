@@ -92,4 +92,4 @@ Silver machine, white captions, blue only for names and key words (THE ROCK, GON
 His raised eyebrow, early gym, huge cheat meals, jungle films and wrestling ring are his known public image. The story is invented. No catchphrases, no copy of his voice.
 
 ## Sound
-Spoken hook: `production/legend_roulette/hook_celeb_own.py` builds `one.wav` (3.45 s). The user asked for one voice, same loudness everywhere, and no effect on "and it's" (the one from the rapper hook has an echo), so nothing from the rapper hook is used: the sentence is the user's take, and "and it's, it's, it's" is cut from the user's own episode 4 and 5 takes. Waiting for the user's verdict. Still needed from the user: "The Rock, oh no" and the story.
+Spoken hook: `production/legend_roulette/hook_celeb.py` builds `fx.wav` (4.33 s): the user's sentence + "and it's, it's, it's" from the rapper hook. The user wants the effect of the second part KEPT and put on the first part too, one loudness everywhere; the script measures that reverb and adds the same one to the user's sentence. Waiting for the user's verdict. Still needed from the user: "The Rock, oh no" and the story.
