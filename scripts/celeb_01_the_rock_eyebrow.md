@@ -1,6 +1,6 @@
 # Celeb Drop, episode 1: The Rock, "The Eyebrow"
 
-Original script, Kendrick method. Status: draft, waiting for the user's verdict or voice. The guest was Claude's pick (the user chose only the hook sentence, number 2).
+Original script, Kendrick method. Status: voice received, video made 2027-01-01 (`production/legend_roulette/rk.js`), waiting for the verdict. The guest was Claude's pick (the user chose only the hook sentence, number 2).
 
 ## Voice text (with the hook)
 ```
