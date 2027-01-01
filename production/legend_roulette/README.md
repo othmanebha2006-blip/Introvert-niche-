@@ -30,4 +30,4 @@ Entry `drake.js` joins one module per scene: `hook.js` + `reel.js` (red spin mac
 - Celeb Drop 1, The Rock, "The Eyebrow" (celebrity series: silver machine, white captions, blue for names and words that matter): `ep_rk.js` (settings), `rk.js` (shots), `cast_rk.js` (him, caterpillar, cocoon, butterfly, loose eyebrow, director), `cast_cel.js` + `cast_cel2.js` (the 16 celebrities of the wheel, map `CEL_ALL`), `sets_rk.js` (barber room, leaf, gym with mirror, pancakes and salad, jungle film set, dressing room, ring, signs), `audio_join_rk.py`, `rk_prep.py`, `audio_rk.py`. The spoken hook is made by `hook_celeb_clean.py`.
 - Hook rules since episode 4 (`hook.js`, `finish.js`): the spin moves in whole 24 fps steps and does not dim the side booths, so every person can be recognised; hook captions are cyan like the rest. `tease(q, name, deco)` in `hook.js` ends an episode on the black "???" figure of the next guest.
 - `EP.over` draws 2D effects under the captions (speed lines, ride photo).
-- `pfp.js`: channel profile picture for Rapper Drop.
+- `pfp.js`: channel profile picture for Rapper Drop (`pfp_entry.js`) and Celeb Drop (`pfp_celeb.js`).
