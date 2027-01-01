@@ -1,3 +1,4 @@
+# NOTE: not the chosen version. The user chose the first mixed version on 2027-01-01, see hook_celeb_clean.py
 # hook_celeb.py WORKDIR : spoken hook of the celebrity series, one effect on the whole line
 # needs (mono 48 kHz) b.wav = the user's "You just won a day with a celebrity", h.wav = rapper hook ("and it's, it's, it's" has a soft reverb) -> fx.wav, fx.json
 # the same reverb is measured on "it's" and put on the user's sentence; the rapper part keeps its own
