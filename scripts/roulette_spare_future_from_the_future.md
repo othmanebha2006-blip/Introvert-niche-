@@ -1,6 +1,6 @@
 # Rapper Drop, episode 7: Future, "From The Future"
 
-Original script, Kendrick method. Guest chosen by the user. Status: draft, waiting for the user's verdict or voice. None of the reference channel's own Future episode is reused (no phone, girlfriend, barber, dinner or "sensational").
+Not in use: 2027-01-01, the user said it is weaker than the reference (random story, not built on what the rapper really does). None of the reference channel's own Future episode is reused (no phone, girlfriend, barber, dinner or "sensational").
 
 ## Voice text (with the hook)
 ```

@@ -1,3 +1,16 @@
+# UPDATE 2027-01-01: reality first (user's correction)
+The user said our scripts are not as good as the reference: he uses realism, he talks about things the rapper really does and is known for. "The same DNA of writing" matters most. Our episodes 5, 6 and the first Future draft were invented stories (a baby, a washing machine) where the rapper could be swapped for anyone.
+
+**Before writing:** list 6 to 8 real, known things about the guest (habits, viral clips, interviews, memes, sound, look), checked with a search. Then:
+- [ ] Every scene starts from one of them, pushed one step too far. Put the list in the script file.
+- [ ] Swap test: if the scene works with another rapper's name, cut it.
+- [ ] The guest causes the jokes and stays completely himself; you are a normal person with a normal, relatable problem (love, a lie, being a fan of his rival).
+- [ ] The secret clashes with what he is known for.
+- [ ] Normal places: car, studio, lunch, show. No magic, no time travel.
+- [ ] A fan of his should say "that is so him" in every scene.
+
+---
+
 # UPDATE 2026-12-30: the Kendrick episode is now the main model
 The user chose this one as the way to write from now on (105 s, reported by the user as reaching millions). Learn the method, write new jokes.
 
