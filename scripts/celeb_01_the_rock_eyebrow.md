@@ -92,4 +92,4 @@ Silver machine, white captions, blue only for names and key words (THE ROCK, GON
 His raised eyebrow, early gym, huge cheat meals, jungle films and wrestling ring are his known public image. The story is invented. No catchphrases, no copy of his voice.
 
 ## Sound
-The hook line of the rapper series says "rapper" and came from the reference, so it can't be reused: this channel needs its own recording of the hook.
+Spoken hook: `production/legend_roulette/hook_celeb.py` builds two versions from the user's two takes and the rapper hook: `merged.wav` ("You just won a" + the user's "day with a celebrity" + "and it's, it's, it's") and `own.wav` (the user's whole sentence + "and it's, it's, it's"). The user picks one for every episode. Still needed from the user: "The Rock, oh no" and the story.
