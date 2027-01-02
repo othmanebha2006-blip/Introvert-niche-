@@ -1,3 +1,15 @@
+# UPDATE 2027-01-02: back to the first two reference videos (user's correction)
+After the first MC Hammer draft the user said it left the way the first reference videos (Drake, Future) are written, which get the views and the likes, and that "he ... you ... he ... you" comes too often. The two transcripts at the bottom of this file are the model now.
+- [ ] A day with the guest as he really is. No secret to hide, no lie, no quiz (the Kendrick method below is no longer the default).
+- [ ] The narrator sets a scene in one full, natural sentence ("you're on the way to practice, when the light turns green"), then only reacts to what the screen shows ("Wait, what are you standing on?").
+- [ ] At most one "he says / you say" in a script. A character's line stands alone, short, in quotation marks.
+- [ ] Few lines in a row that start with He or You. Start with Wait, Why, Is that, Oh no, That one, Hold on.
+- [ ] One repeatable line of the guest: innocent in the morning, a punchline at the end.
+- [ ] One joke that grows three times in the middle.
+- [ ] You are a normal person, the guest causes everything.
+
+---
+
 # UPDATE 2027-01-01: reality first (user's correction)
 The user said our scripts are not as good as the reference: he uses realism, he talks about things the rapper really does and is known for. "The same DNA of writing" matters most. Our episodes 5, 6 and the first Future draft were invented stories (a baby, a washing machine) where the rapper could be swapped for anyone.
 

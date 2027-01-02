@@ -1,6 +1,6 @@
 # Rapper Drop, episode 8: MC Hammer, "The Pants"
 
-Original script, reality first, short length. Status: draft 2027-01-02, waiting for the user. The guest follows the "I know those pants" clue at the end of episode 7.
+Not in use: on 2027-01-02 the user said it left the way the first reference videos are written, and has too many "he ... you ... he ... you". Replaced by roulette_08_mc_hammer_cant_touch_this.md.
 
 ## Voice text (with the hook)
 ```
