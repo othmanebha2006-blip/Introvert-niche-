@@ -24,17 +24,9 @@ He asks, what's the highest you've been?
 You say, bunk bed,
 He asks, top bunk?
 You say, no helmet,
-He puts down his popcorn,
 He asks, you do your OWN stunts?
-Say no, just say no,
 You said, ALWAYS?!
-
-Three PM, a motorcycle, and a cliff,
-He says, your turn,
-Then it rains, it's canceled,
-You yell, NOOO,
-Okay, don't oversell it,
-He says, I know a place,
+He says, good, I know a place,
 
 Eight PM, a movie theater,
 Finally, a normal chair,
@@ -45,7 +37,6 @@ You looked DOWN?!
 You panic, you open the PARACHUTE,
 
 He asks, are you scared of heights?
-Just say yes,
 You say, I do my own stunts,
 
 He smiles, he gives you a coconut cake,
@@ -65,8 +56,6 @@ Follow to find out who's next,
 | Helicopter at the window | Hangs off helicopters and planes, flies them himself |
 | Lunch outside the window | Climbed the outside of the Burj Khalifa |
 | "You do your own stunts?" | Does his own stunts |
-| Motorcycle and cliff | The motorcycle cliff jump in Mission: Impossible |
-| Popcorn, cinema | Calls popcorn his favorite snack, loves going to the movies |
 | The plane | Takes co-stars and friends skydiving, gives lessons as gifts |
 | Coconut cake with a card | Sends hundreds of coconut cakes every Christmas, with a note |
 
@@ -80,7 +69,7 @@ Sources: [cakes, NME](https://www.nme.com/news/film/tom-cruise-is-sending-out-hu
 ## Pictures
 - Parachute: a big hump under the blue hoodie, one red string hanging out in every scene.
 - Cinema: small round windows with the curtains closed, popcorn that shakes a little, for viewers who rewatch.
-- Clock chip: 8 AM, 12 PM, 3 PM, 8 PM.
+- Clock chip: 8 AM, 12 PM, 8 PM.
 - Silhouette: long hair and beard = Keanu Reeves (can be changed).
 
 ## Keep out
