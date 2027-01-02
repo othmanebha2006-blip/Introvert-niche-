@@ -16,9 +16,8 @@ Seven AM, he puts them on,
 He says, they smell like home,
 Yeah, MY home,
 He opens the door, two hundred people are outside,
-You ask, who are they?
 He says, my staff,
-What does that guy do?
+You ask, what does that guy do?
 He says, he claps,
 
 Ten AM, breakfast,
@@ -30,40 +29,27 @@ You say, ten oh one?
 Two hundred people shake their heads,
 
 One PM, baseball, he runs to first base, SIDEWAYS,
-Nobody can touch him,
-Wait, something fell out of his pants,
-It's a curtain hook,
+A curtain hook falls out of his pants,
 He asks, what's this?
 You say, a fish hook,
 He asks, at a baseball game?
 You say, big fish,
 
-Five PM, dance practice,
-You miss a step, that's a fine,
-You say sorry, that's ANOTHER fine,
-You owe him four hundred dollars,
-
-Nine PM, sold out, twenty thousand people are dancing,
-One lady in the front row is not,
-She's looking at his pants,
+Nine PM, sold out, everybody's dancing,
+Except one lady in the front row,
 Bro, that's your MOM,
 She yells, are those my CURTAINS?!
 
 He says, stop,
-Everybody stops,
 He asks, so where are MY pants?
-Why is everybody looking at you?
 You're WEARING them?!
-They fit PERFECTLY,
 
 He asks, you touched this?
-Say something, say ANYTHING,
 You say, it's, Hammer time?
 Two hundred people start clapping,
 THAT was the answer?!
 
 He smiles, he says, you're hired,
-Number two hundred and one,
 You ask, what do I do?
 He says, laundry,
 Oh no,
@@ -81,7 +67,6 @@ Follow to find out who's next,
 | "What time is it?", "stop" | "Hammer time", his most famous phrase |
 | Baseball | As a boy he worked for the Oakland A's, where he got the name Hammer ([SABR](https://sabr.org/journal/article/make-way-for-the-vee-pee-stanley-the-hammer-burrell-of-the-oakland-athletics/)) |
 | Running sideways | His side-step dance |
-| Fines at practice | Said to have fined people for missed dance steps (1990 press) |
 | "You touched this?" | Turns the title of his biggest song around |
 
 The story is invented.
@@ -97,7 +82,7 @@ The story is invented.
 - Curtain pants: flowers, gold rings at the waist, one cord with a tassel.
 - You: blue hoodie with shiny gold pants that fit you exactly.
 - Your mom: her windows at home have no curtains; she still holds one in the front row.
-- Clock chip: 7 AM, 10 AM, 1 PM, 5 PM, 9 PM.
+- Clock chip: 7 AM, 10 AM, 1 PM, 9 PM.
 - Silhouette: a huge round clock on a chain = Flavor Flav (can be changed).
 
 ## Keep out
