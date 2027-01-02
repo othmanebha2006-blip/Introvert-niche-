@@ -1,6 +1,6 @@
 # Rapper Drop, episode 8: MC Hammer, "Can't Touch This"
 
-Written 2027-01-02 in the way of the first two reference videos (Drake, Future): a day with him as he really is, no secret, no quiz, almost no "he says / you say". Status: draft, waiting for the user.
+Written 2027-01-02 in the way of the first two reference videos (Drake, Future): a day with him as he really is, no secret, no quiz, almost no "he says / you say". Status: voice received and joined 2027-01-02 (`audio_join_mh.py`), video made the same day (`mh.js`).
 
 ## Voice text (with the hook)
 ```
