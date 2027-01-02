@@ -1,6 +1,6 @@
 # Actor Drop, episode 2: Tom Cruise, "Scared of Heights"
 
-Original script, reality first. Status: draft 2027-01-02, cut to half length the same day at the user's request, voice received and joined 2027-01-02 (hook: `hook_actor_clean.py`, voice: `audio_join_tc.py`), waiting for the user to approve the voice. On this day the user changed "celebrity" to "actor" in this series. The name "Actor Drop" and the guest are Claude's picks. Episode 1 is The Rock.
+Original script, reality first. Status: draft 2027-01-02, cut to half length the same day at the user's request, voice received and joined 2027-01-02 (hook: `hook_actor_clean.py`, voice: `audio_join_tc.py`), voice approved and video made the same day (`tc.js`, `audio_tc.py`). On this day the user changed "celebrity" to "actor" in this series. The name "Actor Drop" and the guest are Claude's picks, accepted with the approval. Episode 1 is The Rock.
 
 ## Voice text (with the hook)
 ```

@@ -15,3 +15,5 @@ The user's name for the finished look of "Rapper Drop" episodes 1 to 5. Newest f
 The user decided on 2026-12-31 that it uses this same style with a new name, caption colour and machine colour. `EP.tone` recolours the machine (`tone.js`; no tone = red), `EP.capColor` the captions, `EP.logoTop` and `EP.block` the name. Celebrities for the wheel: `cast_cel.js`. Colour samples: `colors.js` + `colors_ep.js`.
 
 **Chosen by the user on 2027-01-01:** silver and black machine (theme `final`: `tone {h:225,s:.1,l:1.2,turn:.1}`), captions white, and blue (`#3f9dff`) only for names and the words that matter. In the caption lists a plain word goes in the white field, so "AND IT'S..." is all white. The image they chose carries the name "Celeb Drop"; they have not commented on the name. Hook sentence, chosen the same day: "You just won a day with a celebrity, and it's, it's, it's..."
+
+**Since 2027-01-02:** the series is called Actor Drop and its guests are actors. New episodes start from `ep_tc.js` / `tc.js` with `swap:ACT`.
